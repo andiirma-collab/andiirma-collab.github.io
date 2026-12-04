@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.andiirmacollab.chocofun13",
+      "sha256_cert_fingerprints": [
+        "D6:EA:8D:FF:17:DC:FF:11:E2:C4:F6:6D:F1:69:D2:FF:DD:7D:00:A4:B8:00:FA:4A:24:2C:41:FB:6D:45:D8:F1"
+      ]
+    }
+  }
+]
