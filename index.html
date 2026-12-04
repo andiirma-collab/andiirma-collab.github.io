@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f4a6b4">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Pesan Kue Ulang Tahun</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Pacifico&display=swap">
@@ -495,7 +499,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   </div>
 </div>
 
-<script type="application/json" id="cfg">{"wa":"6285395339955","sizes":{"14":100000,"16":140000,"18":220000,"20":280000,"22":350000,"26":500000,"30":650000},"topper":20000,"candle":5000,"toy":20000,"paket":{"p50":50000,"p75":75000,"p100":100000},"sprinkle":0,"custom":true,"off":{"colors":[],"toys":[],"themes":[]},"cabang":["Borong","Samata","Daya","Mustafa"],"photos":[],"themeImg":{},"toyImg":{},"kategori":["Ulang Tahun","Hari Guru","Hari Ibu","Hampers Lebaran","Wisuda","Anniversary"],"api":""}</script>
+<script type="application/json" id="cfg">{"wa":"6285395339955","sizes":{"14":100000,"16":140000,"18":220000,"20":280000,"22":350000,"26":500000,"30":650000},"topper":20000,"candle":5000,"toy":20000,"paket":{"p50":50000,"p75":75000,"p100":100000},"sprinkle":0,"custom":true,"off":{"colors":[],"toys":[],"themes":[]},"cabang":["Borong","Samata","Daya","Mustafa"],"photos":[],"themeImg":{},"toyImg":{},"kategori":["Ulang Tahun","Hari Guru","Hari Ibu","Hampers Lebaran","Wisuda","Anniversary"],"api":"https://script.google.com/macros/s/AKfycbzxUDNS4zpGlSIHYNIll4cxLA0rfx9XsSg05tRR1WQEiUVHe0yLeB8ELPLdnjrQEuEW/exec"}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -1227,5 +1231,6 @@ const u0=store.get('kue-user');if(u0){$('inName').value=u0.name;$('inPhone').val
 $('ownPwRow').classList.toggle('hide',!isOwnerIn());
 }
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
