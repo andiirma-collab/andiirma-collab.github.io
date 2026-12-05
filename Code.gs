@@ -12,7 +12,61 @@
  * 5. Di halaman pemilik aplikasi, tempel URL itu di "Server pesanan", lalu Simpan.
  *
  * Kalau kode ini diubah, terapkan ulang lewat Terapkan > Kelola deployment > Edit > Versi baru.
+ *
+ * Penyimpanan foto ke Google Drive: setelah menempel kode ini, pilih fungsi "izinkan" di atas
+ * editor lalu tekan Jalankan sekali, dan izinkan akses Google Drive. Setelah itu baru terapkan versi baru.
  */
+
+function izinkan() {
+  DriveApp.getRootFolder();
+  SpreadsheetApp.getActiveSpreadsheet();
+  return 'Izin sudah diberikan';
+}
+
+/** Jalankan sekali dari editor untuk menguji penyimpanan foto ke Google Drive. */
+function tesFoto() {
+  const f = fotoFolder_().createFile(Utilities.newBlob('tes', 'text/plain', 'tes-foto.txt'));
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  Logger.log('BERHASIL. Folder foto: ' + fotoFolder_().getUrl());
+  f.setTrashed(true);
+}
+
+const CFG_SHEET = 'Pengaturan';
+const CHUNK = 40000;
+
+function cfgSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let s = ss.getSheetByName(CFG_SHEET);
+  if (!s) s = ss.insertSheet(CFG_SHEET);
+  return s;
+}
+
+function readCfg_() {
+  const s = cfgSheet_();
+  const n = s.getLastRow();
+  if (n < 1) return null;
+  const txt = s.getRange(1, 1, n, 1).getValues().map(function (r) { return String(r[0] || '').replace(/^~/, ''); }).join('');
+  if (!txt) return null;
+  try { return JSON.parse(txt); } catch (e) { return null; }
+}
+
+function writeCfg_(obj) {
+  const txt = JSON.stringify(obj);
+  const s = cfgSheet_();
+  s.clear();
+  const rows = [];
+  for (let i = 0; i < txt.length; i += CHUNK) rows.push(['~' + txt.slice(i, i + CHUNK)]);
+  if (rows.length) s.getRange(1, 1, rows.length, 1).setNumberFormat('@').setValues(rows);
+}
+
+function fotoFolder_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('FOTO_DIR');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.createFolder('Foto Choco Fun 13');
+  props.setProperty('FOTO_DIR', f.getId());
+  return f;
+}
 
 const SHEET_NAME = 'Pesanan';
 const STATUSES = [
@@ -46,7 +100,12 @@ function doGet() {
 function doPost(e) {
   let p = {};
   try { p = JSON.parse(e.postData.contents); } catch (err) {}
-  return handle_(p);
+  try {
+    return handle_(p);
+  } catch (err) {
+    console.error(err);
+    return out_({ ok: false, err: 'server', msg: String(err && err.message || err) });
+  }
 }
 
 function out_(o) {
@@ -187,6 +246,58 @@ function handle_(p) {
       }
       list.sort(function (x, y) { return x.terakhir < y.terakhir ? 1 : -1; });
       return out_({ ok: true, customers: list.slice(0, 1000) });
+    }
+
+    if (a === 'getcfg') {
+      return out_({ ok: true, cfg: readCfg_() });
+    }
+
+    if (a === 'cek') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      return out_({ ok: true });
+    }
+
+    if (a === 'savecfg') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      const c = p.cfg;
+      if (!c || typeof c !== 'object' || Array.isArray(c)) return out_({ ok: false, err: 'data' });
+      delete c.auth2;
+      if (JSON.stringify(c).length > 400000) return out_({ ok: false, err: 'besar' });
+      writeCfg_(c);
+      return out_({ ok: true });
+    }
+
+    if (a === 'setpw') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      const nw = String(p.nw || '').trim();
+      if (nw.length < 6) return out_({ ok: false, err: 'pendek' });
+      PropertiesService.getScriptProperties().setProperty('OWNER_KEY', nw);
+      return out_({ ok: true });
+    }
+
+    if (a === 'hapusdata') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH.mm.ss');
+      const kosongkan = function (sh, nama) {
+        const last = sh.getLastRow();
+        if (last < 2) return;
+        sh.copyTo(ss).setName('Cadangan ' + nama + ' ' + stamp);
+        sh.getRange(2, 1, last - 1, Math.max(1, sh.getLastColumn())).clearContent();
+      };
+      if (p.pesanan) kosongkan(sheet_(), 'Pesanan');
+      if (p.pelanggan) kosongkan(custSheet_(), 'Pelanggan');
+      return out_({ ok: true });
+    }
+
+    if (a === 'foto') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      const m = String(p.data || '').match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+\/=]+)$/);
+      if (!m || m[2].length > 4000000) return out_({ ok: false, err: 'data' });
+      const blob = Utilities.newBlob(Utilities.base64Decode(m[2]), 'image/' + m[1], 'kue-' + Date.now() + '.' + (m[1] === 'jpeg' ? 'jpg' : m[1]));
+      const file = fotoFolder_().createFile(blob);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      return out_({ ok: true, id: file.getId() });
     }
 
     return out_({ ok: false, err: 'aksi' });

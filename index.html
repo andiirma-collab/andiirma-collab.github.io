@@ -326,6 +326,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .brow{display:grid;grid-template-columns:90px 1fr 1fr auto;gap:8px;align-items:end}
 .brow button{min-height:48px;border:0;background:none;color:#c0392b;font-weight:800;font-size:20px;cursor:pointer}
 @media(max-width:560px){.brow{grid-template-columns:1fr 1fr}.brow .fl:nth-child(3){grid-column:1/2}}
+.rst{border-color:#f0b4b4}
+.rlist{display:grid;gap:8px;margin:8px 0}
+.rlist .ck{border-radius:14px;align-items:flex-start;text-align:start;line-height:1.35}
+.btn.danger{background:#c0392b;color:#fff}
 .obody{max-width:900px;margin:0 auto;padding:18px max(4vw,14px) 60px;display:grid;gap:16px}
 .pgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .cks{display:flex;flex-wrap:wrap;gap:8px}
@@ -447,6 +451,20 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <label class="fl"><span>Kata sandi baru</span><input id="oNewPw" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="new-password"></label>
         <label class="fl"><span>Ulangi kata sandi baru</span><input id="oNewPw2" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="new-password"></label>
       </div>
+    </div>
+    <div class="step off rst" data-pane="atur">
+      <h3>Atur ulang data</h3>
+      <p>Kembalikan aplikasi ke pengaturan awal. Pilih bagian yang ingin diatur ulang. Kata sandi pemilik tidak ikut berubah.</p>
+      <div class="rlist">
+        <label class="ck"><input type="checkbox" id="rCfg"> Pengaturan toko ke awal: harga, stok, warna/mainan/tema tambahan, kategori, cabang, jam, rekening</label>
+        <label class="ck"><input type="checkbox" id="rFoto"> Kosongkan katalog dan foto topper/mainan</label>
+        <label class="ck srvonly"><input type="checkbox" id="rOrd"> Hapus semua data pesanan</label>
+        <label class="ck srvonly"><input type="checkbox" id="rCust"> Hapus semua data pelanggan</label>
+      </div>
+      <p class="srvonly" style="font-size:13px">Sebelum dihapus, data pesanan dan pelanggan otomatis dicadangkan ke lembar baru di Google Sheet ("Cadangan …").</p>
+      <div class="row2"><label class="fl"><span>Ketik RESET untuk konfirmasi</span><input id="rWord" autocomplete="off" autocapitalize="characters"></label><label class="fl"><span>Kata sandi pemilik</span><input id="rPw" type="password" autocomplete="current-password"></label></div>
+      <div class="mini"><button type="button" class="btn danger" id="rGo">Atur ulang sekarang</button><button type="button" class="btn ghost" id="rLocal">Hapus data di HP ini saja</button></div>
+      <p class="err" id="rMsg" style="color:var(--berry2)"></p>
     </div>
     <div class="savebar off" id="oSaveBar">
       <button class="btn" type="button" id="oSave">Simpan semua perubahan</button>
@@ -1320,6 +1338,27 @@ function syncBank(){OWN.bank=[...$('oBank').querySelectorAll('.brow')].map(r=>({
 function renderOwnBank(){OWN.bank=Array.isArray(OWN.bank)?OWN.bank:[];$('oBank').innerHTML=OWN.bank.map((b,i)=>`<div class="brow"><label class="fl"><span>Bank</span><input data-b="b" maxlength="20" value="${esc(b.b||'')}" placeholder="BCA"></label><label class="fl"><span>Nomor rekening</span><input data-b="no" inputmode="numeric" maxlength="24" value="${esc(b.no||'')}"></label><label class="fl"><span>Atas nama</span><input data-b="nm" maxlength="40" value="${esc(b.nm||'')}"></label><button type="button" data-bdel="${i}" aria-label="Hapus rekening">×</button></div>`).join('')||'<p class="empty" style="margin:0">Belum ada rekening.</p>'}
 $('oBankAdd').addEventListener('click',()=>{syncBank();OWN.bank.push({b:'',no:'',nm:''});renderOwnBank()});
 $('oBank').addEventListener('click',e=>{const i=e.target.dataset.bdel;if(i==null)return;syncBank();OWN.bank.splice(+i,1);renderOwnBank()});
+for(const el of document.querySelectorAll('#owner .srvonly'))el.classList.toggle('hide',!SRVCFG);
+$('rLocal').addEventListener('click',()=>{if(!confirm('Hapus data yang tersimpan di HP ini (login, riwayat pesanan, salinan katalog)? Data di server tidak terhapus.'))return;
+  try{for(const k of Object.keys(localStorage))if(/^kue-/.test(k))localStorage.removeItem(k)}catch(e){}location.reload()});
+$('rGo').addEventListener('click',async()=>{const m=$('rMsg'),w={cfg:$('rCfg').checked,foto:$('rFoto').checked,ord:SRVCFG&&$('rOrd').checked,cust:SRVCFG&&$('rCust').checked};
+  if(!w.cfg&&!w.foto&&!w.ord&&!w.cust){m.textContent='Pilih minimal satu bagian yang ingin diatur ulang.';return}
+  if($('rWord').value.trim().toUpperCase()!=='RESET'){m.textContent='Ketik RESET di kotak konfirmasi.';return}
+  const pw=$('rPw').value.trim();if(!pw){m.textContent='Isi kata sandi pemilik.';return}
+  let ok=false;if(SRVCFG){try{await api({action:'cek',key:pw});ok=true}catch(e){ok=e&&e.code==='aksi'?pw===OWNKEY:false}}else ok=pw===OWNKEY;
+  if(!ok){m.textContent='Kata sandi salah.';return}
+  $('rGo').disabled=true;m.textContent='Memproses…';
+  try{
+    if(w.ord||w.cust){await api({action:'hapusdata',key:pw,pesanan:w.ord,pelanggan:w.cust});if(w.ord){oList=[];oKnown=null;renderOwnerOrders()}if(w.cust){srvCust=[];cOpen.clear();if(SRVC)renderCust()}}
+    if(w.cfg||w.foto){syncOff();
+      if(w.cfg){const keep={photos:OWN.photos,themeImg:OWN.themeImg,toyImg:OWN.toyImg,api:OWN.api,auth2:OWN.auth2};OWN=Object.assign(clone(DEF_CFG),{addColors:[],addToys:[],addThemes:[]},keep)}
+      if(w.foto){OWN.photos=[];OWN.themeImg={};OWN.toyImg={}}
+      renderOwner();m.textContent='Menyimpan pengaturan…';await saveCfg();m.textContent=$('oStatus').textContent}
+    else m.textContent='';
+    m.textContent=('Selesai. '+(w.ord?'Data pesanan dihapus (cadangan tersimpan di Google Sheet). ':'')+(w.cust?'Data pelanggan dihapus (cadangan tersimpan). ':'')+(w.cfg||w.foto?m.textContent:'')).trim();
+    for(const id of ['rCfg','rFoto','rOrd','rCust'])$(id).checked=false;$('rWord').value=$('rPw').value='';
+  }catch(e){m.textContent=e&&e.code==='aksi'?'Server belum mendukung hapus data. Perbarui Code.gs dan terapkan versi baru.':'Gagal: periksa internet lalu coba lagi.'}
+  $('rGo').disabled=false});
 const ownKats=()=>OWN.kategori||[];
 function renderKats(){$('oKatList').innerHTML=ownKats().length?ownKats().map((k,i)=>`<span class="ck" style="cursor:default">${esc(k)}<button type="button" data-kdel="${i}" aria-label="Hapus kategori ${esc(k)}" style="border:0;background:none;color:#c0392b;font-weight:800;font-size:18px;min-width:32px;min-height:32px;cursor:pointer">×</button></span>`).join(''):'<p class="empty" style="margin:0">Belum ada kategori.</p>'}
 function addKat(){const v=$('oKatNew').value.trim().slice(0,30);if(!v)return;if(ownKats().some(k=>k.toLowerCase()===v.toLowerCase())){$('oKatNew').value='';return}OWN.kategori.push(v);$('oKatNew').value='';renderKats();renderOwnPhotos()}
