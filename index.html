@@ -558,7 +558,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 /* Harga, stok dan nomor WA dibaca dari blok #cfg; pemilik mengubahnya lewat halaman pemilik. */
 const DEF_CFG={wa:'6285395339955',sizes:{14:100000,16:140000,18:220000,20:280000,22:350000,26:null,30:null},topper:20000,candle:5000,toy:20000,paket:{p50:50000,p75:75000,p100:100000},sprinkle:0,custom:true,off:{colors:[],toys:[],themes:[]},cabang:['Borong','Samata','Daya','Mustafa'],photos:[],themeImg:{},toyImg:{},kategori:['Ulang Tahun','Hari Guru','Hari Ibu','Hampers Lebaran','Wisuda','Anniversary']};
 let CFG=DEF_CFG;
-try{const c=JSON.parse(document.getElementById('cfg').textContent)||{};CFG=Object.assign({},DEF_CFG,c,{sizes:Object.assign({},DEF_CFG.sizes,c.sizes||{}),paket:Object.assign({},DEF_CFG.paket,c.paket||{}),off:Object.assign({colors:[],toys:[],themes:[]},c.off||{})})}catch(e){}
+try{const c0=JSON.parse(document.getElementById('cfg').textContent)||{};let c=c0;
+  if(!window.claude){try{const sv=JSON.parse(localStorage.getItem('kue-cfg-srv')||'null');if(sv&&sv.cfg&&typeof sv.cfg==='object')c=Object.assign({},c0,sv.cfg,{api:c0.api||sv.cfg.api,auth2:c0.auth2})}catch(e){}}
+  CFG=Object.assign({},DEF_CFG,c,{sizes:Object.assign({},DEF_CFG.sizes,c.sizes||{}),paket:Object.assign({},DEF_CFG.paket,c.paket||{}),off:Object.assign({colors:[],toys:[],themes:[]},c.off||{})})}catch(e){}
 const num=v=>{const n=Number(v);return Number.isFinite(n)&&n>0?Math.round(n):null};
 const TOKO_WA=String(CFG.wa||'').replace(/\D/g,'').replace(/^0/,'62');
 const SHIPS=[...(Array.isArray(CFG.cabang)?CFG.cabang:[]).map(c=>'Ambil di cabang '+c),'Diantar (ongkir menyusul)'];
@@ -566,7 +568,7 @@ const PHOTOS=(Array.isArray(CFG.photos)?CFG.photos:[]).filter(p=>p&&imgSrc(p.id)
 const KATS=(Array.isArray(CFG.kategori)?CFG.kategori:[]).map(String);const catOf=p=>KATS.includes(p&&p.k)?p.k:'Lainnya';let fCat='Semua';
 function blobUrl(id){return '/_blob/'+id}
 function validId(v){return typeof v==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(v)}
-function imgSrc(v){return validId(v)?blobUrl(v):(typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:null)}
+function imgSrc(v){if(typeof v==='string'&&/^gd:[A-Za-z0-9_-]{20,90}$/.test(v))return 'https://drive.google.com/thumbnail?id='+v.slice(3)+'&sz=w1200';return validId(v)?blobUrl(v):(typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:null)}
 const TIMG=id=>imgSrc((CFG.themeImg||{})[id]),YIMG=id=>imgSrc((CFG.toyImg||{})[id]);
 const offC=h=>CFG.off.colors.includes(String(h).toLowerCase()),offT=id=>CFG.off.themes.includes(id),offY=id=>CFG.off.toys.includes(id);
 
@@ -1072,6 +1074,8 @@ renderCats();renderPhotos();
 const API=(typeof CFG.api==='string'&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(CFG.api))?CFG.api:'';
 const STATUSES=['Pesanan masuk','Pesanan diterima','Pesanan diproses','Pesanan dikirim / siap ambil','Pesanan sudah diterima','Pesanan selesai'],BATAL='Pesanan batal',ALLST=[...STATUSES,BATAL];
 let OWNKEY='';
+const SRVCFG=!!API&&!window.claude;
+async function upImg(b){const d=await toData(b);if(!SRVCFG)return d;try{return 'gd:'+(await api({action:'foto',key:OWNKEY,data:d})).id}catch(e){if(e&&e.code==='aksi')return d;throw e}}
 async function api(body){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);try{const r=await fetch(API,{method:'POST',body:JSON.stringify(body),signal:ctl.signal});if(!r.ok)throw new Error('http');const j=await r.json();if(!j.ok)throw Object.assign(new Error(j.err||'gagal'),{code:j.err});return j}finally{clearTimeout(t)}}
 const myOrders=()=>store.get('kue-pesanan-saya')||[];
 let ntfT;function notify(msg){$('ntf').textContent=msg;$('ntf').classList.remove('hide');clearTimeout(ntfT);ntfT=setTimeout(()=>$('ntf').classList.add('hide'),6000);
@@ -1203,11 +1207,14 @@ async function ownerEnter(){
   if(Date.now()<lockUntil){$('lgErr').textContent='Terlalu banyak percobaan. Coba lagi sebentar lagi.';return}
   if(!pw){$('lgErr').textContent='Isi kata sandi pemilik.';$('ownPw').focus();return}
   const A=(CFG.auth2&&CFG.auth2.s&&CFG.auth2.h)?CFG.auth2:DEF_AUTH;
-  let ok=false;try{ok=(await sha(A.s+':owner:'+pw))===A.h}catch(e){$('lgErr').textContent='Browser ini tidak mendukung login. Buka lewat https.';return}
+  let ok=null;
+  if(SRVCFG){$('lgErr').textContent='Memeriksa…';try{await api({action:'cek',key:pw});ok=true}catch(e){if(e&&e.code==='auth')ok=false}$('lgErr').textContent=''}
+  if(ok===null){try{ok=(await sha(A.s+':owner:'+pw))===A.h}catch(e){$('lgErr').textContent='Browser ini tidak mendukung login. Buka lewat https.';return}}
   if(!ok){tries++;if(tries>=5){lockUntil=Date.now()+60000;tries=0}$('lgErr').textContent='Kata sandi salah.';return}
   tries=0;$('ownPw').value='';$('ownPwRow').classList.add('hide');$('lgErr').textContent='';
 $('login').classList.add('hide');$('app').classList.add('hide');$('owner').classList.remove('hide');
   OWNKEY=pw;OWN=clone(CFG);renderOwner();loadCust();startOwnerOrders();showTab('pesanan');
+  if(SRVCFG)api({action:'getcfg'}).then(j=>{if(j.cfg&&typeof j.cfg==='object'){OWN=Object.assign(clone(CFG),clone(j.cfg),{auth2:CFG.auth2,api:CFG.api||j.cfg.api});OWN.off=Object.assign({colors:[],toys:[],themes:[]},OWN.off||{});renderOwner()}}).catch(()=>{});
 }
 function renderOwner(){
   const f=(lab,attr,v,ph='')=>`<label class="fl"><span>${lab}</span><input type="number" inputmode="numeric" min="0" step="1000" ${attr} value="${v==null?'':esc(v)}" placeholder="${ph}"></label>`;
@@ -1258,7 +1265,7 @@ for(const box of ['oThemeImg','oToyImg']){
   $(box).addEventListener('change',async e=>{const el=e.target;if(!el.dataset.kind||!el.files[0])return;const f=el.files[0];el.value='';
     const as=await useCap('assets');
     $('oImgMsg').textContent='Mengunggah…';
-    try{const b=await shrink(f);OWN[el.dataset.kind][el.dataset.id]=as?(await as.upload(b,{type:'image/jpeg'})).id:await toData(b);renderOwnImgs();$('oImgMsg').textContent='Foto ditambahkan. Tekan "Simpan semua perubahan" agar tampil ke pelanggan.'}
+    try{const b=await shrink(f);OWN[el.dataset.kind][el.dataset.id]=as?(await as.upload(b,{type:'image/jpeg'})).id:await upImg(b);renderOwnImgs();$('oImgMsg').textContent='Foto ditambahkan. Tekan "Simpan semua perubahan" agar tampil ke pelanggan.'}
     catch(er){$('oImgMsg').textContent='Foto gagal diunggah. Coba lagi.'}});
   $(box).addEventListener('click',e=>{const k=e.target.dataset.rmk;if(!k)return;delete OWN[k][e.target.dataset.id];renderOwnImgs();$('oImgMsg').textContent='Kembali ke ilustrasi. Tekan "Simpan semua perubahan".'});
 }
@@ -1268,7 +1275,7 @@ $('oUp').addEventListener('change',async e=>{
   const files=[...e.target.files];e.target.value='';if(!files.length)return;
   const as=await useCap('assets');
   let ok=0;for(const [i,f] of files.entries()){$('oUpMsg').textContent=`Mengunggah ${i+1} dari ${files.length}…`;
-    try{const b=await shrink(f);const id=as?(await as.upload(b,{type:'image/jpeg'})).id:await toData(b);OWN.photos.push({id,n:''});ok++;renderOwnPhotos()}catch(er){}}
+    try{const b=await shrink(f);const id=as?(await as.upload(b,{type:'image/jpeg'})).id:await upImg(b);OWN.photos.push({id,n:''});ok++;renderOwnPhotos()}catch(er){}}
   $('oUpMsg').textContent=ok?`${ok} foto ditambahkan. Tekan "Simpan semua perubahan" agar tampil ke pelanggan.`:'Foto gagal diunggah. Coba lagi.';
 });
 $('oPhotos').addEventListener('input',e=>{const d=e.target.dataset;if(d.cap!=null)OWN.photos[+d.cap].n=e.target.value.slice(0,40);if(d.ps!=null){const p=OWN.photos[+d.ps];p.ps=p.ps||{};const v=num(e.target.value);if(v)p.ps[d.cm]=v;else delete p.ps[d.cm]}});
@@ -1293,6 +1300,24 @@ async function saveCfg(){
   const st=$('oStatus'),o=collectOwner();
   if(!/^62\d{8,13}$/.test(o.wa)){st.textContent='Nomor WhatsApp toko tidak valid.';return}
   const npw=$('oNewPw').value.trim();delete o.auth;
+  if(SRVCFG){
+    if(npw){if(npw.length<6){st.textContent='Kata sandi baru minimal 6 karakter.';return}if(npw!==$('oNewPw2').value.trim()){st.textContent='Ulangi kata sandi baru belum sama.';return}}
+    st.textContent='Menyimpan ke server…';$('oSave').disabled=true;
+    try{
+      if(npw){await api({action:'setpw',key:$('oOldPw').value.trim(),nw:npw});OWNKEY=npw}
+      let n=0;const up=async v=>{if(typeof v==='string'&&v.startsWith('data:')){n++;st.textContent='Memindahkan foto ke server ('+n+')…';return 'gd:'+(await api({action:'foto',key:OWNKEY,data:v})).id}return v};
+      for(const p of o.photos)p.id=await up(p.id);
+      for(const k of ['themeImg','toyImg'])for(const id of Object.keys(o[k]||{}))o[k][id]=await up(o[k][id]);
+      delete o.auth2;
+      await api({action:'savecfg',key:OWNKEY,cfg:o});
+      OWN.photos=clone(o.photos);OWN.themeImg=clone(o.themeImg||{});OWN.toyImg=clone(o.toyImg||{});
+      try{localStorage.setItem('kue-cfg-srv',JSON.stringify({cfg:o}))}catch(e){}
+      st.textContent='Tersimpan di server. Pelanggan melihat perubahan saat membuka aplikasi. Tidak perlu unggah apa pun ke GitHub.'+(npw?' Kata sandi baru sudah aktif.':'');
+      $('oOldPw').value=$('oNewPw').value=$('oNewPw2').value='';$('oSave').disabled=false;return
+    }catch(e){$('oSave').disabled=false;
+      if(!(e&&e.code==='aksi')){st.textContent=e&&e.code==='auth'?(npw?'Kata sandi lama salah.':'Kata sandi pemilik tidak cocok dengan server.'):'Gagal menyimpan ke server. Periksa internet lalu coba lagi.';return}
+      st.textContent='Server belum diperbarui, jadi disimpan dengan cara lama (unduh index.html).'}
+  }
   if(npw){
     const A=(CFG.auth2&&CFG.auth2.s&&CFG.auth2.h)?CFG.auth2:DEF_AUTH;
     if((await sha(A.s+':owner:'+$('oOldPw').value.trim()))!==A.h){st.textContent='Kata sandi lama salah.';return}
@@ -1374,6 +1399,9 @@ $('cList').addEventListener('change',async e=>{if(e.target.dataset.act!=='st'||!
 $('cList').addEventListener('click',async e=>{if(e.target.dataset.act!=='del'||(!DB&&!LOCALC))return;const id=e.target.closest('.cu').dataset.id;if(delArm!==id){delArm=id;renderCust();return}delArm=null;if(LOCALC){custs=custs.filter(c=>c.id!==id);store.set('kue-pelanggan',custs);renderCust();return}try{await DB.doc('pelanggan/'+id).delete()}catch(er){$('cErr').textContent='Gagal menghapus.'}});
 
 renderGallery();syncUI();
+if(SRVCFG)api({action:'getcfg'}).then(j=>{if(!j.cfg||typeof j.cfg!=='object')return;const nx=JSON.stringify({cfg:j.cfg});let cur=null;try{cur=localStorage.getItem('kue-cfg-srv')}catch(e){}if(cur===nx)return;
+  try{localStorage.setItem('kue-cfg-srv',nx);if(localStorage.getItem('kue-cfg-srv')!==nx)return}catch(e){return}
+  if(!$('login').classList.contains('hide')&&!$('ownPw').value)location.reload();else if(!$('app').classList.contains('hide'))toast('Katalog terbaru tersedia. Buka ulang aplikasi untuk melihatnya.')}).catch(()=>{});
 const u0=store.get('kue-user');if(u0){$('inName').value=u0.name;$('inPhone').value=u0.phone}
 $('ownPwRow').classList.toggle('hide',!isOwnerIn());
 }
