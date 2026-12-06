@@ -3,11 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:site_name" content="Pesan Kue Chocofun13">
+<meta property="og:title" content="Pesan Kue Chocofun13">
+<meta property="og:description" content="Pesan kue ulang tahun custom di Choco Fun 13 – Cake &amp; Buket Makassar. Hias kuemu sendiri dalam tampilan 3D.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://orderchocofun13.com/">
+<meta property="og:image" content="https://orderchocofun13.com/icon-512.png">
+<meta name="description" content="Pesan kue ulang tahun custom di Choco Fun 13 – Cake &amp; Buket Makassar.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#df9dac">
+<meta name="theme-color" content="#ffc0cb">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Pesan Kue Ulang Tahun</title>
+<title>Pesan Kue Chocofun13</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Pacifico&display=swap">
 <style>
@@ -61,7 +68,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <p class="err" id="lgErr"></p>
       <button class="btn" type="submit">Mulai hias kue</button>
     </form>
-    <p style="margin:14px 0 0;font-size:13px"><a href="https://andiirma-collab.github.io/privacy.html" target="_blank" rel="noopener" style="color:var(--soft)">Kebijakan privasi</a> · <button type="button" id="lgShare" class="lnk">Bagikan aplikasi</button></p>
+    <p style="margin:14px 0 0;font-size:13px"><a href="https://orderchocofun13.com/privacy.html" target="_blank" rel="noopener" style="color:var(--soft)">Kebijakan privasi</a> · <button type="button" id="lgShare" class="lnk">Bagikan aplikasi</button></p>
   </div>
 </section>
 
@@ -369,7 +376,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <h3>Pesanan masuk <span id="oNew" class="badge hide"></span></h3>
       <p id="oOrdNote">Memuat pesanan…</p>
       <div class="mini" style="margin:0 0 10px"><button type="button" class="btn ghost" id="oRefresh">Muat ulang</button><button type="button" class="btn ghost" id="oNotif">Aktifkan notifikasi</button><button type="button" class="btn ghost" id="oSound"></button><button type="button" class="btn ghost" id="oSoundTest">Tes suara</button><button type="button" class="btn ghost" id="oWake"></button></div>
-      <div class="mini" style="margin:0 0 6px"><button type="button" class="btn ghost" id="oRec">🎙️ Rekam suara</button><label class="btn ghost" style="cursor:pointer">Pilih file suara<input type="file" accept="audio/*" id="oAud" hidden></label><button type="button" class="btn ghost hide" id="oRecDel">Hapus rekaman</button></div>
+      <div class="mini" style="margin:0 0 6px"><button type="button" class="btn ghost" id="oRec">🎙️ Rekam suara</button><label class="btn ghost" style="cursor:pointer;font-size:15px;padding:8px 16px;min-height:44px;display:inline-flex;align-items:center">Pilih file suara<input type="file" accept="audio/*" id="oAud" hidden></label><button type="button" class="btn ghost hide" id="oRecDel">Hapus rekaman</button></div>
       <p class="mini" id="oRecNote" style="margin:0 0 10px;color:var(--soft);font-size:13px"></p>
       <div class="chips" id="oFilt"></div>
       <div class="clist" id="oOrders"></div>
@@ -1710,7 +1717,7 @@ $('chatChips').addEventListener('click',e=>{const b=e.target.closest('button');i
 {const appEl=$('app');const sync=()=>{const on=SRVCFG&&!appEl.classList.contains('hide');$('chatFab').classList.toggle('hide',!on||!$('chatBox').classList.contains('hide'));if(!on)$('chatBox').classList.add('hide')};
   new MutationObserver(sync).observe(appEl,{attributes:true,attributeFilter:['class']});sync()}
 /* bagikan aplikasi */
-const APP_URL=/^https:/.test(location.protocol)&&!window.claude&&/github\.io$/.test(location.hostname)?location.origin+'/':'https://andiirma-collab.github.io/';
+const APP_URL='https://orderchocofun13.com/';
 const SHARE_TXT='Pesan kue ulang tahun custom di Choco Fun 13 – Cake & Buket Makassar. Hias kuemu sendiri dalam tampilan 3D, lalu pesan langsung dari HP:';
 async function shareApp(){
   if(navigator.share){try{await navigator.share({title:'Choco Fun 13 - Pesan Kue',text:SHARE_TXT,url:APP_URL});return}catch(e){if(e&&e.name==='AbortError')return}}
@@ -1742,7 +1749,7 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 .btn:active{transform:translateY(1px)}
 .btn.ghost{background:var(--card);box-shadow:none}
 .btn.danger{background:#c0392b;color:#fff}
-.top{position:relative;z-index:6;background:linear-gradient(90deg,#df9dac,#ebbcc6);padding-top:10px;padding-bottom:10px}
+.top{position:relative;z-index:6;background:#ffc0cb;padding-top:10px;padding-bottom:10px}
 .top::after{content:'';position:absolute;left:0;right:0;top:100%;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 22' preserveAspectRatio='none'%3E%3Cpath fill='%23e8b3be' d='M0 0h120v7c-5 0-6 11-12 11s-6-11-12-11-4 6-9 6-5-6-10-6c-6 0-6 13-13 13S57 7 51 7s-5 7-11 7-6-7-12-7-6 10-12 10S7 7 0 7z'/%3E%3C/svg%3E") top/180px 100% repeat-x;pointer-events:none}
 .top h2{font-size:21px;letter-spacing:.3px}
 .top .tlogo{height:42px;width:auto;flex:none;background:#fff;border-radius:12px;padding:2px 6px;box-shadow:0 2px 8px #a95f7133}
@@ -1769,12 +1776,12 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 .sum{position:relative;overflow:hidden;padding-top:34px;background:linear-gradient(160deg,#e4aab7,#d6909f);box-shadow:0 18px 36px -22px #b0677a}
 .sum::before{content:'';position:absolute;left:0;right:0;top:0;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 22' preserveAspectRatio='none'%3E%3Cpath fill='%23fff6f8' d='M0 0h120v7c-5 0-6 11-12 11s-6-11-12-11-4 6-9 6-5-6-10-6c-6 0-6 13-13 13S57 7 51 7s-5 7-11 7-6-7-12-7-6 10-12 10S7 7 0 7z'/%3E%3C/svg%3E") top/160px 100% repeat-x}
 .sum .btn{box-shadow:0 8px 18px -10px #8f2f47}
-#owner .ohead{background:linear-gradient(90deg,#b0677a,#9c5567)}
+#owner .ohead{background:#ffc0cb}
 
-.top{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' viewBox='0 0 240 64'%3E%3Cg fill='%23ffffff' fill-opacity='.42'%3E %3Cpath d='M14 36h26l-4 20H18z'/%3E%3Cpath d='M11 37c-3-9 5-13 9-12 1-7 9-9 13-5 6-2 11 3 9 9 4 2 4 8 0 8z'/%3E%3Ccircle cx='28' cy='16' r='3.4'/%3E %3Crect x='74' y='34' width='48' height='22' rx='4'/%3E%3Cpath d='M74 36c0-5 4-8 8-8h32c4 0 8 3 8 8v3c-2 0-3 5-5 5s-3-5-5-5-3 7-5 7-3-7-5-7-3 4-5 4-3-4-5-4-3 6-5 6-3-6-5-6-3 3-5 3-3-3-3-3z'/%3E %3Crect x='86' y='17' width='3' height='11' rx='1.5'/%3E%3Crect x='97' y='15' width='3' height='13' rx='1.5'/%3E%3Crect x='108' y='17' width='3' height='11' rx='1.5'/%3E %3Cpath d='M87.5 11c2 2 2 4 0 5-2-1-2-3 0-5zM98.5 9c2 2 2 4 0 5-2-1-2-3 0-5zM109.5 11c2 2 2 4 0 5-2-1-2-3 0-5z'/%3E %3Crect x='68' y='56' width='60' height='3' rx='1.5'/%3E %3Cpath d='M160 40h22l-3 16h-16z'/%3E%3Cpath d='M157 41c-2-7 4-10 7-9 1-6 8-7 11-4 5-1 9 3 7 8 3 2 3 6 0 6z'/%3E%3Ccircle cx='171' cy='23' r='3'/%3E %3Cpath d='M205 50l12-26 12 26z'/%3E%3Cpath d='M205 50l12-26 4 8-14 18z' fill-opacity='.25'/%3E%3Ccircle cx='217' cy='21' r='2.6'/%3E %3Ccircle cx='52' cy='14' r='2'/%3E%3Ccircle cx='140' cy='12' r='2'/%3E%3Ccircle cx='196' cy='12' r='1.6'/%3E%3Ccircle cx='58' cy='52' r='1.6'/%3E%3Ccircle cx='144' cy='50' r='1.8'/%3E %3Crect x='44' y='26' width='8' height='2.6' rx='1.3' transform='rotate(30 48 27)'/%3E%3Crect x='132' y='28' width='8' height='2.6' rx='1.3' transform='rotate(-30 136 29)'/%3E%3Crect x='190' y='34' width='8' height='2.6' rx='1.3' transform='rotate(50 194 35)'/%3E %3C/g%3E%3C/svg%3E") 0 0/240px 64px repeat-x,linear-gradient(90deg,#df9dac,#ebbcc6);min-height:64px}
+.top{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' viewBox='0 0 240 64'%3E%3Cg fill='%23ffffff' fill-opacity='.42'%3E %3Cpath d='M14 36h26l-4 20H18z'/%3E%3Cpath d='M11 37c-3-9 5-13 9-12 1-7 9-9 13-5 6-2 11 3 9 9 4 2 4 8 0 8z'/%3E%3Ccircle cx='28' cy='16' r='3.4'/%3E %3Crect x='74' y='34' width='48' height='22' rx='4'/%3E%3Cpath d='M74 36c0-5 4-8 8-8h32c4 0 8 3 8 8v3c-2 0-3 5-5 5s-3-5-5-5-3 7-5 7-3-7-5-7-3 4-5 4-3-4-5-4-3 6-5 6-3-6-5-6-3 3-5 3-3-3-3-3z'/%3E %3Crect x='86' y='17' width='3' height='11' rx='1.5'/%3E%3Crect x='97' y='15' width='3' height='13' rx='1.5'/%3E%3Crect x='108' y='17' width='3' height='11' rx='1.5'/%3E %3Cpath d='M87.5 11c2 2 2 4 0 5-2-1-2-3 0-5zM98.5 9c2 2 2 4 0 5-2-1-2-3 0-5zM109.5 11c2 2 2 4 0 5-2-1-2-3 0-5z'/%3E %3Crect x='68' y='56' width='60' height='3' rx='1.5'/%3E %3Cpath d='M160 40h22l-3 16h-16z'/%3E%3Cpath d='M157 41c-2-7 4-10 7-9 1-6 8-7 11-4 5-1 9 3 7 8 3 2 3 6 0 6z'/%3E%3Ccircle cx='171' cy='23' r='3'/%3E %3Cpath d='M205 50l12-26 12 26z'/%3E%3Cpath d='M205 50l12-26 4 8-14 18z' fill-opacity='.25'/%3E%3Ccircle cx='217' cy='21' r='2.6'/%3E %3Ccircle cx='52' cy='14' r='2'/%3E%3Ccircle cx='140' cy='12' r='2'/%3E%3Ccircle cx='196' cy='12' r='1.6'/%3E%3Ccircle cx='58' cy='52' r='1.6'/%3E%3Ccircle cx='144' cy='50' r='1.8'/%3E %3Crect x='44' y='26' width='8' height='2.6' rx='1.3' transform='rotate(30 48 27)'/%3E%3Crect x='132' y='28' width='8' height='2.6' rx='1.3' transform='rotate(-30 136 29)'/%3E%3Crect x='190' y='34' width='8' height='2.6' rx='1.3' transform='rotate(50 194 35)'/%3E %3C/g%3E%3C/svg%3E") 0 0/240px 64px repeat-x,#ffc0cb;min-height:64px}
 .top h2,.top small{text-shadow:0 1px 0 #ffffff99}
 .top button{background:#ffffffb3;backdrop-filter:blur(2px)}
-#owner .ohead{background:linear-gradient(90deg,#b0677ad0,#9c5567d0),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' viewBox='0 0 240 64'%3E%3Cg fill='%23ffffff' fill-opacity='.42'%3E %3Cpath d='M14 36h26l-4 20H18z'/%3E%3Cpath d='M11 37c-3-9 5-13 9-12 1-7 9-9 13-5 6-2 11 3 9 9 4 2 4 8 0 8z'/%3E%3Ccircle cx='28' cy='16' r='3.4'/%3E %3Crect x='74' y='34' width='48' height='22' rx='4'/%3E%3Cpath d='M74 36c0-5 4-8 8-8h32c4 0 8 3 8 8v3c-2 0-3 5-5 5s-3-5-5-5-3 7-5 7-3-7-5-7-3 4-5 4-3-4-5-4-3 6-5 6-3-6-5-6-3 3-5 3-3-3-3-3z'/%3E %3Crect x='86' y='17' width='3' height='11' rx='1.5'/%3E%3Crect x='97' y='15' width='3' height='13' rx='1.5'/%3E%3Crect x='108' y='17' width='3' height='11' rx='1.5'/%3E %3Cpath d='M87.5 11c2 2 2 4 0 5-2-1-2-3 0-5zM98.5 9c2 2 2 4 0 5-2-1-2-3 0-5zM109.5 11c2 2 2 4 0 5-2-1-2-3 0-5z'/%3E %3Crect x='68' y='56' width='60' height='3' rx='1.5'/%3E %3Cpath d='M160 40h22l-3 16h-16z'/%3E%3Cpath d='M157 41c-2-7 4-10 7-9 1-6 8-7 11-4 5-1 9 3 7 8 3 2 3 6 0 6z'/%3E%3Ccircle cx='171' cy='23' r='3'/%3E %3Cpath d='M205 50l12-26 12 26z'/%3E%3Cpath d='M205 50l12-26 4 8-14 18z' fill-opacity='.25'/%3E%3Ccircle cx='217' cy='21' r='2.6'/%3E %3Ccircle cx='52' cy='14' r='2'/%3E%3Ccircle cx='140' cy='12' r='2'/%3E%3Ccircle cx='196' cy='12' r='1.6'/%3E%3Ccircle cx='58' cy='52' r='1.6'/%3E%3Ccircle cx='144' cy='50' r='1.8'/%3E %3Crect x='44' y='26' width='8' height='2.6' rx='1.3' transform='rotate(30 48 27)'/%3E%3Crect x='132' y='28' width='8' height='2.6' rx='1.3' transform='rotate(-30 136 29)'/%3E%3Crect x='190' y='34' width='8' height='2.6' rx='1.3' transform='rotate(50 194 35)'/%3E %3C/g%3E%3C/svg%3E") 0 0/240px 64px repeat-x,#9c5567}
+#owner .ohead{background:linear-gradient(#ffc0cb,#ffc0cb),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' viewBox='0 0 240 64'%3E%3Cg fill='%23ffffff' fill-opacity='.42'%3E %3Cpath d='M14 36h26l-4 20H18z'/%3E%3Cpath d='M11 37c-3-9 5-13 9-12 1-7 9-9 13-5 6-2 11 3 9 9 4 2 4 8 0 8z'/%3E%3Ccircle cx='28' cy='16' r='3.4'/%3E %3Crect x='74' y='34' width='48' height='22' rx='4'/%3E%3Cpath d='M74 36c0-5 4-8 8-8h32c4 0 8 3 8 8v3c-2 0-3 5-5 5s-3-5-5-5-3 7-5 7-3-7-5-7-3 4-5 4-3-4-5-4-3 6-5 6-3-6-5-6-3 3-5 3-3-3-3-3z'/%3E %3Crect x='86' y='17' width='3' height='11' rx='1.5'/%3E%3Crect x='97' y='15' width='3' height='13' rx='1.5'/%3E%3Crect x='108' y='17' width='3' height='11' rx='1.5'/%3E %3Cpath d='M87.5 11c2 2 2 4 0 5-2-1-2-3 0-5zM98.5 9c2 2 2 4 0 5-2-1-2-3 0-5zM109.5 11c2 2 2 4 0 5-2-1-2-3 0-5z'/%3E %3Crect x='68' y='56' width='60' height='3' rx='1.5'/%3E %3Cpath d='M160 40h22l-3 16h-16z'/%3E%3Cpath d='M157 41c-2-7 4-10 7-9 1-6 8-7 11-4 5-1 9 3 7 8 3 2 3 6 0 6z'/%3E%3Ccircle cx='171' cy='23' r='3'/%3E %3Cpath d='M205 50l12-26 12 26z'/%3E%3Cpath d='M205 50l12-26 4 8-14 18z' fill-opacity='.25'/%3E%3Ccircle cx='217' cy='21' r='2.6'/%3E %3Ccircle cx='52' cy='14' r='2'/%3E%3Ccircle cx='140' cy='12' r='2'/%3E%3Ccircle cx='196' cy='12' r='1.6'/%3E%3Ccircle cx='58' cy='52' r='1.6'/%3E%3Ccircle cx='144' cy='50' r='1.8'/%3E %3Crect x='44' y='26' width='8' height='2.6' rx='1.3' transform='rotate(30 48 27)'/%3E%3Crect x='132' y='28' width='8' height='2.6' rx='1.3' transform='rotate(-30 136 29)'/%3E%3Crect x='190' y='34' width='8' height='2.6' rx='1.3' transform='rotate(50 194 35)'/%3E %3C/g%3E%3C/svg%3E") 0 0/240px 64px repeat-x,#ffc0cb}
 
 .lg .err:empty{min-height:0;margin:0;padding:0}
 @media (min-width:760px){
@@ -1803,7 +1810,7 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 #chatFab{position:fixed;right:16px;bottom:16px;z-index:8;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#d98b9c,#b0677a);color:#fff;font:800 15px Nunito,sans-serif;box-shadow:0 10px 24px -10px #8a4456;cursor:pointer}
 #chatBox{position:fixed;right:16px;bottom:16px;z-index:9;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 32px));display:flex;flex-direction:column;background:var(--card);border-radius:22px;box-shadow:0 24px 60px -20px #6b2236aa,0 0 0 1px var(--line);overflow:hidden}
 #chatBox.hide,#chatFab.hide{display:none}
-#chatBox header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:linear-gradient(90deg,#df9dac,#ebbcc6);color:var(--on)}
+#chatBox header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:#ffc0cb;color:var(--on)}
 #chatBox header small{display:block;font-size:12px;font-weight:700;opacity:.8}
 #chatBox header b{font:700 18px Fredoka,sans-serif}
 #chatX{border:0;background:#ffffffb3;width:40px;height:40px;border-radius:50%;font-size:24px;line-height:1;cursor:pointer;color:var(--on)}
@@ -1850,5 +1857,6 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 @media(max-width:390px){.top h2{display:none}}
 </style>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+<style id="bar-warna">#owner .ohead{color:var(--on)!important}#owner .ohead button{background:#ffffff73!important;color:var(--on)!important}</style>
 </body>
 </html>

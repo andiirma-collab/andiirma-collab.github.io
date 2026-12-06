@@ -1,13 +1,13 @@
 {
- "name": "Choco Fun 13 - Pesan Kue",
- "short_name": "Choco Fun 13",
+ "name": "Pesan Kue Chocofun13",
+ "short_name": "Pesan Kue Chocofun13",
  "description": "Pesan kue ulang tahun, hampers, dan kue custom Choco Fun 13 Makassar.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "any",
- "background_color": "#fff5f6",
- "theme_color": "#df9dac",
+ "background_color": "#fcf4f5",
+ "theme_color": "#ffc0cb",
  "lang": "id",
  "icons": [
   {
