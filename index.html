@@ -1125,9 +1125,9 @@ $('lgForm').addEventListener('submit',e=>{e.preventDefault();const name=$('inNam
   if(name.length<2){$('lgErr').textContent='Mohon isi nama.';return}
   if(!/^08\d{8,12}$/.test(ph)){$('lgErr').textContent='Nomor HP tidak valid. Contoh: 081234567890';return}
   $('lgErr').textContent='';const u={name,phone:ph};
-  const go=()=>{$('lgErr').textContent='';store.set('kue-user',u);enter(u);if(API)api({action:'login',nama:name,hp:ph}).catch(()=>{})};
+  const go=()=>{$('lgErr').textContent='';store.set('kue-user',u);store.set('kue-sesi',ph);enter(u);if(API)api({action:'login',nama:name,hp:ph}).catch(()=>{})};
   if(API&&!window.claude&&!store.get(vtKey(ph))){$('lgErr').textContent='Mengirim kode verifikasi ke WhatsApp…';otpOpen(u,go)}else go()});
-$('logout').addEventListener('click',()=>{const u=store.get('kue-user')||{};$('inName').value=u.name||'';$('inPhone').value=u.phone||'';$('app').classList.add('hide');$('login').classList.remove('hide');$('ownPwRow').classList.toggle('hide',!isOwnerIn())});
+$('logout').addEventListener('click',()=>{store.set('kue-sesi',null);const u=store.get('kue-user')||{};$('inName').value=u.name||'';$('inPhone').value=u.phone||'';$('app').classList.add('hide');$('login').classList.remove('hide');$('ownPwRow').classList.toggle('hide',!isOwnerIn())});
 
 /* ---------- order ---------- */
 $('order').addEventListener('submit',e=>{
@@ -1435,7 +1435,7 @@ $('rCsv').addEventListener('click',()=>{const l=rList();if(!l.length){notify('Be
   const rows=[['Kode','Waktu masuk','Nama','Nomor HP','Total','Status','Pengambilan','Rincian'],...l.map(o=>[o.kode,fmtW(o.waktu),o.nama,o.hp,+o.total||0,o.status,o.ambil,o.rincian])];
   const csv='\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n');
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='laporan-pesanan-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();notify('Laporan diunduh.')}catch(e){notify('Gagal mengunduh laporan.')}});
-$('oOut').addEventListener('click',()=>{clearInterval(oTimer);setWake(false);OWNKEY='';oKnown=null;oList=[];$('owner').classList.add('hide');$('login').classList.remove('hide');$('ownPwRow').classList.toggle('hide',!isOwnerIn());document.title='Pesan Kue Ulang Tahun';window.scrollTo(0,0)});
+$('oOut').addEventListener('click',()=>{try{sessionStorage.removeItem('kue-own')}catch(e){}clearInterval(oTimer);setWake(false);OWNKEY='';oKnown=null;oList=[];$('owner').classList.add('hide');$('login').classList.remove('hide');$('ownPwRow').classList.toggle('hide',!isOwnerIn());document.title='Pesan Kue Ulang Tahun';window.scrollTo(0,0)});
 
 /* ---------- show / hide password ---------- */
 {const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -1470,10 +1470,10 @@ async function ownerEnter(){
   let ok=null;
   if(SRVCFG){$('lgErr').textContent='Memeriksa…';try{await api({action:'cek',key:pw});ok=true}catch(e){if(e&&e.code==='auth')ok=false}$('lgErr').textContent=''}
   if(ok===null){try{ok=(await sha(A.s+':owner:'+pw))===A.h}catch(e){$('lgErr').textContent='Browser ini tidak mendukung login. Buka lewat https.';return}}
-  if(!ok){tries++;if(tries>=5){lockUntil=Date.now()+60000;tries=0}$('lgErr').textContent='Kata sandi salah.';return}
+  if(!ok){try{sessionStorage.removeItem('kue-own')}catch(e){}tries++;if(tries>=5){lockUntil=Date.now()+60000;tries=0}$('lgErr').textContent='Kata sandi salah.';return}
   tries=0;$('ownPw').value='';$('ownPwRow').classList.add('hide');$('lgErr').textContent='';
 $('login').classList.add('hide');$('app').classList.add('hide');$('owner').classList.remove('hide');
-  OWNKEY=pw;OWN=clone(CFG);renderOwner();loadCust();startOwnerOrders();showTab('pesanan');
+  OWNKEY=pw;try{sessionStorage.setItem('kue-own',pw)}catch(e){}OWN=clone(CFG);renderOwner();loadCust();startOwnerOrders();showTab('pesanan');
   if(SRVCFG)api({action:'getcfg'}).then(j=>{if(j.cfg&&typeof j.cfg==='object'){OWN=Object.assign(clone(CFG),clone(j.cfg),{auth2:CFG.auth2,api:CFG.api||j.cfg.api});OWN.off=Object.assign({colors:[],toys:[],themes:[]},OWN.off||{});renderOwner()}}).catch(()=>{});
 }
 function renderOwner(){
@@ -1606,7 +1606,7 @@ async function saveCfg(){
     if(npw){if(npw.length<6){st.textContent='Kata sandi baru minimal 6 karakter.';return}if(npw!==$('oNewPw2').value.trim()){st.textContent='Ulangi kata sandi baru belum sama.';return}}
     st.textContent='Menyimpan ke server…';$('oSave').disabled=true;
     try{
-      if(npw){await api({action:'setpw',key:$('oOldPw').value.trim(),nw:npw});OWNKEY=npw}
+      if(npw){await api({action:'setpw',key:$('oOldPw').value.trim(),nw:npw});OWNKEY=npw;try{sessionStorage.setItem('kue-own',npw)}catch(e){}}
       let n=0;const up=async v=>{if(typeof v==='string'&&v.startsWith('data:')){n++;st.textContent='Memindahkan foto ke server ('+n+')…';return 'gd:'+(await api({action:'foto',key:OWNKEY,data:v})).id}return v};
       for(const p of o.photos)p.id=await up(p.id);
       for(const k of ['themeImg','toyImg'])for(const id of Object.keys(o[k]||{}))o[k][id]=await up(o[k][id]);
@@ -1778,6 +1778,9 @@ if(SRVCFG)api({action:'getcfg'}).then(j=>{if(!j.cfg||typeof j.cfg!=='object')ret
   if(!$('login').classList.contains('hide')&&!$('ownPw').value)location.reload();else if(!$('app').classList.contains('hide'))toast('Katalog terbaru tersedia. Buka ulang aplikasi untuk melihatnya.')}).catch(()=>{});
 const u0=store.get('kue-user');if(u0){$('inName').value=u0.name;$('inPhone').value=u0.phone}
 $('ownPwRow').classList.toggle('hide',!isOwnerIn());
+{let ownS='';try{ownS=sessionStorage.getItem('kue-own')||''}catch(e){}
+  if(ownS){$('inName').value=OWNER_NAME;$('inPhone').value=OWNER_PHONE;$('ownPw').value=ownS;ownerEnter()}
+  else if(u0&&u0.phone&&store.get('kue-sesi')===u0.phone)enter(u0)}
 }
 </script>
 <style id="tema-toko">
