@@ -369,6 +369,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <h3>Pesanan masuk <span id="oNew" class="badge hide"></span></h3>
       <p id="oOrdNote">Memuat pesanan…</p>
       <div class="mini" style="margin:0 0 10px"><button type="button" class="btn ghost" id="oRefresh">Muat ulang</button><button type="button" class="btn ghost" id="oNotif">Aktifkan notifikasi</button><button type="button" class="btn ghost" id="oSound"></button><button type="button" class="btn ghost" id="oSoundTest">Tes suara</button><button type="button" class="btn ghost" id="oWake"></button></div>
+      <div class="mini" style="margin:0 0 6px"><button type="button" class="btn ghost" id="oRec">🎙️ Rekam suara</button><label class="btn ghost" style="cursor:pointer">Pilih file suara<input type="file" accept="audio/*" id="oAud" hidden></label><button type="button" class="btn ghost hide" id="oRecDel">Hapus rekaman</button></div>
+      <p class="mini" id="oRecNote" style="margin:0 0 10px;color:var(--soft);font-size:13px"></p>
       <div class="chips" id="oFilt"></div>
       <div class="clist" id="oOrders"></div>
     </div>
@@ -1299,12 +1301,30 @@ function sayOrder(){const S=window.speechSynthesis;if(!S||!window.SpeechSynthesi
     const u1=mk(),u2=mk();let spoke=false;u1.onstart=()=>{spoke=true};S.speak(u1);setTimeout(()=>S.speak(u2),300);
     setTimeout(()=>{if(!spoke)chime()},2500)}catch(e){chime()}}
 try{window.speechSynthesis&&window.speechSynthesis.getVoices()}catch(e){}
-function orderAlert(){if(soundOn)sayOrder();try{if(navigator.vibrate)navigator.vibrate([300,120,300,120,300])}catch(e){}}
+let recAud=store.get('kue-suara-rekam')||'',recBuf=null,recOn=null;
+async function recDecode(){const a=ac();if(!a||!recAud)return null;if(recBuf)return recBuf;try{const ab=await (await fetch(recAud)).arrayBuffer();recBuf=await new Promise((ok,no)=>{const p=a.decodeAudioData(ab,ok,no);if(p&&p.then)p.then(ok,no)})}catch(e){recBuf=null}return recBuf}
+async function playAlert(){if(recAud){const a=ac(),b=await recDecode();if(a&&b){for(let i=0;i<2;i++){const s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(a.currentTime+.05+i*(b.duration+.4))}return}
+    try{const el=new Audio(recAud);await el.play();return}catch(e){}}
+  sayOrder()}
+function recUI(){$('oRecDel').classList.toggle('hide',!recAud);$('oRec').textContent=recOn?'⏹️ Berhenti rekam':'🎙️ Rekam suara';
+  $('oRecNote').textContent=recOn?'Sedang merekam… ucapkan "Pesanan masuk", lalu tekan Berhenti (otomatis berhenti setelah 4 detik).':recAud?'Bunyi pesanan memakai suara rekaman Anda (tersimpan di HP/tablet ini).':'Kalau suara "Pesanan masuk" tidak keluar di HP ini, rekam suara Anda sendiri atau pilih file suara.'}
+function recSet(d){recAud=d;recBuf=null;store.set('kue-suara-rekam',d);if(d&&store.get('kue-suara-rekam')!==d){recAud='';recUI();notify('Rekaman terlalu panjang. Coba lebih singkat.');return}recUI();if(d){notify('Suara tersimpan. Ini hasilnya.');playAlert()}}
+const aud2Data=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
+$('oRec').addEventListener('click',async()=>{ac();if(recOn){recOn.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){notify('HP ini tidak mendukung rekam suara. Pakai "Pilih file suara".');return}
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),mr=new MediaRecorder(st),ch=[];
+    mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+    mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());recOn=null;recUI();if(ch.length)recSet(await aud2Data(new Blob(ch,{type:mr.mimeType||'audio/webm'})))};
+    recOn=mr;mr.start();recUI();setTimeout(()=>{if(recOn===mr)mr.stop()},4000)}catch(e){recOn=null;recUI();notify('Mikrofon tidak diizinkan. Izinkan mikrofon untuk aplikasi ini, lalu coba lagi.')}});
+$('oAud').addEventListener('change',async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;if(fl.size>400000){notify('File terlalu besar. Pilih suara pendek (maks. 400 KB).');return}recSet(await aud2Data(fl))});
+$('oRecDel').addEventListener('click',()=>{recSet('');store.set('kue-suara-rekam','');notify('Rekaman dihapus.')});
+recUI();
+function orderAlert(){if(soundOn)playAlert();try{if(navigator.vibrate)navigator.vibrate([300,120,300,120,300])}catch(e){}}
 async function setWake(on){try{if(on&&'wakeLock' in navigator){if(!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}else if(wl){await wl.release();wl=null}}catch(e){}}
 function soundUI(){$('oSound').textContent='Suara pesanan: '+(soundOn?'aktif':'mati');$('oWake').textContent='Layar tetap menyala: '+(wakeOn?'aktif':'mati');$('oWake').classList.toggle('hide',!('wakeLock' in navigator))}
 soundUI();
-$('oSound').addEventListener('click',()=>{soundOn=!soundOn;store.set('kue-suara',soundOn);soundUI();if(soundOn)sayOrder()});
-$('oSoundTest').addEventListener('click',()=>{ac();sayOrder();notify('Ini bunyi saat ada pesanan masuk.')});
+$('oSound').addEventListener('click',()=>{soundOn=!soundOn;store.set('kue-suara',soundOn);soundUI();if(soundOn)playAlert()});
+$('oSoundTest').addEventListener('click',()=>{ac();playAlert();notify('Ini bunyi saat ada pesanan masuk.')});
 $('oWake').addEventListener('click',()=>{wakeOn=!wakeOn;store.set('kue-layar',wakeOn);soundUI();setWake(wakeOn);notify(wakeOn?'Layar tetap menyala selama halaman pemilik terbuka.':'Layar kembali mengikuti pengaturan HP.')});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wakeOn&&!$('owner').classList.contains('hide'))setWake(true)});
 function startOwnerOrders(){if(wakeOn)setWake(true);clearInterval(oTimer);oKnown=null;loadOwnerOrders();if(API)oTimer=setInterval(loadOwnerOrders,20000)}
