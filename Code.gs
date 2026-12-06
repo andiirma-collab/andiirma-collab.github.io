@@ -118,6 +118,7 @@ function doPost(e) {
   try { p = JSON.parse(e.postData.contents); } catch (err) {}
   try {
     if (p.action === 'chat') return chat_(p);
+    if (p.action === 'otp') return otp_(p);
     return handle_(p);
   } catch (err) {
     console.error(err);
@@ -192,6 +193,7 @@ function handle_(p) {
       if (!/^KUE-\d{6}-[A-Z0-9]{4}$/.test(kode) || !nama || !/^08\d{8,12}$/.test(hp)) {
         return out_({ ok: false, err: 'data' });
       }
+      if (waOn_() && !vOk_(hp, p.vt)) return out_({ ok: false, err: 'verif' });
       if (rows_().some(function (r) { return r.kode === kode; })) {
         return out_({ ok: true, kode: kode, status: STATUSES[0] });
       }
@@ -329,6 +331,37 @@ function handle_(p) {
         masukan: rows('Masukan', ['waktu', 'nama', 'hp', 'nilai', 'isi'], 500) });
     }
 
+    if (a === 'verif') {
+      const hp = cleanHp_(p.hp);
+      const kode = String(p.kode || '').replace(/\D/g, '');
+      if (!/^08\d{8,12}$/.test(hp) || kode.length !== 6) return out_({ ok: false, err: 'data' });
+      const c = CacheService.getScriptCache();
+      const n = Number(c.get('otpn:' + hp) || 0);
+      if (n >= 5) return out_({ ok: false, err: 'batas' });
+      const real = c.get('otp:' + hp);
+      if (!real) return out_({ ok: false, err: 'kadaluarsa' });
+      if (real !== kode) { c.put('otpn:' + hp, String(n + 1), 600); return out_({ ok: false, err: 'salah' }); }
+      c.remove('otp:' + hp); c.remove('otpn:' + hp);
+      const vt = Utilities.getUuid();
+      vSheet_().appendRow(["'" + hp, vt, new Date()]);
+      return out_({ ok: true, vt: vt });
+    }
+
+    if (a === 'wastat') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      return out_({ ok: true, on: waOn_() });
+    }
+
+    if (a === 'setwa') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      const k = String(p.wa || '').trim();
+      const props = PropertiesService.getScriptProperties();
+      if (!k) { props.deleteProperty('FONNTE_TOKEN'); return out_({ ok: true }); }
+      if (!/^[A-Za-z0-9_\-+!@#.]{8,200}$/.test(k)) return out_({ ok: false, err: 'data' });
+      props.setProperty('FONNTE_TOKEN', k);
+      return out_({ ok: true });
+    }
+
     if (a === 'aistat') {
       if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
       return out_({ ok: true, on: !!PropertiesService.getScriptProperties().getProperty('GEMINI_KEY') });
@@ -377,6 +410,57 @@ function handle_(p) {
 
 /* ===== Asisten AI (Gemini) untuk tanya produk ===== */
 const AI_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash-lite'];
+
+/* ---------- verifikasi nomor WhatsApp (kode OTP lewat Fonnte) ---------- */
+function waOn_() {
+  return !!PropertiesService.getScriptProperties().getProperty('FONNTE_TOKEN');
+}
+
+function vSheet_() {
+  return sheetBy_('Verifikasi WA', ['hp', 'token', 'waktu']);
+}
+
+function vOk_(hp, vt) {
+  vt = String(vt || '');
+  if (vt.length < 20) return false;
+  const v = vSheet_().getDataRange().getValues();
+  for (let i = v.length - 1; i >= 1; i--) {
+    if (String(v[i][1]) === vt && cleanHp_(v[i][0]) === hp) return true;
+  }
+  return false;
+}
+
+function waSend_(hp, msg) {
+  const token = PropertiesService.getScriptProperties().getProperty('FONNTE_TOKEN') || '';
+  const r = UrlFetchApp.fetch('https://api.fonnte.com/send', {
+    method: 'post', headers: { Authorization: token },
+    payload: { target: hp, message: msg, countryCode: '62' }, muteHttpExceptions: true
+  });
+  let j = {};
+  try { j = JSON.parse(r.getContentText() || '{}'); } catch (e) {}
+  return j;
+}
+
+function otp_(p) {
+  const hp = cleanHp_(p.hp);
+  if (!/^08\d{8,12}$/.test(hp)) return out_({ ok: false, err: 'data' });
+  if (p.tes) {
+    if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+    if (!waOn_()) return out_({ ok: false, err: 'off' });
+    const t = waSend_(hp, 'Tes dari aplikasi Pesan Kue Chocofun13. Pengiriman kode verifikasi WhatsApp sudah berjalan.');
+    return out_(t.status ? { ok: true } : { ok: false, err: 'kirim', msg: String(t.reason || t.detail || '') });
+  }
+  if (!waOn_()) return out_({ ok: true, off: true });
+  if (!limit_('otp:' + hp + ':n', 3, 900)) return out_({ ok: false, err: 'batas' });
+  if (!limit_('otp:hari', 500, 21600)) return out_({ ok: false, err: 'batas' });
+  const kode = String(Math.floor(100000 + Math.random() * 900000));
+  const c = CacheService.getScriptCache();
+  c.put('otp:' + hp, kode, 600);
+  c.remove('otpn:' + hp);
+  const j = waSend_(hp, '*' + kode + '* adalah kode verifikasi Pesan Kue Chocofun13.\n\nBerlaku 10 menit. Jangan berikan kode ini kepada siapa pun, termasuk yang mengaku dari Chocofun13.');
+  if (!j.status) return out_({ ok: false, err: 'kirim', msg: String(j.reason || j.detail || '') });
+  return out_({ ok: true });
+}
 
 function chat_(p) {
   const props = PropertiesService.getScriptProperties();

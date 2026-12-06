@@ -475,6 +475,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="oAiKey" type="password" autocomplete="off" placeholder="Tempel kunci API di sini" style="flex:1 1 240px"><button type="button" class="btn" id="oAiSave" style="flex:none;padding:0 20px">Simpan kunci</button><button type="button" class="btn ghost" id="oAiTest" style="flex:none;padding:0 20px">Tes AI</button></div>
       <p class="err" id="oAiMsg" style="color:var(--berry2)"></p>
     </div>
+    <div class="step off srvonly" data-pane="atur">
+      <h3>Verifikasi WhatsApp pelanggan</h3>
+      <p>Saat pertama masuk, pelanggan wajib memasukkan kode 6 angka yang dikirim ke WhatsApp-nya. Pengiriman kode memakai layanan <b>Fonnte</b> (fonnte.com): daftar, hubungkan satu nomor WhatsApp khusus toko, lalu salin <b>Token</b> dari menu Device. Kosongkan lalu simpan untuk mematikan verifikasi.</p>
+      <p id="oWaStat" style="font-weight:800"></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="oWaKey" type="password" autocomplete="off" placeholder="Tempel token Fonnte di sini" style="flex:1 1 240px"><button type="button" class="btn" id="oWaSave" style="flex:none;padding:0 20px">Simpan token</button><button type="button" class="btn ghost" id="oWaTest" style="flex:none;padding:0 20px">Tes kirim ke nomor owner</button></div>
+      <p class="err" id="oWaMsg" style="color:var(--berry2)"></p>
+    </div>
     <div class="step off" data-pane="atur">
       <h3>Akun pemilik</h3>
       <p>Masuk pemilik: di halaman awal isi nama <b>owner</b> dan nomor <b>081222999313</b>, lalu kata sandi. Untuk mengganti, isi kata sandi lama, lalu kata sandi baru dua kali. Kosongkan bila tidak ingin mengganti.</p>
@@ -612,6 +619,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   <div id="chatChips"></div>
   <form id="chatForm"><input id="chatIn" maxlength="400" placeholder="Tulis pertanyaan…" autocomplete="off"><button class="btn" type="submit" id="chatSend">Kirim</button></form>
 </section>
+<div class="dlg hide" id="otpDlg" role="dialog" aria-modal="true" aria-labelledby="otpT">
+  <div>
+    <h3 id="otpT">Verifikasi nomor WhatsApp</h3>
+    <p id="otpP" style="color:var(--soft);margin:4px 0 14px"></p>
+    <input id="otpIn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="Kode verifikasi 6 angka" style="font-size:30px;letter-spacing:10px;text-align:center;font-weight:800">
+    <p class="err" id="otpErr"></p>
+    <div class="acts"><button type="button" class="btn" id="otpGo">Verifikasi</button><button type="button" class="lnk" id="otpRe" style="justify-self:center;font-size:14px">Kirim ulang kode</button><button type="button" class="lnk" id="otpBack" style="justify-self:center;font-size:14px">Ganti nomor</button></div>
+  </div>
+</div>
 <div class="dlg hide" id="survDlg" role="dialog" aria-modal="true" aria-labelledby="survT">
   <div>
     <h3 id="survT">Kenalan dulu, yuk!</h3>
@@ -1108,8 +1124,9 @@ $('lgForm').addEventListener('submit',e=>{e.preventDefault();const name=$('inNam
   if(isOwnerIn()&&$('ownPw').value.trim()){ownerEnter();return}
   if(name.length<2){$('lgErr').textContent='Mohon isi nama.';return}
   if(!/^08\d{8,12}$/.test(ph)){$('lgErr').textContent='Nomor HP tidak valid. Contoh: 081234567890';return}
-  $('lgErr').textContent='';const u={name,phone:ph};store.set('kue-user',u);enter(u);
-  if(API)api({action:'login',nama:name,hp:ph}).catch(()=>{})});
+  $('lgErr').textContent='';const u={name,phone:ph};
+  const go=()=>{$('lgErr').textContent='';store.set('kue-user',u);enter(u);if(API)api({action:'login',nama:name,hp:ph}).catch(()=>{})};
+  if(API&&!window.claude&&!store.get(vtKey(ph))){$('lgErr').textContent='Mengirim kode verifikasi ke WhatsApp…';otpOpen(u,go)}else go()});
 $('logout').addEventListener('click',()=>{const u=store.get('kue-user')||{};$('inName').value=u.name||'';$('inPhone').value=u.phone||'';$('app').classList.add('hide');$('login').classList.remove('hide');$('ownPwRow').classList.toggle('hide',!isOwnerIn())});
 
 /* ---------- order ---------- */
@@ -1151,7 +1168,7 @@ $('orderCancel').addEventListener('click',()=>{pendingOrder=null;$('done').class
 $('orderGo').addEventListener('click',()=>{if(!pendingOrder)return;$('orderGo').disabled=true;const {code,txt,c}=pendingOrder;pendingOrder=null;doneMode('sent');sendOrder(code,txt,c)});
 function sendOrder(code,txt,c){
   $('doneT').textContent='Pesanan dibuat';$('doneP').textContent='Selesaikan pembayaran, lalu kirim pesanan ke WhatsApp toko.';
-  const hist=store.get('kue-orders')||[];hist.unshift({code,txt,at:Date.now()});store.set('kue-orders',hist.slice(0,20));
+  const hist=(store.get('kue-orders')||[]).filter(h=>h.code!==code);hist.unshift({code,txt,at:Date.now()});store.set('kue-orders',hist.slice(0,20));
   $('waBtn').href='https://wa.me/'+TOKO_WA+'?text='+encodeURIComponent(txt);$('waBtn').classList.remove('hide');
   $('payAmt').textContent=c.tbd?rp(c.total)+' + menunggu konfirmasi':rp(c.total);
   $('paySteps').children[1].textContent=c.tbd?'Kirim pesanan dulu, lalu transfer setelah admin membalas dengan total akhir.':'Transfer tepat '+rp(c.total)+'.';
@@ -1161,10 +1178,10 @@ function sendOrder(code,txt,c){
   if(API){const u=store.get('kue-user')||{};const g=re=>{const m=txt.match(re);return m?m[1].trim():''};
     $('srvBox').classList.remove('hide');$('srvMsg').textContent='Mengirim pesanan ke toko…';$('srvTrack').classList.add('hide');
     $('doneT').textContent='Pesanan dibuat';$('doneP').textContent='Selesaikan pembayaran dengan transfer bank di bawah.';
-    api({action:'create',kode:code,nama:u.name||'',hp:u.phone||'',total:c.total,ambil:[g(/Tanggal:\s*(.+)/),g(/Pengambilan:\s*(.+)/)].filter(Boolean).join(' · '),rincian:txt})
+    api({action:'create',kode:code,nama:u.name||'',hp:u.phone||'',vt:store.get(vtKey(u.phone||''))||'',total:c.total,ambil:[g(/Tanggal:\s*(.+)/),g(/Pengambilan:\s*(.+)/)].filter(Boolean).join(' · '),rincian:txt})
       .then(j=>{const l=myOrders().filter(o=>o.kode!==code);l.unshift({kode:code,hp:u.phone,status:j.status||STATUSES[0]});store.set('kue-pesanan-saya',l.slice(0,30));
         $('doneT').textContent='Pesanan terkirim ke toko';$('srvMsg').textContent=`Kode pesanan ${code}. Status: ${j.status||STATUSES[0]}. Pantau di "Pesanan saya".`;$('srvTrack').classList.remove('hide');$('waBtn').textContent='Kirim juga lewat WhatsApp (opsional)';$('myBtn').classList.remove('hide')})
-      .catch(()=>{$('srvMsg').textContent='Belum bisa terhubung ke server toko. Kirim pesanan lewat WhatsApp di bawah.';$('doneP').textContent='Selesaikan pembayaran, lalu kirim pesanan ke WhatsApp toko.'})}
+      .catch(e=>{if(e&&e.code==='verif'){store.set(vtKey(u.phone||''),null);$('srvMsg').textContent='Nomor WhatsApp kamu perlu diverifikasi dulu sebelum pesanan dikirim.';otpOpen(u,()=>sendOrder(code,txt,c));return}$('srvMsg').textContent='Belum bisa terhubung ke server toko. Kirim pesanan lewat WhatsApp di bawah.';$('doneP').textContent='Selesaikan pembayaran, lalu kirim pesanan ke WhatsApp toko.'})}
 }
 $('copyBtn').addEventListener('click',()=>{navigator.clipboard.writeText($('doneTxt').textContent).then(()=>$('copyBtn').textContent='Tersalin',()=>$('copyBtn').textContent='Tekan lama teks di atas untuk menyalin')});
 $('closeDone').addEventListener('click',()=>$('done').classList.add('hide'));
@@ -1248,6 +1265,27 @@ const STATUSES=['Pesanan masuk','Pesanan diterima','Pesanan diproses','Pesanan d
 let OWNKEY='';
 const SRVCFG=!!API&&!window.claude;
 async function upImg(b){const d=await toData(b);if(!SRVCFG)return d;try{return 'gd:'+(await api({action:'foto',key:OWNKEY,data:d})).id}catch(e){if(e&&e.code==='aksi')return d;throw e}}
+/* ---------- verifikasi nomor WhatsApp ---------- */
+function vtKey(hp){return 'kue-vt-'+hp}
+let otpU=null,otpDone=null,otpTimer=null;
+function otpMsg(e){const c=e&&e.code;return c==='batas'?'Terlalu sering meminta kode. Coba lagi sekitar 15 menit lagi.':c==='kirim'?'Kode gagal dikirim. Pastikan nomor ini aktif di WhatsApp.':c==='data'?'Nomor HP tidak valid.':'Belum bisa terhubung ke server. Periksa internet, lalu coba lagi.'}
+async function otpOpen(u,then){otpU=u;otpDone=then;$('otpIn').value='';$('otpErr').textContent='';
+  try{const j=await api({action:'otp',hp:u.phone});if(j.off){otpFinish();return}}
+  catch(e){if(e&&e.code==='aksi'){otpFinish();return}if(!$('otpDlg').classList.contains('hide')){$('otpErr').textContent=otpMsg(e);$('otpRe').disabled=false;$('otpRe').textContent='Kirim ulang kode'}else{$('lgErr').textContent=otpMsg(e)}return}
+  $('lgErr').textContent='';$('otpP').innerHTML=`Kode 6 angka sudah dikirim ke WhatsApp <b>${esc(u.phone)}</b>. Buka WhatsApp, lalu masukkan kodenya di sini.`;
+  $('otpDlg').classList.remove('hide');otpCount(60);setTimeout(()=>$('otpIn').focus(),50)}
+function otpCount(n){clearInterval(otpTimer);const b=$('otpRe');b.disabled=true;const tick=()=>{if(n<=0){clearInterval(otpTimer);b.disabled=false;b.textContent='Kirim ulang kode';return}b.textContent=`Kirim ulang kode (${n--})`};tick();otpTimer=setInterval(tick,1000)}
+function otpFinish(){clearInterval(otpTimer);$('otpDlg').classList.add('hide');const f=otpDone;otpDone=null;if(f)f()}
+async function otpVerify(){const k=$('otpIn').value.replace(/\D/g,'');if(k.length!==6){$('otpErr').textContent='Masukkan 6 angka kode dari WhatsApp.';return}
+  const b=$('otpGo');b.disabled=true;$('otpErr').textContent='Memeriksa kode…';
+  try{const j=await api({action:'verif',hp:otpU.phone,kode:k});store.set(vtKey(otpU.phone),j.vt);$('otpErr').textContent='';otpFinish()}
+  catch(e){const c=e&&e.code;$('otpErr').textContent=c==='salah'?'Kode salah. Periksa lagi kode di WhatsApp.':c==='kadaluarsa'?'Kode sudah tidak berlaku. Tekan "Kirim ulang kode".':c==='batas'?'Terlalu banyak percobaan. Tekan "Kirim ulang kode" untuk kode baru.':otpMsg(e)}
+  finally{b.disabled=false}}
+$('otpGo').addEventListener('click',otpVerify);
+$('otpIn').addEventListener('input',()=>{const v=$('otpIn').value.replace(/\D/g,'').slice(0,6);$('otpIn').value=v;if(v.length===6)otpVerify()});
+$('otpIn').addEventListener('keydown',e=>{if(e.key==='Enter')otpVerify()});
+$('otpRe').addEventListener('click',()=>{$('otpErr').textContent='Mengirim kode baru…';$('otpRe').disabled=true;otpOpen(otpU,otpDone).then(()=>{if($('otpErr').textContent==='Mengirim kode baru…')$('otpErr').textContent='Kode baru sudah dikirim.'})});
+$('otpBack').addEventListener('click',()=>{clearInterval(otpTimer);otpDone=null;$('otpDlg').classList.add('hide');if(!$('login').classList.contains('hide')){$('inPhone').focus();$('inPhone').select()}});
 async function api(body){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);try{const r=await fetch(API,{method:'POST',body:JSON.stringify(body),signal:ctl.signal});if(!r.ok)throw new Error('http');const j=await r.json();if(!j.ok)throw Object.assign(new Error(j.err||'gagal'),{code:j.err,msg:j.msg});return j}finally{clearTimeout(t)}}
 const myOrders=()=>store.get('kue-pesanan-saya')||[];
 let ntfT;function notify(msg){$('ntf').textContent=msg;$('ntf').classList.remove('hide');clearTimeout(ntfT);ntfT=setTimeout(()=>$('ntf').classList.add('hide'),6000);
@@ -1354,7 +1392,7 @@ function showTab(t){oTab=t;
   if(t==='pesanan'){$('oTabNew').classList.add('hide');$('oNew').classList.add('hide');document.title='Pesan Kue Ulang Tahun'}
   if(t==='laporan')renderReport();
   if(t==='pelanggan'&&SRVC)loadSrvCust();
-  if(t==='atur')aiStat();
+  if(t==='atur'){aiStat();waStat()}
   const b=document.querySelector(`#oTabs button[data-tab="${t}"]`);if(b&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'center'});
   window.scrollTo(0,0)}
 $('oTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)showTab(b.dataset.tab)});
@@ -1482,6 +1520,9 @@ function renderOwnBank(){OWN.bank=Array.isArray(OWN.bank)?OWN.bank:[];$('oBank')
 $('oBankAdd').addEventListener('click',()=>{syncBank();OWN.bank.push({b:'',no:'',nm:''});renderOwnBank()});
 $('oBank').addEventListener('click',e=>{const i=e.target.dataset.bdel;if(i==null)return;syncBank();OWN.bank.splice(+i,1);renderOwnBank()});
 for(const el of document.querySelectorAll('#owner .srvonly'))el.classList.toggle('hide',!SRVCFG);
+async function waStat(){if(!SRVCFG)return;try{const j=await api({action:'wastat',key:OWNKEY});$('oWaStat').textContent=j.on?'Status: verifikasi WhatsApp aktif':'Status: verifikasi WhatsApp mati (pelanggan bisa masuk tanpa kode)'}catch(e){$('oWaStat').textContent=e&&e.code==='aksi'?'Status: perbarui Code.gs dulu agar verifikasi bisa dipakai.':''}}
+$('oWaSave').addEventListener('click',async()=>{const m=$('oWaMsg');m.textContent='Menyimpan…';try{await api({action:'setwa',key:OWNKEY,wa:$('oWaKey').value.trim()});$('oWaKey').value='';m.textContent='Tersimpan.';waStat()}catch(e){m.textContent=e&&e.code==='aksi'?'Server belum mendukung verifikasi. Perbarui Code.gs dan terapkan versi baru.':e&&e.code==='data'?'Token tidak valid.':'Gagal menyimpan. Coba lagi.'}});
+$('oWaTest').addEventListener('click',async()=>{const m=$('oWaMsg');m.textContent='Mengirim pesan tes…';try{await api({action:'otp',tes:1,key:OWNKEY,hp:OWNER_PHONE});m.textContent='Terkirim. Cek WhatsApp '+OWNER_PHONE+'.'}catch(e){const c=e&&e.code;m.textContent=c==='off'?'Token belum diisi.':c==='kirim'?'Gagal kirim: '+(e.msg||'periksa token & status device di Fonnte.'):c==='aksi'||c==='data'?'Perbarui Code.gs dulu.':'Gagal: periksa koneksi.'}});
 async function aiStat(){if(!SRVCFG)return;try{const j=await api({action:'aistat',key:OWNKEY});$('oAiStat').textContent=j.on?'Status: AI aktif':'Status: AI belum aktif'}catch(e){$('oAiStat').textContent=e&&e.code==='aksi'?'Status: perbarui Code.gs dulu agar fitur AI bisa dipakai.':''}}
 $('oAiSave').addEventListener('click',async()=>{const m=$('oAiMsg');m.textContent='Menyimpan…';try{await api({action:'setai',key:OWNKEY,ai:$('oAiKey').value.trim()});$('oAiKey').value='';m.textContent='Tersimpan.';aiStat()}catch(e){m.textContent=e&&e.code==='aksi'?'Server belum mendukung AI. Perbarui Code.gs dan terapkan versi baru.':e&&e.code==='data'?'Kunci API tidak valid.':'Gagal menyimpan. Coba lagi.'}});
 $('oAiTest').addEventListener('click',async()=>{const m=$('oAiMsg');m.textContent='Bertanya ke AI…';try{const j=await api({action:'chat',hp:'owner-test',info:storeInfo(),msgs:[{r:'u',t:'Berapa harga kue 16 cm dan di mana cabang Borong?'}]});m.textContent='Jawaban AI: '+j.reply}catch(e){m.textContent=e&&e.code==='nokey'?'Kunci AI belum diisi.':e&&e.code==='ai'?'AI menolak: '+(e.msg||'periksa kunci API.'):e&&e.code==='aksi'?'Perbarui Code.gs dulu.':'Gagal: '+((e&&e.msg)||'periksa koneksi.')}});
