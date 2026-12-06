@@ -360,7 +360,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .empty{color:var(--soft);text-align:center}
 </style>
 <section id="owner" class="hide">
-  <header class="ohead"><h2>ChocoFun13</h2><button type="button" id="oView" class="hide">Halaman pelanggan</button><button type="button" id="oShare" class="shbtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Bagikan link</span></button><button type="button" id="oOut">Keluar</button></header>
+  <header class="ohead"><img class="tlogo" id="oLogo" alt=""><h2>ChocoFun13</h2><button type="button" id="oView" class="hide">Halaman pelanggan</button><button type="button" id="oShare" class="shbtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Bagikan link</span></button><button type="button" id="oOut">Keluar</button></header>
   <nav class="otabs" id="oTabs" role="tablist" aria-label="Menu pemilik">
     <button type="button" role="tab" data-tab="pesanan" aria-selected="true">Pesanan<span class="badge hide" id="oTabNew"></span></button>
     <button type="button" role="tab" data-tab="laporan">Laporan</button>
@@ -1731,7 +1731,7 @@ for(const id of ['shareBtn','oShare','lgShare'])$(id).addEventListener('click',s
 $('shareClose').addEventListener('click',()=>$('shareDlg').classList.add('hide'));
 $('shareCopy').addEventListener('click',()=>{const done=()=>$('shareCopy').textContent='Tersalin';
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(APP_URL).then(done,()=>{$('shareUrl').select();try{document.execCommand('copy')}catch(e){}done()});else{$('shareUrl').select();try{document.execCommand('copy')}catch(e){}done()}});
-{const L=document.querySelector('.lg .logo');if(L)$('tLogo').src=L.src}
+{const L=document.querySelector('.lg .logo');if(L){$('tLogo').src=L.src;$('oLogo').src=L.src}}
 if(SRVCFG)api({action:'getcfg'}).then(j=>{if(!j.cfg||typeof j.cfg!=='object')return;const nx=JSON.stringify({cfg:j.cfg});let cur=null;try{cur=localStorage.getItem('kue-cfg-srv')}catch(e){}if(cur===nx)return;
   try{localStorage.setItem('kue-cfg-srv',nx);if(localStorage.getItem('kue-cfg-srv')!==nx)return}catch(e){return}
   if(!$('login').classList.contains('hide')&&!$('ownPw').value)location.reload();else if(!$('app').classList.contains('hide'))toast('Katalog terbaru tersedia. Buka ulang aplikasi untuk melihatnya.')}).catch(()=>{});
@@ -1863,5 +1863,6 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 </style>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 <style id="bar-warna">#owner .ohead{color:var(--on)!important}#owner .ohead button{background:#ffffff73!important;color:var(--on)!important}</style>
+<style id="ologo">#owner .ohead .tlogo{height:48px;width:auto;flex:none;filter:drop-shadow(0 1px 1px #ffffffcc) drop-shadow(0 2px 6px #a95f7140)}#owner .ohead h2{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:520px){#owner .ohead h2{display:none}#owner .ohead .tlogo{margin-right:auto}}</style>
 </body>
 </html>
