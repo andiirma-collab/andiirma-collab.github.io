@@ -1250,8 +1250,8 @@ async function pollMine(show){
   if(!API)return;const mine=myOrders();if(!mine.length){if(show)renderMine([]);return}
   const byHp={};for(const o of mine)(byHp[o.hp]=byHp[o.hp]||[]).push(o.kode);
   try{let all=[];for(const hp in byHp){const j=await api({action:'mine',hp,kodes:byHp[hp]});all=all.concat(j.orders||[])}
-    let changed=0;const nl=mine.map(o=>{const f=all.find(x=>x.kode===o.kode);if(f&&f.status!==o.status){changed++;if(!show||true)notify(`Pesanan ${o.kode}: ${f.status}`)}return f?Object.assign({},o,{status:f.status}):o});
-    store.set('kue-pesanan-saya',nl);
+    let changed=0;const nl=mine.filter(o=>all.some(x=>x.kode===o.kode)).map(o=>{const f=all.find(x=>x.kode===o.kode);if(f&&f.status!==o.status){changed++;if(!show||true)notify(`Pesanan ${o.kode}: ${f.status}`)}return f?Object.assign({},o,{status:f.status}):o});
+    store.set('kue-pesanan-saya',nl);$('myBtn').classList.toggle('hide',!nl.length);
     $('myBadge').textContent=changed||'';$('myBadge').classList.toggle('hide',!changed||!$('trk').classList.contains('hide'));
     if(!$('trk').classList.contains('hide'))renderMine(nl.map(o=>Object.assign({},all.find(x=>x.kode===o.kode)||{},o)));$('trkErr').textContent='';
   }catch(e){if(show)$('trkErr').textContent='Belum bisa terhubung ke server toko. Coba lagi nanti.'}
