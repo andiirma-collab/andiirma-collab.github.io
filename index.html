@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>try{var _u=JSON.parse(localStorage.getItem('kue-user')||'null'),_s=JSON.parse(localStorage.getItem('kue-sesi')||'null');if(sessionStorage.getItem('kue-own')||(_u&&_u.phone&&_s===_u.phone))document.documentElement.className+=' sesi'}catch(e){}</script>
-<style>html.sesi #login{visibility:hidden}</style>
+<style>html.sesi #login{visibility:hidden}
+#boot{display:none}
+html.sesi #boot{display:grid;position:fixed;inset:0;z-index:60;place-content:center;justify-items:center;gap:14px;background:#fcf4f5;font:800 18px Nunito,system-ui,sans-serif;color:#b94a60}
+#boot i{width:44px;height:44px;border-radius:50%;border:5px solid #ffc0cb;border-top-color:#b94a60;animation:bootspin .8s linear infinite}
+@keyframes bootspin{to{transform:rotate(360deg)}}</style>
 <meta property="og:site_name" content="Pesan Kue Chocofun13">
 <meta property="og:title" content="Pesan Kue Chocofun13">
 <meta property="og:description" content="Pesan kue ulang tahun custom di Choco Fun 13 – Cake &amp; Buket Makassar. Hias kuemu sendiri dalam tampilan 3D.">
@@ -46,6 +50,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 
 </head>
 <body>
+<div id="boot" role="status" aria-live="polite"><i></i><span>Loading…</span></div>
 
 <style>
 #login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(120% 80% at 50% 0%,var(--stage),var(--bg) 70%)}
@@ -1782,8 +1787,8 @@ const u0=store.get('kue-user');if(u0){$('inName').value=u0.name;$('inPhone').val
 $('ownPwRow').classList.toggle('hide',!isOwnerIn());
 {let ownS='';try{ownS=sessionStorage.getItem('kue-own')||''}catch(e){}
   const show=()=>document.documentElement.classList.remove('sesi');
-  if(ownS){$('inName').value=OWNER_NAME;$('inPhone').value=OWNER_PHONE;$('ownPw').value=ownS;ownerEnter().catch(()=>{}).finally(show);setTimeout(show,8000)}
-  else{if(u0&&u0.phone&&store.get('kue-sesi')===u0.phone)enter(u0);show()}}
+  if(ownS){$('inName').value=OWNER_NAME;$('inPhone').value=OWNER_PHONE;$('ownPw').value=ownS;ownerEnter().catch(()=>{}).finally(()=>setTimeout(show,300));setTimeout(show,8000)}
+  else{if(u0&&u0.phone&&store.get('kue-sesi')===u0.phone){enter(u0);setTimeout(show,500)}else show()}}
 }
 </script>
 <style id="tema-toko">
