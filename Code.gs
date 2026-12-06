@@ -298,7 +298,7 @@ function handle_(p) {
       if (!limit_('sv:' + hp, 3, 3600)) return out_({ ok: false, err: 'batas' });
       const t = function (v, n) { return String(v || '').trim().slice(0, n); };
       sheetBy_('Survei', ['waktu', 'nama', 'hp', 'tahu_toko', 'tahu_aplikasi', 'acara', 'alasan'])
-        .appendRow([new Date(), t(p.nama, 60), "'" + hp, t(p.t1, 40), t(p.t2, 40), t(p.t3, 40), t(p.alasan, 300)]);
+        .appendRow([new Date(), t(p.nama, 60), "'" + hp, t(p.t1, 200), t(p.t2, 200), t(p.t3, 200), t(p.alasan, 300)]);
       return out_({ ok: true });
     }
 
