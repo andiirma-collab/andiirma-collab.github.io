@@ -20,6 +20,7 @@
 function izinkan() {
   DriveApp.getRootFolder();
   SpreadsheetApp.getActiveSpreadsheet();
+  UrlFetchApp.fetch('https://www.google.com', { muteHttpExceptions: true });
   return 'Izin sudah diberikan';
 }
 
@@ -57,6 +58,21 @@ function writeCfg_(obj) {
   const rows = [];
   for (let i = 0; i < txt.length; i += CHUNK) rows.push(['~' + txt.slice(i, i + CHUNK)]);
   if (rows.length) s.getRange(1, 1, rows.length, 1).setNumberFormat('@').setValues(rows);
+}
+
+function sheetBy_(name, cols) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let s = ss.getSheetByName(name);
+  if (!s) { s = ss.insertSheet(name); s.appendRow(cols); s.setFrozenRows(1); }
+  return s;
+}
+
+function limit_(key, max, seconds) {
+  const c = CacheService.getScriptCache();
+  const n = Number(c.get(key) || 0);
+  if (n >= max) return false;
+  c.put(key, String(n + 1), seconds);
+  return true;
 }
 
 function fotoFolder_() {
@@ -101,6 +117,7 @@ function doPost(e) {
   let p = {};
   try { p = JSON.parse(e.postData.contents); } catch (err) {}
   try {
+    if (p.action === 'chat') return chat_(p);
     return handle_(p);
   } catch (err) {
     console.error(err);
@@ -275,6 +292,58 @@ function handle_(p) {
       return out_({ ok: true });
     }
 
+    if (a === 'survei') {
+      const hp = cleanHp_(p.hp);
+      if (!/^08\d{8,12}$/.test(hp)) return out_({ ok: false, err: 'data' });
+      if (!limit_('sv:' + hp, 3, 3600)) return out_({ ok: false, err: 'batas' });
+      const t = function (v, n) { return String(v || '').trim().slice(0, n); };
+      sheetBy_('Survei', ['waktu', 'nama', 'hp', 'tahu_toko', 'tahu_aplikasi', 'acara', 'alasan'])
+        .appendRow([new Date(), t(p.nama, 60), "'" + hp, t(p.t1, 40), t(p.t2, 40), t(p.t3, 40), t(p.alasan, 300)]);
+      return out_({ ok: true });
+    }
+
+    if (a === 'masukan') {
+      const isi = String(p.isi || '').trim().slice(0, 1000);
+      if (isi.length < 3) return out_({ ok: false, err: 'data' });
+      const hp = cleanHp_(p.hp);
+      if (!limit_('mb:' + (hp || 'anon'), 5, 3600)) return out_({ ok: false, err: 'batas' });
+      const nilai = Math.max(0, Math.min(5, Math.round(Number(p.nilai) || 0)));
+      sheetBy_('Masukan', ['waktu', 'nama', 'hp', 'nilai', 'isi'])
+        .appendRow([new Date(), String(p.nama || '').trim().slice(0, 60), hp ? "'" + hp : '', nilai, isi]);
+      return out_({ ok: true });
+    }
+
+    if (a === 'feedback') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      const iso = function (d) { return d instanceof Date ? d.toISOString() : String(d || ''); };
+      const rows = function (name, cols, n) {
+        const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+        if (!sh || sh.getLastRow() < 2) return [];
+        const v = sh.getRange(2, 1, sh.getLastRow() - 1, cols.length).getValues();
+        return v.filter(function (r) { return r[0]; }).map(function (r) {
+          const o = {}; cols.forEach(function (c, i) { o[c] = c === 'waktu' ? iso(r[i]) : (c === 'hp' ? cleanHp_(r[i]) : r[i]); }); return o;
+        }).reverse().slice(0, n);
+      };
+      return out_({ ok: true,
+        survei: rows('Survei', ['waktu', 'nama', 'hp', 't1', 't2', 't3', 'alasan'], 1000),
+        masukan: rows('Masukan', ['waktu', 'nama', 'hp', 'nilai', 'isi'], 500) });
+    }
+
+    if (a === 'aistat') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      return out_({ ok: true, on: !!PropertiesService.getScriptProperties().getProperty('GEMINI_KEY') });
+    }
+
+    if (a === 'setai') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      const k = String(p.ai || '').trim();
+      const props = PropertiesService.getScriptProperties();
+      if (!k) { props.deleteProperty('GEMINI_KEY'); return out_({ ok: true }); }
+      if (!/^[A-Za-z0-9_\-]{20,120}$/.test(k)) return out_({ ok: false, err: 'data' });
+      props.setProperty('GEMINI_KEY', k);
+      return out_({ ok: true });
+    }
+
     if (a === 'hapusdata') {
       if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
       const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -305,3 +374,63 @@ function handle_(p) {
     lock.releaseLock();
   }
 }
+
+/* ===== Asisten AI (Gemini) untuk tanya produk ===== */
+const AI_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash-lite'];
+
+function chat_(p) {
+  const props = PropertiesService.getScriptProperties();
+  const key = props.getProperty('GEMINI_KEY');
+  if (!key) return out_({ ok: false, err: 'nokey' });
+
+  // Batasi pemakaian: per nomor HP 15 pesan / 10 menit, total 400 pesan / hari.
+  const cache = CacheService.getScriptCache();
+  const who = 'c:' + String(p.hp || 'anon').replace(/\D/g, '').slice(0, 15);
+  const n = Number(cache.get(who) || 0);
+  if (n >= 15) return out_({ ok: false, err: 'batas' });
+  cache.put(who, String(n + 1), 600);
+  const dayKey = 'd:' + Utilities.formatDate(new Date(), 'Asia/Makassar', 'yyyyMMdd');
+  const d = Number(cache.get(dayKey) || 0);
+  if (d >= 400) return out_({ ok: false, err: 'batas' });
+  cache.put(dayKey, String(d + 1), 21600);
+
+  const info = String(p.info || '').slice(0, 6000);
+  const msgs = (Array.isArray(p.msgs) ? p.msgs : []).slice(-10)
+    .map(function (m) { return { role: m && m.r === 'a' ? 'model' : 'user', parts: [{ text: String(m && m.t || '').slice(0, 600) }] }; })
+    .filter(function (m) { return m.parts[0].text; });
+  if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return out_({ ok: false, err: 'data' });
+  while (msgs.length && msgs[0].role !== 'user') msgs.shift();
+
+  const sys = 'Kamu adalah asisten layanan pelanggan toko kue "Choco Fun 13 - Cake & Buket Makassar" di dalam aplikasi pemesanan. ' +
+    'Jawab dalam bahasa Indonesia yang ramah dan sopan (panggil pelanggan "kak"), singkat dan jelas (maksimal 5 kalimat, boleh pakai daftar pendek). ' +
+    'Gunakan HANYA informasi toko di bawah. Jangan mengarang harga, stok, promo, diskon, atau jadwal yang tidak tertulis. ' +
+    'Kalau jawabannya tidak ada di info toko (misalnya desain sangat khusus, ketersediaan hari ini, harga ukuran "tanya harga", biaya antar), katakan dengan jujur dan sarankan menghubungi WhatsApp toko. ' +
+    'Untuk pembayaran, sebutkan hanya rekening resmi yang tertulis. Jangan meminta data kartu, PIN, atau kode OTP. ' +
+    'Kalau pertanyaan di luar urusan toko kue, arahkan kembali dengan sopan ke produk dan pemesanan.\n\nINFO TOKO:\n' + info;
+
+  const body = {
+    systemInstruction: { parts: [{ text: sys }] },
+    contents: msgs,
+    generationConfig: { temperature: 0.4, maxOutputTokens: 500 }
+  };
+  const models = (props.getProperty('GEMINI_MODEL') ? [props.getProperty('GEMINI_MODEL')] : []).concat(AI_MODELS);
+  let last = '';
+  for (let i = 0; i < models.length; i++) {
+    const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i] + ':generateContent', {
+      method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key },
+      payload: JSON.stringify(body), muteHttpExceptions: true
+    });
+    const code = r.getResponseCode();
+    let j = {};
+    try { j = JSON.parse(r.getContentText()); } catch (e) {}
+    if (code === 200) {
+      const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+      const text = parts.map(function (x) { return x.text || ''; }).join('').trim();
+      return out_({ ok: true, reply: text || 'Maaf kak, aku belum bisa menjawab itu. Silakan tanya lewat WhatsApp toko ya.' });
+    }
+    last = (j.error && j.error.message) || ('HTTP ' + code);
+    if (code !== 404 && code !== 400) break;
+  }
+  return out_({ ok: false, err: 'ai', msg: String(last).slice(0, 200) });
+}
+
