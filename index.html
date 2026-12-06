@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var _u=JSON.parse(localStorage.getItem('kue-user')||'null'),_s=JSON.parse(localStorage.getItem('kue-sesi')||'null');if(sessionStorage.getItem('kue-own')||(_u&&_u.phone&&_s===_u.phone))document.documentElement.className+=' sesi'}catch(e){}</script>
+<style>html.sesi #login{visibility:hidden}</style>
 <meta property="og:site_name" content="Pesan Kue Chocofun13">
 <meta property="og:title" content="Pesan Kue Chocofun13">
 <meta property="og:description" content="Pesan kue ulang tahun custom di Choco Fun 13 – Cake &amp; Buket Makassar. Hias kuemu sendiri dalam tampilan 3D.">
@@ -1779,8 +1781,9 @@ if(SRVCFG)api({action:'getcfg'}).then(j=>{if(!j.cfg||typeof j.cfg!=='object')ret
 const u0=store.get('kue-user');if(u0){$('inName').value=u0.name;$('inPhone').value=u0.phone}
 $('ownPwRow').classList.toggle('hide',!isOwnerIn());
 {let ownS='';try{ownS=sessionStorage.getItem('kue-own')||''}catch(e){}
-  if(ownS){$('inName').value=OWNER_NAME;$('inPhone').value=OWNER_PHONE;$('ownPw').value=ownS;ownerEnter()}
-  else if(u0&&u0.phone&&store.get('kue-sesi')===u0.phone)enter(u0)}
+  const show=()=>document.documentElement.classList.remove('sesi');
+  if(ownS){$('inName').value=OWNER_NAME;$('inPhone').value=OWNER_PHONE;$('ownPw').value=ownS;ownerEnter().catch(()=>{}).finally(show);setTimeout(show,8000)}
+  else{if(u0&&u0.phone&&store.get('kue-sesi')===u0.phone)enter(u0);show()}}
 }
 </script>
 <style id="tema-toko">
