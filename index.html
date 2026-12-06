@@ -375,9 +375,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="step" data-pane="pesanan">
       <h3>Pesanan masuk <span id="oNew" class="badge hide"></span></h3>
       <p id="oOrdNote">Memuat pesanan…</p>
-      <div class="mini" style="margin:0 0 10px"><button type="button" class="btn ghost" id="oRefresh">Muat ulang</button><button type="button" class="btn ghost" id="oNotif">Aktifkan notifikasi</button><button type="button" class="btn ghost" id="oSound"></button><button type="button" class="btn ghost" id="oSoundTest">Tes suara</button><button type="button" class="btn ghost" id="oWake"></button></div>
-      <div class="mini" style="margin:0 0 6px"><button type="button" class="btn ghost" id="oRec">🎙️ Rekam suara</button><label class="btn ghost" style="cursor:pointer;font-size:15px;padding:8px 16px;min-height:44px;display:inline-flex;align-items:center">Pilih file suara<input type="file" accept="audio/*" id="oAud" hidden></label><button type="button" class="btn ghost hide" id="oRecDel">Hapus rekaman</button></div>
-      <p class="mini" id="oRecNote" style="margin:0 0 10px;color:var(--soft);font-size:13px"></p>
+      <div class="mini" style="margin:0 0 10px"><button type="button" class="btn ghost" id="oRefresh">Muat ulang</button></div>
       <div class="chips" id="oFilt"></div>
       <div class="clist" id="oOrders"></div>
     </div>
@@ -445,6 +443,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <p>Ketik nama kategori lalu tekan Tambah. Kategori langsung muncul di pilihan setiap foto katalog.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="oKatNew" maxlength="30" placeholder="Nama kategori, misalnya: Hari Guru" style="flex:1 1 200px"><button type="button" class="btn" id="oKatAdd" style="flex:none">Tambah</button></div>
       <div class="cks" id="oKatList" style="margin-top:10px"></div>
+    </div>
+    <div class="step off" data-pane="atur">
+      <h3>Notifikasi &amp; suara pesanan</h3>
+      <p>Atur bunyi dan pemberitahuan saat ada pesanan masuk. Berlaku untuk HP/tablet ini.</p>
+      <div class="mini" style="margin:0 0 10px"><button type="button" class="btn ghost" id="oNotif">Aktifkan notifikasi</button><button type="button" class="btn ghost" id="oSound"></button><button type="button" class="btn ghost" id="oSoundTest">Tes suara</button><button type="button" class="btn ghost" id="oWake"></button></div>
+      <div class="mini" style="margin:0 0 6px"><button type="button" class="btn ghost" id="oRec">🎙️ Rekam suara</button><label class="btn ghost" style="cursor:pointer;font-size:15px;padding:8px 16px;min-height:44px;display:inline-flex;align-items:center">Pilih file suara<input type="file" accept="audio/*" id="oAud" hidden></label><button type="button" class="btn ghost hide" id="oRecDel">Hapus rekaman</button></div>
+      <p class="mini" id="oRecNote" style="margin:0 0 10px;color:var(--soft);font-size:13px"></p>
     </div>
     <div class="step off" data-pane="atur">
       <h3>Cabang pengambilan</h3>
