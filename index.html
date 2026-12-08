@@ -228,6 +228,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <div class="tg">
           <label><input type="checkbox" id="ombre"> Ombre (gradasi dinding)</label>
           <label><input type="checkbox" id="drip"> Lelehan (drip)</label>
+          <label><input type="checkbox" id="noPipe"> Tanpa krim bulat di pinggir atas &amp; bawah</label>
         </div>
         <div class="sub">Hiasan samping <span id="chocoPrice" style="font-weight:700;color:var(--soft)"></span></div>
         <div class="tg">
@@ -441,6 +442,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div class="addrow"><input id="aToyN" maxlength="30" placeholder="Nama mainan baru, misalnya: Kuda poni"><button type="button" class="btn" id="aToyB">Tambah</button></div>
       <div class="sub">Tema topper</div>
       <div class="cks" id="oThemes"></div>
+      <details style="margin:10px 0"><summary style="font-weight:800;min-height:40px;cursor:pointer">✏️ Ubah nama mainan &amp; tema</summary><p style="margin:6px 0;font-size:14px;color:var(--soft)">Ganti nama yang tampil ke pelanggan, lalu tekan Simpan semua perubahan. Kosongkan untuk kembali ke nama awal.</p><div id="oRen" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div></details>
       <div class="addrow"><input id="aThN" maxlength="30" placeholder="Nama tema baru, misalnya: Frozen"><input type="color" id="aThH" value="#ec407a" aria-label="Warna tema"><button type="button" class="btn" id="aThB">Tambah</button></div>
       <p class="err" id="aMsg" style="color:var(--berry2)"></p>
     </div>
@@ -812,12 +814,14 @@ const cleanAdds=c=>({
   addToys:(Array.isArray(c.addToys)?c.addToys:[]).filter(x=>x&&XID.test(x.id)&&String(x.n||'').trim()).map(x=>({id:x.id,n:String(x.n).trim().slice(0,30)})).slice(0,40),
   addThemes:(Array.isArray(c.addThemes)?c.addThemes:[]).filter(x=>x&&XID.test(x.id)&&String(x.n||'').trim()).map(x=>({id:x.id,n:String(x.n).trim().slice(0,30),c:HEX6.test(x.c)?x.c.toLowerCase():'#ec407a'})).slice(0,40)});
 const COLORS0=COLORS.slice(),TOYS0=TOYS.slice(),THEMES0=THEMES.slice();
+const NAME0={toys:{},themes:{}};for(const t of TOYS0)NAME0.toys[t.id]=t.n;for(const t of THEMES0)NAME0.themes[t.id]=t.n;
 const xToy=t=>({id:t.id,n:t.n,svg:GIFT_SVG,x:1}),xTheme=t=>({id:t.id,n:t.n,c:[t.c,'#ffffff'],e:'sparkle',x:1});
 {const a=cleanAdds(CFG);for(const c of a.addColors)if(!COLORS.some(k=>k[1]===c[1]))COLORS.push(c);for(const t of a.addToys)TOYS.push(xToy(t));for(const t of a.addThemes)THEMES.push(xTheme(t))}
+{const rn=CFG.rename||{};for(const [L,g] of [[TOYS,'toys'],[THEMES,'themes']])for(const t of L){const v=(rn[g]||{})[t.id];if(typeof v==='string'&&v.trim())t.n=v.trim().slice(0,30)}}
 const PRICE_TOPPER = num(CFG.topper)||0, PRICE_CANDLE = num(CFG.candle)||0, PRICE_TOY = num(CFG.toy)||0, PRICE_SPR = num(CFG.sprinkle)||0, PRICE_CHOCO = num(CFG.choco)||0, PRICE_FOND = num(CFG.fondant)||0;
 const TOY_MODES = [{id:'satuan',n:'Satuan',d:rp(PRICE_TOY)+'/pcs',p:null},...[['p50','Paket kecil'],['p75','Paket sedang'],['p100','Paket besar']].map(([id,n])=>({id,n,p:num(CFG.paket[id])||0,d:rp(num(CFG.paket[id])||0)}))];
 const WHITE = {top:'#ffffff',wall:'#ffffff',omb:'#f7a8c4',drip:'#6b3a22',g1:'#f7a8c4',g2:'#9fd3f2',g3:'#f7d84b',g4:'#a8e6cf',g5:'#c9a7eb',pT:'#ffffff',pB:'#ffffff',board:'#d9d4dc'};
-const BASE = {topTxt:'',themeTxt:'',shape:'bulat',size:14,col:clone(WHITE),ombre:false,drip:false,choco:false,stripe:'none',gn:3,sprinkle:'none',sprC:'pelangi',toys:[],toyM:'satuan',theme:'none',msg:'',place:'atas',txt:'#5a2f17',candles:''};
+const BASE = {noPipe:false,topTxt:'',themeTxt:'',shape:'bulat',size:14,col:clone(WHITE),ombre:false,drip:false,choco:false,stripe:'none',gn:3,sprinkle:'none',sprC:'pelangi',toys:[],toyM:'satuan',theme:'none',msg:'',place:'atas',txt:'#5a2f17',candles:''};
 const mk = (n,o) => ({n,s:Object.assign(clone(BASE),o,{col:Object.assign(clone(WHITE),o.col||{})})});
 const PRESETS = [
   mk('Kue putih polos',{}),
@@ -959,7 +963,7 @@ function renderBrush(){
   $('brushName').textContent='Warna kuas: '+brush.name;$('hintDot').style.background=brush.hex;
 }
 function renderParts(){
-  $('parts').innerHTML=PARTS.filter(([k])=>(k!=='omb'||S.ombre)&&(k!=='drip'||S.drip)&&(k[0]!=='g'||(S.stripe!=='none'&&+k[1]<=S.gn))&&(k!=='wall'||S.stripe==='none')&&(k!=='omb'||S.stripe==='none')).map(([k,n])=>`<button type="button" data-p="${k}"><i style="background:${S.col[k]}"></i><span>${n}<br><small style="color:var(--soft);font-weight:700">${esc(cname(S.col[k]))}</small></span></button>`).join('');
+  $('parts').innerHTML=PARTS.filter(([k])=>(k!=='omb'||S.ombre)&&(k!=='drip'||S.drip)&&(k[0]!=='g'||(S.stripe!=='none'&&+k[1]<=S.gn))&&(k!=='wall'||S.stripe==='none')&&(k!=='omb'||S.stripe==='none')&&!(S.noPipe&&(k==='pT'||k==='pB'))).map(([k,n])=>`<button type="button" data-p="${k}"><i style="background:${S.col[k]}"></i><span>${n}<br><small style="color:var(--soft);font-weight:700">${esc(cname(S.col[k]))}</small></span></button>`).join('');
 }
 function syncUI(){
   for(const [n,v] of [['shape',S.shape],['size',S.size],['place',S.place],['theme',S.theme],['alas',S.col.board],['spr',S.sprinkle],['sprc',S.sprC],['toym',S.toyM],['stripe',S.stripe],['gn',S.gn]]){const el=document.querySelector(`input[name=${n}][value="${v}"]`);if(el)el.checked=true}
@@ -967,7 +971,7 @@ function syncUI(){
   $('gnWrap').classList.toggle('hide',S.stripe==='none');
   $('toyHint').textContent=S.toyM==='satuan'?'Pilih mainan (maks. 4 pcs)':'Pilih jenis mainan yang diinginkan di paket (maks. 4). Isi paket dikonfirmasi admin.';
   {const t=THEMES.find(t=>t.id===S.theme)||{};$('topTxtW').classList.toggle('hide',!t.e);$('themeLainW').classList.toggle('hide',S.theme!=='lain');$('topTxt').value=S.topTxt||'';$('themeTxt').value=S.themeTxt||''}
-  $('msg').value=S.msg;$('txtColor').value=S.txt;$('ombre').checked=S.ombre;$('drip').checked=S.drip;$('choco').checked=!!S.choco;
+  $('msg').value=S.msg;$('txtColor').value=S.txt;$('ombre').checked=S.ombre;$('drip').checked=S.drip;$('noPipe').checked=!!S.noPipe;$('choco').checked=!!S.choco;
   renderParts();renderBrush();summary();
 }
 
@@ -976,7 +980,7 @@ function colorDesc(s){
   const c=s.col,gs=['g1','g2','g3','g4','g5'].slice(0,s.gn).map(k=>cname(c[k])).join('/');
   const p=[`atas ${cname(c.top)}`,s.stripe!=='none'?`samping ${s.gn} warna ${STRIPES.find(t=>t.id===s.stripe).n.toLowerCase()} (${gs})`:`dinding ${cname(c.wall)}${s.ombre?' gradasi ke '+cname(c.omb):''}`];
   if(s.drip)p.push(`lelehan ${cname(c.drip)}`);
-  p.push(`krim pinggir ${cname(c.pT)}/${cname(c.pB)}`,`alas ${cname(c.board)}`);return p.join(', ');
+  p.push(s.noPipe?'tanpa krim bulat pinggir':`krim pinggir ${cname(c.pT)}/${cname(c.pB)}`,`alas ${cname(c.board)}`);return p.join(', ');
 }
 function calcFor(s){
   const sz=SIZES.find(z=>z.cm===s.size),th=THEMES.find(t=>t.id===s.theme);
@@ -1085,8 +1089,11 @@ function wallTex(rep){
     else{const cnt=n*Math.max(1,Math.round(rep/n)),w=1024/cnt;
       if(S.stripe==='tegak')for(let i=0;i<cnt;i++){x.fillStyle=gc[i%n];x.fillRect(Math.floor(i*w),0,Math.ceil(w)+1,512)}
       else{x.lineWidth=w*.92+2;for(let i=-cnt;i<cnt*2;i++){x.strokeStyle=gc[((i%n)+n)%n];x.beginPath();x.moveTo(i*w-180,600);x.lineTo(i*w+180,-88);x.stroke()}}}}
-  if(S.drip){x.fillStyle=S.col.drip;x.fillRect(0,0,1024,32);const n=Math.max(10,Math.round(rep*2.2)),w=1024/n;
-    for(let i=0;i<n;i++){const L=150+((i*37)%7)*42,cx=i*w+w/2,bw=Math.max(8,w*.22),rb=bw*.62;x.beginPath();x.moveTo(cx-bw/2-w*.22,28);x.quadraticCurveTo(cx-bw/2,30,cx-bw/2,46);x.lineTo(cx-bw/2,L-rb*.6);x.arc(cx,L,rb,Math.PI*1.15,-Math.PI*.15,true);x.lineTo(cx+bw/2,46);x.quadraticCurveTo(cx+bw/2,30,cx+bw/2+w*.22,28);x.fill()}}
+  if(S.drip){x.fillStyle=S.col.drip;x.fillRect(0,0,1024,30);const n=Math.max(16,Math.round(rep*3.4)),w=1024/n;
+    /* lelehan lebih banyak, berjarak, ujung bawah membulat seperti tetesan */
+    for(let i=0;i<n;i++){const L=95+((i*37)%7)*36,cx=i*w+w/2,bw=Math.max(10,w*.4),hw=bw/2,fl=w*.14;
+      /* ujung bawah oval (bukan bola) */
+      x.beginPath();x.moveTo(cx-hw-fl,28);x.quadraticCurveTo(cx-hw,29,cx-hw,44);x.lineTo(cx-hw,L);x.ellipse(cx,L,hw,hw*1.35,0,Math.PI,0,true);x.lineTo(cx+hw,44);x.quadraticCurveTo(cx+hw,29,cx+hw+fl,28);x.closePath();x.fill()}}
   return canvasTex(cv);
 }
 function digitTex(d){const cv=document.createElement('canvas');cv.width=128;cv.height=192;const x=cv.getContext('2d');const g=x.createLinearGradient(0,20,0,180);g.addColorStop(0,'#fff1b8');g.addColorStop(.45,'#d9a62f');g.addColorStop(.7,'#f6d77a');g.addColorStop(1,'#a8781a');x.font='700 190px Fredoka, sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=10;x.strokeStyle='#8a6210';x.strokeText(d,64,104);x.fillStyle=g;x.fillText(d,64,104);return canvasTex(cv)}
@@ -1120,7 +1127,7 @@ function rebuild(){
   if(round){const n=Math.round(Math.PI*2*r/step);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;pts.push([Math.sin(a)*r,Math.cos(a)*r])}}
   else{const n=Math.round(r*2/step);for(let i=0;i<n;i++){const t=-r+i*(2*r/n);pts.push([t,r],[r,-t],[-t,-r],[-r,t])}}
   const sg=new THREE.SphereGeometry(.55,12,10),m4=new THREE.Matrix4();
-  [['pT',bh+h],['pB',bh+.45]].forEach(([k,y])=>{const im=new THREE.InstancedMesh(sg,new THREE.MeshStandardMaterial({color:C[k],roughness:.35}),pts.length);pts.forEach(([px,pz],i)=>{m4.setPosition(px,y,pz);im.setMatrixAt(i,m4)});im.castShadow=true;im.userData.part=k;grp.add(im)});
+  (S.noPipe?[]:[['pT',bh+h],['pB',bh+.45]]).forEach(([k,y])=>{const im=new THREE.InstancedMesh(sg,new THREE.MeshStandardMaterial({color:C[k],roughness:.35}),pts.length);pts.forEach(([px,pz],i)=>{m4.setPosition(px,y,pz);im.setMatrixAt(i,m4)});im.castShadow=true;im.userData.part=k;grp.add(im)});
   /* sprinkles */
   if(S.sprinkle!=='none'){
     const cols=SPR_COLORS.find(c=>c.id===S.sprC).c,list=[],txtWall=S.msg&&S.place==='dinding',band=[bh+h*.21,bh+h*.63];
@@ -1242,6 +1249,7 @@ $('order').addEventListener('change',e=>{
   else if(n==='toy'){const v=e.target.value;if(e.target.checked){if(S.toys.length>=4){e.target.checked=false;toast('Maksimal 4 mainan');return}S.toys.push(v)}else S.toys=S.toys.filter(t=>t!==v)}
   else if(id==='ombre'){S.ombre=e.target.checked;renderParts()}
   else if(id==='drip'){S.drip=e.target.checked;renderParts()}
+  else if(id==='noPipe'){S.noPipe=e.target.checked;renderParts()}
   else if(id==='choco'){S.choco=e.target.checked}
   else return;
   redraw();
@@ -1675,7 +1683,13 @@ function renderStock(){
   $('oColors').innerHTML=ownColors().map(([n,h,x])=>ck('colors',h,`<i style="background:${h}"></i>${esc(n)}`,x)).join('');
   $('oToys').innerHTML=ownToys().map(t=>ck('toys',t.id,esc(t.n),t.x)).join('');
   $('oThemes').innerHTML=ownThemes().filter(t=>t.e).map(t=>ck('themes',t.id,esc(t.n),t.x)).join('');
+  OWN.rename=OWN.rename||{};OWN.rename.toys=OWN.rename.toys||{};OWN.rename.themes=OWN.rename.themes||{};
+  const ri=(g,t,lbl)=>{const cur=t.x?t.n:(OWN.rename[g][t.id]||NAME0[g][t.id]||t.n);return `<label style="display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--soft)">${lbl}${t.x?'':' · awal: '+esc(NAME0[g][t.id]||'')}<input data-ren="${g}" data-id="${t.id}" value="${esc(cur)}" maxlength="30" style="min-height:42px;padding:6px 10px"></label>`};
+  $('oRen').innerHTML=ownToys().map(t=>ri('toys',t,'Mainan')).join('')+ownThemes().filter(t=>t.e&&t.id!=='lain').map(t=>ri('themes',t,'Tema')).join('');
 }
+$('oRen').addEventListener('input',e=>{const el=e.target,g=el.dataset.ren,id=el.dataset.id;if(!g)return;const v=el.value.trim().slice(0,30);
+  const ad=(g==='toys'?OWN.addToys:OWN.addThemes).find(t=>t.id===id);if(ad){if(v)ad.n=v;return}
+  if(!v||v===NAME0[g][id])delete OWN.rename[g][id];else OWN.rename[g][id]=v});
 const newXid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function addStock(kind){const m=$('aMsg');syncOff();
   if(kind==='colors'){const n=$('aColN').value.trim().slice(0,20),h=$('aColH').value.toLowerCase();if(!n){m.textContent='Isi nama warna.';return}if(ownColors().some(c=>c[1]===h)){m.textContent='Warna itu sudah ada di daftar.';return}OWN.addColors.push([n,h]);$('aColN').value='';m.textContent=`Warna "${n}" ditambahkan.`}
