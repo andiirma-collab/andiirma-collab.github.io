@@ -137,8 +137,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div class="loading" id="loading">Menyiapkan kue 3D…</div>
       <div class="toast" id="toast"></div>
       <div class="tot"><small>Total</small><b class="price" id="totTop">Rp 0</b></div>
-      <div class="hint"><i id="hintDot"></i>Geser untuk memutar · seret topper kecil untuk memindahkan · cubit untuk memperbesar</div>
-      <div class="zbar" role="group" aria-label="Perbesar kue"><button type="button" id="zIn" aria-label="Perbesar">+</button><button type="button" id="zOut" aria-label="Perkecil">−</button><button type="button" id="zFull" aria-label="Layar penuh">⤢</button><button type="button" id="zReset" aria-label="Kembalikan posisi topper kecil" title="Kembalikan posisi topper kecil" style="font-size:19px">↺</button></div>
+      <div class="hint"><i id="hintDot"></i>Geser untuk memutar, cubit atau tombol + untuk memperbesar</div>
+      <div class="zbar" role="group" aria-label="Perbesar kue"><button type="button" id="zIn" aria-label="Perbesar">+</button><button type="button" id="zOut" aria-label="Perkecil">−</button><button type="button" id="zFull" aria-label="Layar penuh">⤢</button></div>
     </div>
 
 <style>
@@ -1011,23 +1011,15 @@ function init3D(){
   const ro=new ResizeObserver(fit);ro.observe(stage);
   let dx=null,sx=0,sy=0,moved=0;const el=R.domElement;
   const pts=new Map();let pd0=0,pz0=1;const pdist=()=>{const a=[...pts.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
-  let drag=null;const ndc=e=>{const b=el.getBoundingClientRect();return new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1)};
-  const pickSm=e=>{if(!grp||!grp.userData.sm)return null;ray.setFromCamera(ndc(e),cam);const h=ray.intersectObjects(grp.children,false).find(h=>h.object.userData.sm!=null);return h?h.object.userData.sm:null};
-  const moveSm=e=>{const u=grp.userData.sm;ray.setFromCamera(ndc(e),cam);const pl=new THREE.Plane(new THREE.Vector3(0,1,0),-u.top),p=new THREE.Vector3();if(!ray.ray.intersectPlane(pl,p))return;grp.worldToLocal(p);
-    let x=p.x/u.r,z=p.z/u.r;const L=.82;if(u.round){const d=Math.hypot(x,z);if(d>L){x*=L/d;z*=L/d}}else{x=Math.max(-L,Math.min(L,x));z=Math.max(-L,Math.min(L,z))}
-    if(!S.smPos)S.smPos=[];grp.children.forEach(o=>{if(o.userData.sm===drag||o.userData.smStick===drag){o.position.x=x*u.r;o.position.z=z*u.r;if(o.userData.sm===drag)o.rotation.y=-x*.3}});
-    const n=grp.children.filter(o=>o.userData.sm!=null).length;for(let k=0;k<n;k++)if(!S.smPos[k]){const o=grp.children.find(o=>o.userData.sm===k);S.smPos[k]=[o.position.x/u.r,o.position.z/u.r]}S.smPos[drag]=[x,z]};
-  el.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){pd0=pdist();pz0=ZOOM;dx=null;drag=null;moved=99}else{const i=pickSm(e);if(i!=null){drag=i;auto=false;dx=null;moved=99}else{dx=sx=e.clientX;sy=e.clientY;moved=0}}el.setPointerCapture(e.pointerId)});
-  el.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2&&pd0){e.preventDefault();setZoom(pz0*pd0/Math.max(20,pdist()));return}if(drag!=null){moveSm(e);return}if(dx===null)return;moved=Math.max(moved,Math.hypot(e.clientX-sx,e.clientY-sy));if(moved>6){auto=false;rotY+=(e.clientX-dx)*.012}dx=e.clientX});
-  el.addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(pts.size<2)pd0=0;if(drag!=null){drag=null;dx=null;return}if(dx!==null&&moved<=6)tapPaint(e);dx=null});
-  el.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);pd0=0;dx=null;drag=null});
-  el.style.touchAction='none';
+  el.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){pd0=pdist();pz0=ZOOM;dx=null;moved=99}else{dx=sx=e.clientX;sy=e.clientY;moved=0}el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2&&pd0){e.preventDefault();setZoom(pz0*pd0/Math.max(20,pdist()));return}if(dx===null)return;moved=Math.max(moved,Math.hypot(e.clientX-sx,e.clientY-sy));if(moved>6){auto=false;rotY+=(e.clientX-dx)*.012}dx=e.clientX});
+  el.addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(pts.size<2)pd0=0;if(dx!==null&&moved<=6)tapPaint(e);dx=null});
+  el.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);pd0=0;dx=null});
   el.addEventListener('wheel',e=>{e.preventDefault();setZoom(ZOOM*(e.deltaY>0?1.1:.9))},{passive:false});
   ready=true;rebuild();loop();
   const go=()=>{snapAll();};(document.fonts?document.fonts.load('84px Pacifico').catch(()=>{}):Promise.resolve()).then(()=>{renderThemes();go()});
 }
 function fit(){if(!R)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();aim()}
-function resetSm(){S.smPos=null;if(R)rebuild()}
 let ZOOM=1;function zoomBy(k){setZoom(ZOOM*k)}function setZoom(z){ZOOM=Math.min(1.5,Math.max(.4,z));if(R)aim()}
 function aim(){const r=S.size/2,d=((r+6)*(cam.aspect<1?5.4:4.1)+10)*ZOOM;cam.position.set(0,d*.55,d);cam.lookAt(0,4.5,0)}
 /* foto topper dari owner -> topper 3D (latar polos dibuang otomatis) */
@@ -1193,11 +1185,10 @@ function rebuild(){
     /* topper kecil: ukuran cukup besar, diberi jarak (tengah, kiri, kanan); bila banyak dibuat 2 baris selang-seling; tusukan pendek */
     const n=smalls.length,fs=Math.min(Math.max(r*.62,4),6.4),lift=.9,stL=lift+1.1;
     const pos=n<=3?[[0,.05],[-.58,.02],[.58,.02]].slice(0,n):smalls.map((_,i)=>{const fr=i%2===0,k=fr?Math.ceil(n/2):Math.floor(n/2),j=fr?i/2:(i-1)/2,sp=fr?1.3:1.0;return [k===1?0:-sp/2+sp*j/(k-1),fr?.16:-.12]});
-    grp.userData.sm={top,r,round:S.shape==='bulat'};
-    smalls.forEach((cv,i)=>{const sp=(S.smPos||[])[i],[px,pz]=sp||pos[i],x=px*r,z=pz*r,ar=cv.width/cv.height;
+    smalls.forEach((cv,i)=>{const [px,pz]=pos[i],x=px*r,z=pz*r,ar=cv.width/cv.height;
       let hh=fs,wd=hh*ar;if(wd>fs*1.5){wd=fs*1.5;hh=wd/ar}
-      const m=plane(cv,wd,hh,x,top+lift+hh/2,z,-x/r*.3);m.userData.sm=i;
-      const st=add(new THREE.CylinderGeometry(.07,.07,stL,6),stick,top+stL/2-.35);st.position.x=x;st.position.z=z;st.castShadow=false;st.userData.smStick=i});
+      plane(cv,wd,hh,x,top+lift+hh/2,z,-x/r*.3);
+      const st=add(new THREE.CylinderGeometry(.07,.07,stL,6),stick,top+stL/2-.35);st.position.x=x;st.position.z=z;st.castShadow=false});
   }
   [...S.candles].forEach((d,i,ds)=>{
     const ch=5.2,cw=ch*.67,x0=(i-(ds.length-1)/2)*cw*.95,z0=th.e?-r*.24:S.msg&&(S.place==='atas'||S.place==='fondant')?-r*.05:r*.15;
@@ -2113,7 +2104,7 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 <style id="onext-css">.onext{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}.onext .btn{flex:1 1 220px;min-height:46px}.onext .obatal{border:0;background:none;color:#c62828;font:800 14px Nunito,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px}.onext .odone{font-weight:800;color:var(--soft)}</style>
 <script>
 (()=>{const $=i=>document.getElementById(i);if(!$('zIn'))return;
-  $('zIn').onclick=()=>zoomBy(.8);$('zReset').onclick=()=>resetSm();$('zOut').onclick=()=>zoomBy(1.25);
+  $('zIn').onclick=()=>zoomBy(.8);$('zOut').onclick=()=>zoomBy(1.25);
   $('zFull').onclick=()=>{const on=!document.body.classList.contains('zfull');document.body.classList.toggle('zfull',on);$('zFull').textContent=on?'✕':'⤢';$('zFull').setAttribute('aria-label',on?'Tutup layar penuh':'Layar penuh');setTimeout(()=>window.dispatchEvent(new Event('resize')),60)};
 })();
 </script>
