@@ -90,11 +90,10 @@ const STATUSES = [
   'Pesanan diterima',
   'Pesanan diproses',
   'Pesanan dikirim / siap ambil',
-  'Pesanan sudah diterima',
   'Pesanan selesai',
   'Pesanan batal'
 ];
-const COLS = ['kode', 'waktu', 'nama', 'hp', 'total', 'status', 'ambil', 'rincian', 'update'];
+const COLS = ['kode', 'waktu', 'nama', 'hp', 'total', 'status', 'ambil', 'rincian', 'update', 'bayar', 'bukti'];
 const CUST_SHEET = 'Pelanggan';
 const CUST_COLS = ['hp', 'nama', 'pertama', 'terakhir', 'login'];
 
@@ -119,6 +118,7 @@ function doPost(e) {
   try {
     if (p.action === 'chat') return chat_(p);
     if (p.action === 'otp') return otp_(p);
+    if (p.action === 'fotodata') return fotodata_(p);
     return handle_(p);
   } catch (err) {
     console.error(err);
@@ -137,6 +137,8 @@ function sheet_() {
     s = ss.insertSheet(SHEET_NAME);
     s.appendRow(COLS);
     s.setFrozenRows(1);
+  } else if (s.getLastColumn() < COLS.length) {
+    s.getRange(1, 1, 1, COLS.length).setValues([COLS]);
   }
   return s;
 }
@@ -160,6 +162,7 @@ function rows_() {
     COLS.forEach(function (c, j) { o[c] = v[i][j]; });
     o.kode = String(o.kode);
     o.hp = cleanHp_(o.hp);
+    if (String(o.status) === 'Pesanan sudah diterima') o.status = 'Pesanan selesai';
     list.push(o);
   }
   return list;
@@ -170,7 +173,8 @@ function pub_(o) {
   return {
     kode: o.kode, waktu: t(o.waktu), nama: String(o.nama || ''), hp: o.hp,
     total: Number(o.total) || 0, status: String(o.status || ''), ambil: String(o.ambil || ''),
-    rincian: String(o.rincian || ''), update: t(o.update)
+    rincian: String(o.rincian || ''), update: t(o.update),
+    bayar: String(o.bayar || ''), bukti: !!String(o.bukti || '')
   };
 }
 
@@ -200,8 +204,9 @@ function handle_(p) {
       const now = new Date();
       sheet_().appendRow([
         kode, now, nama, "'" + hp, Number(p.total) || 0, STATUSES[0],
-        String(p.ambil || '').slice(0, 200), String(p.rincian || '').slice(0, 4000), now
+        String(p.ambil || '').slice(0, 200), String(p.rincian || '').slice(0, 4000), now, '', ''
       ]);
+      notifWa_({ kode: kode, nama: nama, hp: hp, total: Number(p.total) || 0, ambil: String(p.ambil || '') }, STATUSES[0]);
       return out_({ ok: true, kode: kode, status: STATUSES[0] });
     }
 
@@ -216,7 +221,7 @@ function handle_(p) {
       const hp = cleanHp_(p.hp), kode = String(p.kode || '');
       const r = rows_().filter(function (x) { return x.kode === kode && x.hp === hp; })[0];
       if (!r) return out_({ ok: false, err: 'tidak ada' });
-      if (r.status === STATUSES[3]) setStatus_(r.row, STATUSES[4]);
+      if (r.status === STATUSES[3]) { setStatus_(r.row, STATUSES[4]); notifWa_(r, STATUSES[4]); }
       return out_({ ok: true });
     }
 
@@ -232,8 +237,59 @@ function handle_(p) {
       if (STATUSES.indexOf(st) < 0) return out_({ ok: false, err: 'status' });
       const r = rows_().filter(function (x) { return x.kode === String(p.kode || ''); })[0];
       if (!r) return out_({ ok: false, err: 'tidak ada' });
+      const lama = String(r.status || '');
       setStatus_(r.row, st);
-      return out_({ ok: true });
+      const wa = lama !== st ? notifWa_(r, st) : null;
+      return out_({ ok: true, wa: wa });
+    }
+
+    if (a === 'bukti') {
+      const hp = cleanHp_(p.hp), kode = String(p.kode || '');
+      const r = rows_().filter(function (x) { return x.kode === kode && x.hp === hp; })[0];
+      if (!r) return out_({ ok: false, err: 'tidak ada' });
+      if (waOn_() && !vOk_(hp, p.vt)) return out_({ ok: false, err: 'verif' });
+      if (String(r.bayar) === 'Lunas') return out_({ ok: false, err: 'lunas' });
+      if (!limit_('bukti:' + hp, 10, 3600)) return out_({ ok: false, err: 'batas' });
+      const m = String(p.data || '').match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+\/=]+)$/);
+      if (!m || m[2].length > 3000000) return out_({ ok: false, err: 'data' });
+      const blob = Utilities.newBlob(Utilities.base64Decode(m[2]), 'image/' + m[1], 'bukti-' + kode + '-' + Date.now() + '.' + (m[1] === 'jpeg' ? 'jpg' : m[1]));
+      const file = buktiFolder_().createFile(blob);
+      const s = sheet_();
+      s.getRange(r.row, 10).setValue('Menunggu cek');
+      s.getRange(r.row, 11).setValue(file.getId());
+      s.getRange(r.row, 9).setValue(new Date());
+      return out_({ ok: true, bayar: 'Menunggu cek' });
+    }
+
+    if (a === 'buktiimg') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      const r = rows_().filter(function (x) { return x.kode === String(p.kode || ''); })[0];
+      if (!r || !String(r.bukti || '')) return out_({ ok: false, err: 'tidak ada' });
+      const b = DriveApp.getFileById(String(r.bukti)).getBlob();
+      return out_({ ok: true, data: 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes()) });
+    }
+
+    if (a === 'bayar') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      const v = String(p.bayar || '');
+      if (['', 'Menunggu cek', 'Lunas', 'Ditolak'].indexOf(v) < 0) return out_({ ok: false, err: 'data' });
+      const r = rows_().filter(function (x) { return x.kode === String(p.kode || ''); })[0];
+      if (!r) return out_({ ok: false, err: 'tidak ada' });
+      sheet_().getRange(r.row, 10).setValue(v);
+      const wa = (v === 'Lunas' || v === 'Ditolak') && String(r.bayar) !== v ? notifWa_(r, v === 'Lunas' ? 'BAYAR_LUNAS' : 'BAYAR_TOLAK') : null;
+      return out_({ ok: true, wa: wa });
+    }
+
+    if (a === 'notifstat') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      return out_({ ok: true, on: notifOn_(), wa: waOn_() });
+    }
+
+    if (a === 'setnotif') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      const props = PropertiesService.getScriptProperties();
+      if (p.on) props.setProperty('NOTIF_ON', '1'); else props.deleteProperty('NOTIF_ON');
+      return out_({ ok: true, on: notifOn_(), wa: waOn_() });
     }
 
     if (a === 'login') {
@@ -335,6 +391,12 @@ function handle_(p) {
       const hp = cleanHp_(p.hp);
       const kode = String(p.kode || '').replace(/\D/g, '');
       if (!/^08\d{8,12}$/.test(hp) || kode.length !== 6) return out_({ ok: false, err: 'data' });
+      if (revOn_() && hp === REVIEW_HP) {
+        if (kode !== revCode_()) return out_({ ok: false, err: 'salah' });
+        const rvt = Utilities.getUuid();
+        vSheet_().appendRow(["'" + hp, rvt, new Date()]);
+        return out_({ ok: true, vt: rvt });
+      }
       const c = CacheService.getScriptCache();
       const n = Number(c.get('otpn:' + hp) || 0);
       if (n >= 5) return out_({ ok: false, err: 'batas' });
@@ -345,6 +407,21 @@ function handle_(p) {
       const vt = Utilities.getUuid();
       vSheet_().appendRow(["'" + hp, vt, new Date()]);
       return out_({ ok: true, vt: vt });
+    }
+
+    if (a === 'revstat') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      return out_({ ok: true, on: revOn_(), hp: REVIEW_HP, code: revCode_() });
+    }
+
+    if (a === 'setrev') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      const props = PropertiesService.getScriptProperties();
+      const code = String(p.code || '').replace(/\D/g, '');
+      if (code && code.length !== 6) return out_({ ok: false, err: 'data' });
+      if (code) props.setProperty('REVIEW_CODE', code);
+      if (p.on) props.setProperty('REVIEW_ON', '1'); else props.deleteProperty('REVIEW_ON');
+      return out_({ ok: true, on: revOn_(), hp: REVIEW_HP, code: revCode_() });
     }
 
     if (a === 'wastat') {
@@ -412,6 +489,90 @@ function handle_(p) {
 const AI_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash-lite'];
 
 /* ---------- verifikasi nomor WhatsApp (kode OTP lewat Fonnte) ---------- */
+/** Foto katalog/topper sebagai data (untuk ditampilkan di kue 3D). Hanya file di folder foto toko. */
+function fotodata_(p) {
+  const id = String(p.id || '');
+  if (!/^[A-Za-z0-9_-]{20,90}$/.test(id)) return out_({ ok: false, err: 'data' });
+  if (!limit_('fotodata:menit', 300, 60)) return out_({ ok: false, err: 'batas' });
+  let f;
+  try { f = DriveApp.getFileById(id); } catch (e) { return out_({ ok: false, err: 'tidak ada' }); }
+  const dir = fotoFolder_().getId();
+  let ok = false;
+  const it = f.getParents();
+  while (it.hasNext()) { if (it.next().getId() === dir) { ok = true; break; } }
+  if (!ok) return out_({ ok: false, err: 'auth' });
+  const b = f.getBlob();
+  const bytes = b.getBytes();
+  if (bytes.length > 4000000) return out_({ ok: false, err: 'besar' });
+  return out_({ ok: true, data: 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(bytes) });
+}
+
+/* ---------- WhatsApp otomatis ke pelanggan & bukti transfer ---------- */
+function notifOn_() {
+  return PropertiesService.getScriptProperties().getProperty('NOTIF_ON') === '1' && waOn_();
+}
+
+function buktiFolder_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('BUKTI_DIR');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.createFolder('Bukti Transfer Chocofun13');
+  props.setProperty('BUKTI_DIR', f.getId());
+  return f;
+}
+
+function rpTxt_(n) {
+  return 'Rp' + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+/** Kirim WhatsApp ke pelanggan. Tidak pernah menggagalkan proses utama. */
+function notifWa_(o, jenis) {
+  try {
+    if (!notifOn_()) return null;
+    const hp = cleanHp_(o.hp);
+    if (!/^08\d{8,12}$/.test(hp) || hp === REVIEW_HP) return null;
+    const nama = String(o.nama || 'Kak').split(' ')[0];
+    const kode = '*' + String(o.kode) + '*';
+    const ambil = String(o.ambil || '');
+    let t = '';
+    if (jenis === STATUSES[0]) {
+      t = 'Halo ' + nama + ', pesanan ' + kode + ' sudah kami terima 🎂\n' +
+        (Number(o.total) > 0 ? 'Total: ' + rpTxt_(o.total) + '\n' : 'Total akhir akan dikonfirmasi admin.\n') +
+        (ambil ? 'Pengambilan: ' + ambil + '\n' : '') +
+        '\nSilakan transfer ke rekening resmi Chocofun13 yang tertera di aplikasi, lalu unggah bukti transfer di menu *Pesanan saya*.';
+    } else if (jenis === STATUSES[1]) {
+      t = 'Halo ' + nama + ', pesanan ' + kode + ' sudah dikonfirmasi dan masuk antrean pembuatan 👍';
+    } else if (jenis === STATUSES[2]) {
+      t = 'Halo ' + nama + ', kue pesanan ' + kode + ' sedang kami buat 👩‍🍳';
+    } else if (jenis === STATUSES[3]) {
+      t = 'Halo ' + nama + ', kue pesanan ' + kode + ' sudah siap! 🎉' + (ambil ? '\n' + ambil : '') +
+        '';
+    } else if (jenis === STATUSES[4]) {
+      t = 'Pesanan ' + kode + ' selesai. Terima kasih sudah memesan di Chocofun13! 💕\nKritik & saran Anda bisa dikirim lewat aplikasi.';
+    } else if (jenis === STATUSES[5]) {
+      t = 'Halo ' + nama + ', pesanan ' + kode + ' dibatalkan. Hubungi WhatsApp toko bila ada pertanyaan.';
+    } else if (jenis === 'BAYAR_LUNAS') {
+      t = 'Halo ' + nama + ', pembayaran pesanan ' + kode + ' sudah kami terima ✅ Terima kasih!';
+    } else if (jenis === 'BAYAR_TOLAK') {
+      t = 'Halo ' + nama + ', bukti transfer pesanan ' + kode + ' belum sesuai. Mohon periksa nominal/rekening lalu unggah ulang di menu Pesanan saya, atau hubungi WhatsApp toko.';
+    }
+    if (!t) return null;
+    const j = waSend_(hp, t + '\n\n— Chocofun13');
+    return j.status ? 'terkirim' : 'gagal: ' + String(j.reason || j.detail || '');
+  } catch (e) {
+    return 'gagal: ' + String(e && e.message || e);
+  }
+}
+
+/* nomor uji untuk peninjau Google Play: masuk dengan kode tetap, tanpa kirim WhatsApp */
+const REVIEW_HP = '081300001313';
+function revOn_() {
+  return PropertiesService.getScriptProperties().getProperty('REVIEW_ON') === '1';
+}
+function revCode_() {
+  return PropertiesService.getScriptProperties().getProperty('REVIEW_CODE') || '131313';
+}
+
 function waOn_() {
   return !!PropertiesService.getScriptProperties().getProperty('FONNTE_TOKEN');
 }
@@ -450,6 +611,7 @@ function otp_(p) {
     const t = waSend_(hp, 'Tes dari aplikasi Pesan Kue Chocofun13. Pengiriman kode verifikasi WhatsApp sudah berjalan.');
     return out_(t.status ? { ok: true } : { ok: false, err: 'kirim', msg: String(t.reason || t.detail || '') });
   }
+  if (revOn_() && hp === REVIEW_HP) return out_({ ok: true });
   if (!waOn_()) return out_({ ok: true, off: true });
   if (!limit_('otp:' + hp + ':n', 3, 900)) return out_({ ok: false, err: 'batas' });
   if (!limit_('otp:hari', 500, 21600)) return out_({ ok: false, err: 'batas' });
