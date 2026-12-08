@@ -256,6 +256,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <h3><i>5</i>Topper <span class="price" id="topPrice" style="font-size:15px;color:var(--soft)"></span></h3>
         <p>Satu set: topper Happy Birthday + 6–7 topper figure kecil sesuai tema di sekeliling kue. Gambar hanya ilustrasi; desain asli menyesuaikan stok toko.</p>
         <div class="themes" id="themeOpts"></div>
+        <label class="fl hide" id="themeLainW" style="margin-top:12px"><span>Tema yang diinginkan <b style="color:#c0392b">*</b></span><input id="themeTxt" maxlength="30" placeholder="Contoh: Frozen, Mobil polisi, Barbie"></label>
+        <label class="fl hide" id="topTxtW" style="margin-top:12px"><span>Tulisan di topper (kosongkan = Happy Birthday)</span><input id="topTxt" maxlength="30" placeholder="Happy Birthday"></label>
       </div>
       <div class="step">
         <h3><i>6</i>Mainan</h3>
@@ -800,7 +802,8 @@ const THEMES = [
   {id:'princess',n:'Princess',c:['#ec407a','#ffca28'],e:'crown'},
   {id:'bola',n:'Sepak bola',c:['#2e7d32','#212121'],e:'ball'},
   {id:'astro',n:'Astronot',c:['#1a237e','#ff7043'],e:'rocket'},
-  {id:'polos',n:'Happy Birthday',c:['#c99a2e','#fff3c9'],e:'sparkle'}
+  {id:'polos',n:'Happy Birthday',c:['#c99a2e','#fff3c9'],e:'sparkle'},
+  {id:'lain',n:'Tema lain (tulis sendiri)',c:['#e2557f','#ffe1ea'],e:'sparkle'}
 ];
 const GIFT_SVG='<rect x="7" y="20" width="34" height="22" rx="3" fill="#f48fb1"/><rect x="5" y="14" width="38" height="9" rx="3" fill="#ec407a"/><rect x="21" y="14" width="6" height="28" fill="#fff59d"/><path d="M24 14c-6-9-14-6-10-1 2 2 6 1 10 1zm0 0c6-9 14-6 10-1-2 2-6 1-10 1z" fill="#fff59d"/>';
 const HEX6=/^#[0-9a-f]{6}$/i,XID=/^x[a-z0-9]{3,14}$/;
@@ -814,7 +817,7 @@ const xToy=t=>({id:t.id,n:t.n,svg:GIFT_SVG,x:1}),xTheme=t=>({id:t.id,n:t.n,c:[t.
 const PRICE_TOPPER = num(CFG.topper)||0, PRICE_CANDLE = num(CFG.candle)||0, PRICE_TOY = num(CFG.toy)||0, PRICE_SPR = num(CFG.sprinkle)||0, PRICE_CHOCO = num(CFG.choco)||0, PRICE_FOND = num(CFG.fondant)||0;
 const TOY_MODES = [{id:'satuan',n:'Satuan',d:rp(PRICE_TOY)+'/pcs',p:null},...[['p50','Paket kecil'],['p75','Paket sedang'],['p100','Paket besar']].map(([id,n])=>({id,n,p:num(CFG.paket[id])||0,d:rp(num(CFG.paket[id])||0)}))];
 const WHITE = {top:'#ffffff',wall:'#ffffff',omb:'#f7a8c4',drip:'#6b3a22',g1:'#f7a8c4',g2:'#9fd3f2',g3:'#f7d84b',g4:'#a8e6cf',g5:'#c9a7eb',pT:'#ffffff',pB:'#ffffff',board:'#d9d4dc'};
-const BASE = {shape:'bulat',size:14,col:clone(WHITE),ombre:false,drip:false,choco:false,stripe:'none',gn:3,sprinkle:'none',sprC:'pelangi',toys:[],toyM:'satuan',theme:'none',msg:'',place:'atas',txt:'#5a2f17',candles:''};
+const BASE = {topTxt:'',themeTxt:'',shape:'bulat',size:14,col:clone(WHITE),ombre:false,drip:false,choco:false,stripe:'none',gn:3,sprinkle:'none',sprC:'pelangi',toys:[],toyM:'satuan',theme:'none',msg:'',place:'atas',txt:'#5a2f17',candles:''};
 const mk = (n,o) => ({n,s:Object.assign(clone(BASE),o,{col:Object.assign(clone(WHITE),o.col||{})})});
 const PRESETS = [
   mk('Kue putih polos',{}),
@@ -859,12 +862,15 @@ const EMB = {
   rocket(x,c){x.fillStyle='#fff8e1';star(x,110,110,18);x.fill();star(x,420,250,14);x.fill();x.save();x.translate(256,185);x.rotate(.5);x.fillStyle=c[1];x.beginPath();x.moveTo(-40,60);x.lineTo(-80,120);x.lineTo(-30,105);x.fill();x.beginPath();x.moveTo(40,60);x.lineTo(80,120);x.lineTo(30,105);x.fill();x.fillStyle='#eceff1';x.beginPath();x.ellipse(0,0,50,125,0,0,7);x.fill();x.fillStyle=c[0];x.beginPath();x.arc(0,-25,26,0,7);x.fill();x.fillStyle='#ffca28';x.beginPath();x.moveTo(-28,118);x.lineTo(0,175);x.lineTo(28,118);x.fill();x.restore()},
   sparkle(x,c){x.fillStyle=c[0];star(x,256,170,70,4,.25);x.fill();star(x,150,120,36,4,.25);x.fill();star(x,370,230,40,4,.25);x.fill()}
 };
-function drawTopper(cv,t){
+function topLines(txt){const s=String(txt||'').trim().replace(/\s+/g,' ')||'Happy Birthday',w=s.split(' ');if(w.length<2||s.length<=10)return [s];
+  let best=[s],bd=1e9;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),d=Math.max(a.length,b.length);if(d<bd){bd=d;best=[a,b]}}return best}
+function drawTopper(cv,t,txt){
   const x=cv.getContext('2d');x.clearRect(0,0,512,512);
   x.save();x.translate(0,t.e==='sparkle'?20:0);EMB[t.e](x,t.c);x.restore();
   x.textAlign='center';x.lineJoin='round';
   const line=(s,y,sz)=>{x.font=`${sz}px Pacifico, cursive`;x.lineWidth=18;x.strokeStyle='#fff';x.strokeText(s,256,y);x.fillStyle=t.c[0]==='#ffffff'?'#e2557f':t.c[0];x.fillText(s,256,y)};
-  line('Happy',378,84);line('Birthday',470,84);
+  const L=topLines(txt);x.font='84px Pacifico, cursive';const fit=Math.min(84,...L.map(l=>84*480/Math.max(1,x.measureText(l).width)));
+  if(L.length===1)line(L[0],440,Math.min(fit,96));else{line(L[0],378,fit);line(L[1],470,fit)}
 }
 const MINI={
   balloon(x,c){x.strokeStyle='#999';x.lineWidth=3;x.beginPath();x.moveTo(128,170);x.quadraticCurveTo(118,210,132,250);x.stroke();x.fillStyle=c[0];x.beginPath();x.ellipse(128,105,62,74,0,0,7);x.fill();x.beginPath();x.moveTo(118,182);x.lineTo(138,182);x.lineTo(128,170);x.fill();x.fillStyle='#ffffff88';x.beginPath();x.ellipse(105,80,12,20,-.4,0,7);x.fill()},
@@ -960,6 +966,7 @@ function syncUI(){
   for(const el of document.querySelectorAll('input[name=toy]'))el.checked=S.toys.includes(el.value);
   $('gnWrap').classList.toggle('hide',S.stripe==='none');
   $('toyHint').textContent=S.toyM==='satuan'?'Pilih mainan (maks. 4 pcs)':'Pilih jenis mainan yang diinginkan di paket (maks. 4). Isi paket dikonfirmasi admin.';
+  {const t=THEMES.find(t=>t.id===S.theme)||{};$('topTxtW').classList.toggle('hide',!t.e);$('themeLainW').classList.toggle('hide',S.theme!=='lain');$('topTxt').value=S.topTxt||'';$('themeTxt').value=S.themeTxt||''}
   $('msg').value=S.msg;$('txtColor').value=S.txt;$('ombre').checked=S.ombre;$('drip').checked=S.drip;$('choco').checked=!!S.choco;
   renderParts();renderBrush();summary();
 }
@@ -977,7 +984,7 @@ function calcFor(s){
   if(s.ombre||s.drip||s.stripe!=='none')rows.push([`Gaya: ${[s.ombre&&s.stripe==='none'&&'ombre',s.drip&&'lelehan',s.stripe!=='none'&&'banyak warna'].filter(Boolean).join(' + ')}`,0]);
   if(s.choco)rows.push(['Coklat batang keliling + pita',PRICE_CHOCO||null]);
   if(s.sprinkle!=='none')rows.push([`Sprinkle ${SPR_COLORS.find(c=>c.id===s.sprC).n.toLowerCase()} di ${SPR_PLACES.find(p=>p.id===s.sprinkle).n.toLowerCase()}`,PRICE_SPR]);
-  if(th.e)rows.push([`Topper ${th.n} (Happy Birthday + figure)`,PRICE_TOPPER]);
+  if(th.e)rows.push([`Topper ${th.id==='lain'?'tema "'+(s.themeTxt||'…')+'"':th.n} (${(s.topTxt||'').trim()||'Happy Birthday'} + figure)`,PRICE_TOPPER]);
   const tn=s.toys.map(id=>TOYS.find(t=>t.id===id).n).join(', '),tm=TOY_MODES.find(m=>m.id===s.toyM)||TOY_MODES[0];
   if(tm.p)rows.push([`${tm.n} mainan${tn?' (pilihan: '+tn+')':''}`,tm.p]);
   else if(s.toys.length)rows.push([`Mainan ${s.toys.length} pcs: ${tn}`,s.toys.length*PRICE_TOY]);
@@ -1176,7 +1183,7 @@ function rebuild(){
     if(mainCv){const ar=mainCv.width/mainCv.height,wd=Math.min(Math.max(r*1.15,8),14)*(ar<1?Math.max(ar,.72):1),hh=wd/ar,lift=5;
       plane(mainCv,wd,hh,0,top+lift+hh/2,zB,0);
       for(const sx of [-wd*.16,wd*.16]){const s=add(new THREE.CylinderGeometry(.12,.12,lift+.8,8),stick,top+(lift+.8)/2-.5);s.position.x=sx;s.position.z=zB;s.castShadow=false}}
-    else if(!big){const cv=document.createElement('canvas');cv.width=cv.height=512;drawTopper(cv,th);const ts=Math.min(Math.max(r*1.25,9),14);
+    else if(!big){const cv=document.createElement('canvas');cv.width=cv.height=512;drawTopper(cv,th,S.topTxt);const ts=Math.min(Math.max(r*1.25,9),14);
       plane(cv,ts,ts,0,top+4.8+ts/2,zB,0);
       for(const sx of [-ts*.18,ts*.18]){const s=add(new THREE.CylinderGeometry(.12,.12,6.3,8),stick,top+3.1);s.position.set(sx,top+3.1,zB);s.castShadow=false}}
     if(!smalls){
@@ -1224,7 +1231,7 @@ $('order').addEventListener('change',e=>{
   if(n==='shape')S.shape=e.target.value;
   else if(n==='size')S.size=+e.target.value;
   else if(n==='place')S.place=e.target.value;
-  else if(n==='theme')S.theme=e.target.value;
+  else if(n==='theme'){S.theme=e.target.value;syncUI()}
   else if(id==='txtColor')S.txt=e.target.value;
   else if(n==='alas')S.col.board=e.target.value;
   else if(n==='stripe'){S.stripe=e.target.value;syncUI()}
@@ -1247,6 +1254,7 @@ $('resetCol').addEventListener('click',()=>{const bd=S.col.board;S.col=clone(WHI
 $('gal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRESETS[+b.dataset.i];Object.assign(S,clone(p.s));chosen=+b.dataset.i;toast('Desain: '+p.n);syncUI();rebuild();if(innerWidth<=860)window.scrollTo({top:0,behavior:'smooth'})});
 $('galPrev').addEventListener('click',()=>$('gal').scrollBy({left:-300,behavior:'smooth'}));
 $('galNext').addEventListener('click',()=>$('gal').scrollBy({left:300,behavior:'smooth'}));
+let tt2;for(const k of ['topTxt','themeTxt'])$(k).addEventListener('input',e=>{S[k]=e.target.value.trimStart().slice(0,30);chosen=-1;summary();clearTimeout(tt2);if(k==='topTxt')tt2=setTimeout(rebuild,250)});
 let mt;$('msg').addEventListener('input',e=>{S.msg=e.target.value.trimStart();chosen=-1;summary();clearTimeout(mt);mt=setTimeout(rebuild,180)});
 $('digits').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(S.candles.length>=3)S.candles='';S.candles+=b.dataset.d;redraw()});
 $('cands').addEventListener('click',e=>{if(e.target.id==='clrC'){S.candles='';redraw()}});
@@ -1270,6 +1278,7 @@ $('logout').addEventListener('click',()=>{store.set('kue-sesi',null);const u=sto
 $('order').addEventListener('submit',e=>{
   e.preventDefault();const u=store.get('kue-user')||{name:$('who').textContent,phone:''};
   {const er=jamCheck('date','ship','jam','jamNote');if(er){$('ordErr').textContent=er;return}}
+  if(S.theme==='lain'&&!(S.themeTxt||'').trim()){$('ordErr').textContent='Tulis tema topper yang diinginkan (langkah Topper).';$('themeTxt').focus();return}
   if(isAntar($('ship').value)&&!$('addr').value.trim()){$('ordErr').textContent='Isi alamat antar.';return}$('ordErr').textContent='';
   const c=calcFor(S),code=newCode(),tgl=fmtTgl($('date').value)+', jam '+$('jam').value;
   const txt=[`Pesanan Kue ${code}`,`Nama: ${u.name}`,`No HP: ${u.phone}`,'',
@@ -1277,9 +1286,9 @@ $('order').addEventListener('submit',e=>{
     (S.ombre||S.drip||S.stripe!=='none')?`Gaya krim: ${[S.ombre&&S.stripe==='none'&&'ombre',S.drip&&'lelehan',S.stripe!=='none'&&'banyak warna'].filter(Boolean).join(' + ')}`:'',
     `Sprinkle: ${S.sprinkle==='none'?'-':SPR_COLORS.find(c=>c.id===S.sprC).n+' di '+SPR_PLACES.find(p=>p.id===S.sprinkle).n.toLowerCase()}`,
     S.choco?'Hiasan samping: coklat batang keliling + pita':'',
-    `Tema topper: ${THEMES.find(t=>t.id===S.theme).n}`,
+    `Tema topper: ${S.theme==='lain'?'Tema lain: '+(S.themeTxt||'').trim():THEMES.find(t=>t.id===S.theme).n}`,
     `Mainan: ${(()=>{const tm=TOY_MODES.find(m=>m.id===S.toyM),tn=S.toys.map(id=>TOYS.find(t=>t.id===id).n).join(', ');return tm.p?tm.n+' '+rp(tm.p)+(tn?' ('+tn+')':''):(tn||'-')})()}`,
-    `Topper: ${THEMES.find(t=>t.id===S.theme).e?'Happy Birthday + topper figure':'-'}`,
+    `Topper: ${THEMES.find(t=>t.id===S.theme).e?'Tulisan "'+((S.topTxt||'').trim()||'Happy Birthday')+'" + topper figure':'-'}`,
     `Tulisan: ${S.msg||'-'}`,S.msg?`Letak tulisan: ${PLACES.find(p=>p.id===S.place).n}`:'',S.msg?`Warna tulisan: ${TXTC.find(t=>t[1]===S.txt)[0]}`:'',
     `Lilin angka: ${S.candles||'-'}`,'',`Tanggal: ${tgl}`,`Pengambilan: ${$('ship').value}`,isAntar($('ship').value)?`Alamat: ${$('addr').value.trim()}`:(alamatOf($('ship').value)?`Alamat ambil: ${alamatOf($('ship').value)}`:''),$('note').value.trim()?`Catatan: ${$('note').value.trim()}`:'','',
     ...c.rows.filter(r=>r[1]!==0).map(([n,p])=>`- ${n}: ${p===null?'dikonfirmasi':rp(p)}`),`TOTAL: ${rp(c.total)}${c.tbd?' + item yang dikonfirmasi admin':''}`,'',
@@ -1348,7 +1357,7 @@ function applySearch(){
   $('qNote').textContent=!q?'':foto?(nF?`${nF} produk cocok`:`Tidak ada produk yang cocok dengan "${qi.value.trim()}"`):(nG||nT?`${nG} desain jadi dan ${nT} tema topper cocok`:`Tidak ada desain atau tema yang cocok dengan "${qi.value.trim()}"`);
 }
 $('pSize').innerHTML=SIZES.map(z=>`<option value="${z.cm}">${z.cm} cm — ${z.p?rp(z.p):'Tanya harga'}</option>`).join('');
-$('pTheme').innerHTML=['<option>Sama seperti foto</option>',...THEMES.filter(t=>t.e&&!offT(t.id)).map(t=>`<option>${esc(t.n)}</option>`)].join('');
+$('pTheme').innerHTML=['<option>Sama seperti foto</option>',...THEMES.filter(t=>t.e&&t.id!=='lain'&&!offT(t.id)).map(t=>`<option>${esc(t.n)}</option>`)].join('');
 $('pPlace').innerHTML=PLACES.map(p=>`<option>${p.n}</option>`).join('');
 $('pTxt').innerHTML=TXTC.map(([n])=>`<option>${n}</option>`).join('');
 $('pTopP').textContent='+'+rp(PRICE_TOPPER);$('pCandP').textContent=rp(PRICE_CANDLE);
@@ -1734,9 +1743,9 @@ function renderOwnPhotos(){
 function renderOwnImgs(){
   OWN.themeImg=OWN.themeImg||{};OWN.themeSmall=OWN.themeSmall||{};OWN.toyImg=OWN.toyImg||{};
   const card=(kind,id,name,fallback)=>{const v=OWN[kind][id],has=!!imgSrc(v);return `<div style="border:2px solid var(--line);border-radius:16px;padding:6px;display:grid;gap:6px;text-align:center">${has?`<img alt="" src="${imgSrc(v)}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--stage)">`:fallback}<b style="font-size:14px">${esc(name)}</b><label class="btn ghost" style="min-height:44px;font-size:14px;padding:8px;display:grid;place-items:center">${has?'Ganti foto':'Unggah foto'}<input type="file" accept="image/jpeg,image/png,image/webp" data-kind="${kind}" data-id="${id}" style="display:none"></label>${has?`<button type="button" data-rmk="${kind}" data-id="${id}" style="background:none;border:0;color:#c0392b;font-weight:800;min-height:40px;cursor:pointer">Pakai ilustrasi</button>`:''}</div>`};
-  $('oThemeImg').innerHTML=ownThemes().filter(t=>t.e).map(t=>card('themeImg',t.id,t.n,`<img alt="" src="${topperURL(t)}" style="width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px;background:var(--stage)">`)).join('');
+  $('oThemeImg').innerHTML=ownThemes().filter(t=>t.e&&t.id!=='lain').map(t=>card('themeImg',t.id,t.n,`<img alt="" src="${topperURL(t)}" style="width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px;background:var(--stage)">`)).join('');
   const sml=id=>{const v=OWN.themeSmall[id];return Array.isArray(v)?v:v?[v]:[]};
-  $('oThemeSmall').innerHTML=ownThemes().filter(t=>t.e).map(t=>{const L=sml(t.id);return `<div style="border:2px solid var(--line);border-radius:16px;padding:6px;display:grid;gap:6px;text-align:center"><b style="font-size:14px">${esc(t.n)}</b>${L.length?`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">${L.map((v,i)=>`<div style="position:relative"><img alt="" src="${imgSrc(v)||''}" style="width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px;background:var(--stage)"><button type="button" data-rms="${t.id}" data-i="${i}" aria-label="Hapus topper kecil ${i+1}" style="position:absolute;top:-4px;right:-4px;width:26px;height:26px;border-radius:50%;border:0;background:#c0392b;color:#fff;font-weight:800;cursor:pointer">×</button></div>`).join('')}</div>`:`<div style="aspect-ratio:2;display:grid;place-items:center;background:var(--stage);border-radius:10px;font-size:13px;color:var(--soft);padding:6px">Ilustrasi bawaan</div>`}<small style="color:var(--soft)">${L.length}/9 topper kecil</small>${L.length<9?`<label class="btn ghost" style="min-height:44px;font-size:14px;padding:8px;display:grid;place-items:center">+ Tambah foto<input type="file" multiple accept="image/jpeg,image/png,image/webp" data-kind="themeSmall" data-id="${t.id}" style="display:none"></label>`:''}</div>`}).join('');
+  $('oThemeSmall').innerHTML=ownThemes().filter(t=>t.e&&t.id!=='lain').map(t=>{const L=sml(t.id);return `<div style="border:2px solid var(--line);border-radius:16px;padding:6px;display:grid;gap:6px;text-align:center"><b style="font-size:14px">${esc(t.n)}</b>${L.length?`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">${L.map((v,i)=>`<div style="position:relative"><img alt="" src="${imgSrc(v)||''}" style="width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px;background:var(--stage)"><button type="button" data-rms="${t.id}" data-i="${i}" aria-label="Hapus topper kecil ${i+1}" style="position:absolute;top:-4px;right:-4px;width:26px;height:26px;border-radius:50%;border:0;background:#c0392b;color:#fff;font-weight:800;cursor:pointer">×</button></div>`).join('')}</div>`:`<div style="aspect-ratio:2;display:grid;place-items:center;background:var(--stage);border-radius:10px;font-size:13px;color:var(--soft);padding:6px">Ilustrasi bawaan</div>`}<small style="color:var(--soft)">${L.length}/9 topper kecil</small>${L.length<9?`<label class="btn ghost" style="min-height:44px;font-size:14px;padding:8px;display:grid;place-items:center">+ Tambah foto<input type="file" multiple accept="image/jpeg,image/png,image/webp" data-kind="themeSmall" data-id="${t.id}" style="display:none"></label>`:''}</div>`}).join('');
   $('oToyImg').innerHTML=ownToys().map(t=>card('toyImg',t.id,t.n,`<svg viewBox="0 0 48 48" aria-hidden="true" style="width:100%;aspect-ratio:1;background:var(--stage);border-radius:10px">${t.svg}</svg>`)).join('');
 }
 for(const box of ['oThemeImg','oThemeSmall','oToyImg']){
@@ -1921,7 +1930,7 @@ function storeInfo(){const L=[];const cab=(Array.isArray(CFG.cabang)?CFG.cabang:
   L.push('Nama toko: Choco Fun 13 - Cake & Buket Makassar. Menjual kue ulang tahun custom, hampers, kue tema hari guru/ibu/wisuda dll. Pemesanan lewat aplikasi ini.');
   L.push('Ukuran & harga kue polos (tinggi 7-8 cm): '+SIZES.map(z=>z.cm+' cm '+(z.p?rp(z.p):'tanya harga')).join(', ')+'. Bentuk: bulat atau kotak.');
   L.push('Info semua kue: '+INFO().replace(/\n/g,' '));L.push(`Tambahan: topper tema ${rp(PRICE_TOPPER)}, lilin angka emas ${rp(PRICE_CANDLE)}/angka, mainan ${rp(PRICE_TOY)}/pcs, paket mainan ${TOY_MODES.filter(t=>t.p).map(t=>t.n+' '+rp(t.p)).join(', ')}, coklat batang keliling ${PRICE_CHOCO?rp(PRICE_CHOCO):'dikonfirmasi admin'}, alas fondant untuk tulisan ${PRICE_FOND?rp(PRICE_FOND):'dikonfirmasi admin'}, sprinkle ${PRICE_SPR?rp(PRICE_SPR):'gratis'}. Tulisan/ucapan di kue gratis (di atas kue, dinding, atau papan).`);
-  L.push('Tema topper tersedia: '+THEMES.filter(t=>t.e&&!offT(t.id)).map(t=>t.n).join(', ')+'.');
+  L.push('Tema topper tersedia (atau pelanggan bisa tulis tema lain sendiri): '+THEMES.filter(t=>t.e&&t.id!=='lain'&&!offT(t.id)).map(t=>t.n).join(', ')+'.');
   L.push('Mainan tersedia: '+TOYS.filter(t=>!offY(t.id)).map(t=>t.n).join(', ')+'.');
   L.push('Warna krim tersedia: '+COLORS.filter(c=>!offC(c[1])).map(c=>c[0]).join(', ')+'.');
   if(PHOTOS.length)L.push('Katalog kue (harga mulai): '+PHOTOS.slice(0,40).map(ph=>`${ph.n||'Kue'}${ph.k?' ['+ph.k+']':''} ${minPrice(ph)?rp(minPrice(ph)):''}${ph.d?' ('+ph.d.slice(0,120)+')':''}`).join('; ')+'.');
