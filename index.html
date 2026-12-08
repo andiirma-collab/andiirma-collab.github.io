@@ -1111,7 +1111,7 @@ function rebuild(){
   }
   /* coklat batang keliling + pita */
   if(S.choco){
-    const bw=1,bd=.5,bH=h+1.7,gap=.12,R=r+.55,cols=['#4a2716','#5a3220','#3f2112','#61391f'];
+    const bw=1,bd=.5,bH=h+1,gap=.12,R=r+.55,cols=['#4a2716','#5a3220','#3f2112','#61391f'];
     const geo=new THREE.BoxGeometry(bw,bH,bd);const pos=[];
     if(round){const n=Math.max(12,Math.round(2*Math.PI*R/(bw+gap)));for(let i=0;i<n;i++){const a=i/n*Math.PI*2;pos.push([Math.sin(a)*R,Math.cos(a)*R,a])}}
     else{const L=2*R,n=Math.max(4,Math.round(L/(bw+gap)));for(let sd=0;sd<4;sd++)for(let i=0;i<n;i++){const t=-R+(i+.5)*L/n,ry=sd*Math.PI/2;const x=sd===0?t:sd===1?R:sd===2?-t:-R,z=sd===0?R:sd===1?-t:sd===2?-R:t;pos.push([x,z,ry])}}
@@ -1131,39 +1131,44 @@ function rebuild(){
   if(S.msg){
     const mm=a=>new THREE.MeshBasicMaterial({map:textTex(S.msg,S.txt,a),transparent:true,depthWrite:false,side:THREE.DoubleSide});
     if(S.place==='atas'){const w=r*1.55,hh=w/3.2,o=add(new THREE.PlaneGeometry(w,hh),mm(3.2),top+.62);o.rotation.x=-Math.PI/2;o.position.z=r*.42;o.castShadow=false}
-    else if(S.place==='fondant'){const pw=Math.min(r*1.45,r*2-2.4),ph=pw/2.6,th=.45,rr=ph*.32,sh=new THREE.Shape(),X=pw/2,Y=ph/2;
-      sh.moveTo(-X+rr,-Y);sh.lineTo(X-rr,-Y);sh.quadraticCurveTo(X,-Y,X,-Y+rr);sh.lineTo(X,Y-rr);sh.quadraticCurveTo(X,Y,X-rr,Y);sh.lineTo(-X+rr,Y);sh.quadraticCurveTo(-X,Y,-X,Y-rr);sh.lineTo(-X,-Y+rr);sh.quadraticCurveTo(-X,-Y,-X+rr,-Y);
+    else if(S.place==='fondant'){const pw=Math.min(r*1.45,r*2-2.4)/2,ph=pw/2.3,th=.45,nt=ph*.38,sh=new THREE.Shape(),X=pw/2,Y=ph/2;
+      /* pita fondant: ujung kiri bentuk >, ujung kanan bentuk < */
+      sh.moveTo(-X,-Y);sh.lineTo(X,-Y);sh.lineTo(X-nt,0);sh.lineTo(X,Y);sh.lineTo(-X,Y);sh.lineTo(-X+nt,0);sh.lineTo(-X,-Y);
       const pg=new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:true,bevelThickness:.12,bevelSize:.12,bevelSegments:3,curveSegments:16});
       const pl=add(pg,new THREE.MeshStandardMaterial({color:'#fffaf3',roughness:.6}),top+.05);pl.rotation.x=-Math.PI/2;pl.position.z=r*.4;
-      const tx=add(new THREE.PlaneGeometry(pw*.9,pw*.9/3.2),mm(3.2),top+th+.3);tx.rotation.x=-Math.PI/2;tx.position.z=r*.4;tx.castShadow=false}
+      const tw=pw-nt*2.2,tx=add(new THREE.PlaneGeometry(tw,tw/3.2),mm(3.2),top+th+.3);tx.rotation.x=-Math.PI/2;tx.position.z=r*.4;tx.castShadow=false}
     else if(S.place==='dinding'){const hh=h*.42,y=bh+h*.42;if(round){const L=1.7,w=r*L;add(new THREE.CylinderGeometry(r+.06,r+.06,hh,48,1,true,-L/2,L),mm(w/hh),y).castShadow=false}else{const w=r*1.8;const o=add(new THREE.PlaneGeometry(w,hh),mm(w/hh),y);o.position.z=r+.06;o.castShadow=false}}
     else{const hh=3.2,w=r*1.9;const o=add(new THREE.PlaneGeometry(w,hh),mm(w/hh),bh+.02);o.rotation.x=-Math.PI/2;o.position.z=r+2;o.castShadow=false}
   }
+  /* figur kecil di depan; bagian tengah depan dikosongkan bila ada tulisan di atas kue */
+  const frontAngs=n=>{if(n<1)return[];const gap=S.msg&&(S.place==='atas'||S.place==='fondant');
+    if(!gap)return n===1?[0]:Array.from({length:n},(_,i)=>-80+160*i/(n-1));
+    const L=Math.ceil(n/2),Rn=n-L,side=(k,s)=>k===1?[s*55]:Array.from({length:k},(_,i)=>s*(88-46*i/(k-1)));return[...side(L,-1),...side(Rn,1).reverse()]};
   const th=THEMES.find(t=>t.id===S.theme);
   const tph=th.e?topperPhoto(th.id):null;
   if(tph){
     const stick=new THREE.MeshStandardMaterial({color:0xd8c9a8});
-    const pick=(cv,wd,x,z,lift,ry)=>{const front=z>r*.15;if(front)lift=.05;const ar=cv.width/cv.height,hh=wd/ar,y=top+lift+hh/2;
+    const pick=(cv,wd,x,z,lift,ry)=>{const front=z>r*.15||lift<.1;if(front)lift=.05;const ar=cv.width/cv.height,hh=wd/ar,y=top+lift+hh/2;
       const m=add(new THREE.PlaneGeometry(wd,hh),new THREE.MeshBasicMaterial({map:canvasTex(cv),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),y);m.position.x=x;m.position.z=z;m.rotation.y=ry;m.castShadow=false;
       if(front)return;const sk=add(new THREE.CylinderGeometry(wd>6?.12:.07,wd>6?.12:.07,lift+.6,6),stick,top+(lift+.6)/2-.4);sk.position.x=x;sk.position.z=z;sk.castShadow=false};
-    if(tph.length===1){const cv=tph[0],ar=cv.width/cv.height,tw=Math.min(Math.max(r*1.4,9),16)*(ar<1?Math.max(ar,.7):1);pick(cv,tw,0,-r*.3,3,0)}
+    if(tph.length===1){const cv=tph[0],ar=cv.width/cv.height,tw=Math.min(Math.max(r*1.4,9),16)*(ar<1?Math.max(ar,.7):1);pick(cv,tw,0,-r*.42,3,0)}
     else{
-      const main=tph[0],ar0=main.width/main.height;pick(main,Math.min(Math.max(r*1.05,7),12)*(ar0<1?Math.max(ar0,.75):1),0,-r*.12,3.4,0);
+      const main=tph[0],ar0=main.width/main.height;pick(main,Math.min(Math.max(r*1.05,7),12)*(ar0<1?Math.max(ar0,.75):1),0,-r*.45,3.4,0);
       const rest=tph.slice(1),n=rest.length;
-      rest.forEach((cv,i)=>{const deg=n===1?180:105+150*i/(n-1),a=deg*Math.PI/180,rad=r*(i%2?.62:.76),x=Math.sin(a)*rad,z=Math.cos(a)*rad;
-        const ar=cv.width/cv.height,fs=Math.min(Math.max(r*.5,3.2),5.2)*(ar>1.4?1.25:1);pick(cv,fs,x,z,1.4+(i%3)*.8,(a-Math.PI)*.35)});
+      const FA=frontAngs(n);rest.forEach((cv,i)=>{const deg=FA[i],a=deg*Math.PI/180,rad=r*(i%2?.74:.84),x=Math.sin(a)*rad,z=Math.cos(a)*rad;
+        const ar=cv.width/cv.height,fs=Math.min(Math.max(r*.5,3.2),5.2)*(ar>1.4?1.25:1);pick(cv,fs,x,z,.05,a*.35)});
     }
   }
   else if(th.e){
     const cv=document.createElement('canvas');cv.width=cv.height=512;drawTopper(cv,th);
     const ts=Math.min(Math.max(r*1.25,9),14);
-    const tp=add(new THREE.PlaneGeometry(ts,ts),new THREE.MeshBasicMaterial({map:canvasTex(cv),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),top+3+ts/2);tp.position.z=-r*.2;tp.castShadow=false;
-    const stick=new THREE.MeshStandardMaterial({color:0xd8c9a8});for(const sx of [-ts*.18,ts*.18]){const s=add(new THREE.CylinderGeometry(.12,.12,4.5,8),stick,top+2.2);s.position.set(sx,top+2.2,-r*.2);s.castShadow=false}
+    const tp=add(new THREE.PlaneGeometry(ts,ts),new THREE.MeshBasicMaterial({map:canvasTex(cv),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),top+3+ts/2);tp.position.z=-r*.45;tp.castShadow=false;
+    const stick=new THREE.MeshStandardMaterial({color:0xd8c9a8});for(const sx of [-ts*.18,ts*.18]){const s=add(new THREE.CylinderGeometry(.12,.12,4.5,8),stick,top+2.2);s.position.set(sx,top+2.2,-r*.45);s.castShadow=false}
     /* topper figure picks around the edge */
-    const angs=S.size<=16?[110,140,165,195,220,250]:[105,130,155,180,205,230,255],kinds=[th.e,'balloon',th.e,'gift',th.e,'mstar',th.e],fs=Math.min(Math.max(r*.42,2.8),4.2);
-    angs.forEach((deg,i)=>{const a=deg*Math.PI/180,rad=r*(deg===0?.86:.8),x=Math.sin(a)*rad,z=Math.cos(a)*rad,front=z>r*.15,sh=front?.35:2.6+(i%2)*.8;
+    const angs=frontAngs(S.size<=16?6:7),kinds=[th.e,'balloon',th.e,'gift',th.e,'mstar',th.e],fs=Math.min(Math.max(r*.42,2.8),4.2);
+    angs.forEach((deg,i)=>{const a=deg*Math.PI/180,rad=r*.82,x=Math.sin(a)*rad,z=Math.cos(a)*rad,front=true,sh=.35;
       const cvf=document.createElement('canvas');cvf.width=cvf.height=256;drawFig(cvf,th,kinds[i%kinds.length]);
-      const f=add(new THREE.PlaneGeometry(fs,fs),new THREE.MeshBasicMaterial({map:canvasTex(cvf),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),top+sh+fs/2-.3);f.position.x=x;f.position.z=z;f.rotation.y=(a-Math.PI)*.3;f.castShadow=false;
+      const f=add(new THREE.PlaneGeometry(fs,fs),new THREE.MeshBasicMaterial({map:canvasTex(cvf),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),top+sh+fs/2-.3);f.position.x=x;f.position.z=z;f.rotation.y=a*.3;f.castShadow=false;
       if(front)return;const st=add(new THREE.CylinderGeometry(.07,.07,sh,6),stick,top+sh/2-.4);st.position.x=x;st.position.z=z;st.castShadow=false});
   }
   [...S.candles].forEach((d,i,ds)=>{
