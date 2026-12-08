@@ -1016,8 +1016,11 @@ function cutout(img){const M=640,k=Math.min(1,M/Math.max(img.naturalWidth||img.w
   return cv}
 function topperPhoto(id){const src=TIMG(id);if(!src)return null;const c=TOPC[id];if(c&&c.src===src)return c.cv||null;TOPC[id]={src};loadTopperPhoto(id,src);return null}
 async function loadTopperPhoto(id,src){const c=TOPC[id];try{let url=src;const m=/thumbnail\?id=([\w-]+)/.exec(src);
-    if(m&&API&&!window.claude){const j=await api({action:'fotodata',id:m[1]});url=j.data}
-    const img=await new Promise((ok,no)=>{const i=new Image();if(/^https?:/.test(url))i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    const load=u=>new Promise((ok,no)=>{const i=new Image();if(/^https?:/.test(u))i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=u});
+    let img=null;
+    if(m&&API&&!window.claude){try{url=(await api({action:'fotodata',id:m[1]})).data;img=await load(url)}catch(e){}}
+    if(!img&&m){try{img=await load('https://lh3.googleusercontent.com/d/'+m[1]+'=w800')}catch(e){}}
+    if(!img)img=await load(url);
     c.cv=cutout(img);if(TOPC[id]===c&&S.theme===id&&typeof rebuild==='function'&&R)rebuild()}catch(e){c.err=1}}
 function canvasTex(cv){const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
 function textTex(text,color,aspect){
