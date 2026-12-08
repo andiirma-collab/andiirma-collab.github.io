@@ -452,6 +452,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <p>Unggah foto asli supaya pelanggan melihat topper dan mainan yang sebenarnya. Tanpa foto, gambar ilustrasi yang dipakai.</p>
       <div class="sub">Topper per tema</div>
       <div class="fgrid" id="oThemeImg"></div>
+      <div class="sub">Topper kecil per tema</div>
+      <p style="margin:0 0 8px;font-size:14px">Unggah 1 foto berisi beberapa topper kecil (figur, balon, bintang) di atas latar polos dan tidak saling menempel. Aplikasi memisahkan tiap figur dan menaruhnya di tengah kue. Tanpa foto, dipakai ilustrasi bawaan.</p>
+      <div class="fgrid" id="oThemeSmall"></div>
       <div class="sub">Mainan</div>
       <div class="fgrid" id="oToyImg"></div>
       <p class="err" id="oImgMsg" style="color:var(--berry2)"></p>
@@ -748,7 +751,7 @@ const KATS=(Array.isArray(CFG.kategori)?CFG.kategori:[]).map(String);const catOf
 function blobUrl(id){return '/_blob/'+id}
 function validId(v){return typeof v==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(v)}
 function imgSrc(v){if(typeof v==='string'&&/^gd:[A-Za-z0-9_-]{20,90}$/.test(v))return 'https://drive.google.com/thumbnail?id='+v.slice(3)+'&sz=w1200';return validId(v)?blobUrl(v):(typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:null)}
-const TIMG=id=>imgSrc((CFG.themeImg||{})[id]),YIMG=id=>imgSrc((CFG.toyImg||{})[id]);
+const TIMG=id=>imgSrc((CFG.themeImg||{})[id]),TSIMG=id=>imgSrc((CFG.themeSmall||{})[id]),YIMG=id=>imgSrc((CFG.toyImg||{})[id]);
 const offC=h=>CFG.off.colors.includes(String(h).toLowerCase()),offT=id=>CFG.off.themes.includes(id),offY=id=>CFG.off.toys.includes(id);
 
 const $ = id => document.getElementById(id);
@@ -1035,14 +1038,14 @@ function splitParts(cv){const w=cv.width,h=cv.height;let d;try{d=cv.getContext('
   if(bx.length<2)return [cv];
   return bx.map(b=>{const p=3,x=Math.max(0,b.x0-p),y=Math.max(0,b.y0-p),cw=Math.min(w,b.x1+p+1)-x,chh=Math.min(h,b.y1+p+1)-y;
     const c=document.createElement('canvas');c.width=cw;c.height=chh;c.getContext('2d').drawImage(cv,x,y,cw,chh,0,0,cw,chh);c.area=b.a;return c})}
-function topperPhoto(id){const src=TIMG(id);if(!src)return null;const c=TOPC[id];if(c&&c.src===src)return c.parts||null;TOPC[id]={src};loadTopperPhoto(id,src);return null}
+function topperPhoto(id,src=TIMG(id)){if(!src)return null;const c=TOPC[id];if(c&&c.src===src)return c.parts||null;TOPC[id]={src};loadTopperPhoto(id,src);return null}
 async function loadTopperPhoto(id,src){const c=TOPC[id];try{let url=src;const m=/thumbnail\?id=([\w-]+)/.exec(src);
     const load=u=>new Promise((ok,no)=>{const i=new Image();if(/^https?:/.test(u))i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=u});
     let img=null;
     if(m&&API&&!window.claude){try{url=(await api({action:'fotodata',id:m[1]})).data;img=await load(url)}catch(e){}}
     if(!img&&m){try{img=await load('https://lh3.googleusercontent.com/d/'+m[1]+'=w800')}catch(e){}}
     if(!img)img=await load(url);
-    c.cv=cutout(img);c.parts=splitParts(c.cv);if(TOPC[id]===c&&S.theme===id&&typeof rebuild==='function'&&R)rebuild()}catch(e){c.err=1}}
+    c.cv=cutout(img);c.parts=splitParts(c.cv);c.parts.whole=c.cv;if(TOPC[id]===c&&S.theme===id.replace(/^s:/,'')&&typeof rebuild==='function'&&R)rebuild()}catch(e){c.err=1}}
 function canvasTex(cv){const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
 function textTex(text,color,aspect){
   const W=1024,H=Math.round(W/aspect),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
@@ -1111,19 +1114,27 @@ function rebuild(){
   }
   /* coklat batang keliling + pita */
   if(S.choco){
-    const bw=1,bd=.5,bH=h+1,gap=.12,R=r+.55,cols=['#4a2716','#5a3220','#3f2112','#61391f'];
+    const bw=1,bd=.5,bH=h+1,gap=.12,R=r+.55,cols=['#1c100a','#24150d','#170d08','#2a1810'];
     const geo=new THREE.BoxGeometry(bw,bH,bd);const pos=[];
     if(round){const n=Math.max(12,Math.round(2*Math.PI*R/(bw+gap)));for(let i=0;i<n;i++){const a=i/n*Math.PI*2;pos.push([Math.sin(a)*R,Math.cos(a)*R,a])}}
     else{const L=2*R,n=Math.max(4,Math.round(L/(bw+gap)));for(let sd=0;sd<4;sd++)for(let i=0;i<n;i++){const t=-R+(i+.5)*L/n,ry=sd*Math.PI/2;const x=sd===0?t:sd===1?R:sd===2?-t:-R,z=sd===0?R:sd===1?-t:sd===2?-R:t;pos.push([x,z,ry])}}
-    const mats=cols.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.38,metalness:.05}));
+    const mats=cols.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.28,metalness:.12}));
     cols.forEach((c,ci)=>{const mine=pos.filter((_,i)=>i%cols.length===ci);if(!mine.length)return;const im=new THREE.InstancedMesh(geo,mats[ci],mine.length);const d=new THREE.Object3D();
       mine.forEach((p,i)=>{d.position.set(p[0],bh+bH/2,p[1]);d.rotation.set(0,p[2],0);d.updateMatrix();im.setMatrixAt(i,d.matrix)});im.castShadow=im.receiveShadow=true;grp.add(im)});
-    const rib=new THREE.MeshStandardMaterial({color:'#d94f6f',roughness:.45,side:THREE.DoubleSide}),ry0=bh+h*.42,rh=1.5;
-    if(round)add(new THREE.CylinderGeometry(R+bd/2+.08,R+bd/2+.08,rh,72,1,true),rib,ry0).castShadow=false;
-    else for(let sd=0;sd<4;sd++){const p=new THREE.Mesh(new THREE.PlaneGeometry(2*R+bd+.2,rh),rib);const o=R+bd/2+.08;p.position.set(sd===1?o:sd===3?-o:0,ry0,sd===0?o:sd===2?-o:0);p.rotation.y=sd*Math.PI/2;grp.add(p)}
-    const bow=new THREE.Group(),bm=new THREE.MeshStandardMaterial({color:'#e2557f',roughness:.4});
-    for(const sx of [-1,1]){const l=new THREE.Mesh(new THREE.SphereGeometry(.9,16,12),bm);l.scale.set(1.3,.75,.45);l.position.x=sx*1.05;bow.add(l)}
-    bow.add(new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),bm));bow.position.set(0,ry0,(round?R+bd/2:R+bd/2)+.45);grp.add(bow);
+    /* pita satin pink dengan garis tepi dan simpul pita cantik */
+    const rib=new THREE.MeshStandardMaterial({color:'#e8728f',roughness:.22,metalness:.18,side:THREE.DoubleSide}),edge=new THREE.MeshStandardMaterial({color:'#fbe3ea',roughness:.3,metalness:.3,side:THREE.DoubleSide}),ry0=bh+h*.45,rh=1.7,o=R+bd/2+.08;
+    for(const [m,hh,dy,oo] of [[rib,rh,0,o],[edge,.16,rh/2-.08,o+.02],[edge,.16,-rh/2+.08,o+.02]]){
+      if(round)add(new THREE.CylinderGeometry(oo,oo,hh,96,1,true),m,ry0+dy).castShadow=false;
+      else for(let sd=0;sd<4;sd++){const p=new THREE.Mesh(new THREE.PlaneGeometry(2*oo+.1,hh),m);p.position.set(sd===1?oo:sd===3?-oo:0,ry0+dy,sd===0?oo:sd===2?-oo:0);p.rotation.y=sd*Math.PI/2;grp.add(p)}}
+    const bow=new THREE.Group(),bm=new THREE.MeshStandardMaterial({color:'#e25f80',roughness:.2,metalness:.2,side:THREE.DoubleSide}),bm2=new THREE.MeshStandardMaterial({color:'#c9466a',roughness:.25,metalness:.2});
+    for(const sx of [-1,1]){
+      const lp=new THREE.Mesh(new THREE.TorusGeometry(.95,.3,14,40),bm);lp.scale.set(1.25,.78,.55);lp.position.set(sx*1.15,.18,0);lp.rotation.z=sx*.28;bow.add(lp);
+      const lp2=new THREE.Mesh(new THREE.TorusGeometry(.62,.2,12,32),bm2);lp2.scale.set(1.2,.75,.5);lp2.position.set(sx*.95,.12,.18);lp2.rotation.z=sx*.22;bow.add(lp2);
+      const ts=new THREE.Shape();ts.moveTo(-.32,0);ts.lineTo(.32,0);ts.lineTo(.36,-2.1);ts.lineTo(0,-1.72);ts.lineTo(-.36,-2.1);ts.lineTo(-.32,0);
+      const tl=new THREE.Mesh(new THREE.ExtrudeGeometry(ts,{depth:.08,bevelEnabled:false}),bm);tl.position.set(sx*.32,-.15,-.05);tl.rotation.z=sx*.32;bow.add(tl)}
+    const knot=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),bm2);knot.scale.set(1,1.15,.7);knot.position.z=.12;bow.add(knot);
+    const pearl=new THREE.Mesh(new THREE.SphereGeometry(.2,14,10),new THREE.MeshStandardMaterial({color:'#fff7ee',roughness:.15,metalness:.4}));pearl.position.z=.48;bow.add(pearl);
+    bow.position.set(0,ry0,o+.55);grp.add(bow);
   }
   /* toys */
   const tsc=Math.min(Math.max(r/8,.85),1.35),slots=S.msg&&(S.place==='atas'||S.place==='fondant')?[[-.6,-.12],[.6,-.12],[.66,.56],[-.66,.56]]:[[-.6,-.12],[.6,-.12],[.42,.6],[-.42,.6]];
@@ -1131,48 +1142,41 @@ function rebuild(){
   if(S.msg){
     const mm=a=>new THREE.MeshBasicMaterial({map:textTex(S.msg,S.txt,a),transparent:true,depthWrite:false,side:THREE.DoubleSide});
     if(S.place==='atas'){const w=r*1.55,hh=w/3.2,o=add(new THREE.PlaneGeometry(w,hh),mm(3.2),top+.62);o.rotation.x=-Math.PI/2;o.position.z=r*.42;o.castShadow=false}
-    else if(S.place==='fondant'){const pw=Math.min(r*1.45,r*2-2.4)/2,ph=pw/2.3,th=.45,nt=ph*.38,sh=new THREE.Shape(),X=pw/2,Y=ph/2;
+    else if(S.place==='fondant'){const pw=Math.min(r*1.5,r*2-2.6)*.88,ph=pw/5.2,th=.4,nt=ph*.45,sh=new THREE.Shape(),X=pw/2,Y=ph/2;
       /* pita fondant: ujung kiri bentuk >, ujung kanan bentuk < */
       sh.moveTo(-X,-Y);sh.lineTo(X,-Y);sh.lineTo(X-nt,0);sh.lineTo(X,Y);sh.lineTo(-X,Y);sh.lineTo(-X+nt,0);sh.lineTo(-X,-Y);
       const pg=new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:true,bevelThickness:.12,bevelSize:.12,bevelSegments:3,curveSegments:16});
-      const pl=add(pg,new THREE.MeshStandardMaterial({color:'#fffaf3',roughness:.6}),top+.05);pl.rotation.x=-Math.PI/2;pl.position.z=r*.4;
-      const tw=pw-nt*2.2,tx=add(new THREE.PlaneGeometry(tw,tw/3.2),mm(3.2),top+th+.3);tx.rotation.x=-Math.PI/2;tx.position.z=r*.4;tx.castShadow=false}
+      const pl=add(pg,new THREE.MeshStandardMaterial({color:'#fffaf3',roughness:.6}),top+.05);pl.rotation.x=-Math.PI/2;pl.position.z=r*.5;
+      const tw=Math.min(pw-nt*2.6,ph*.95*3.2),tx=add(new THREE.PlaneGeometry(tw,tw/3.2),mm(3.2),top+th+.3);tx.rotation.x=-Math.PI/2;tx.position.z=r*.5;tx.castShadow=false}
     else if(S.place==='dinding'){const hh=h*.42,y=bh+h*.42;if(round){const L=1.7,w=r*L;add(new THREE.CylinderGeometry(r+.06,r+.06,hh,48,1,true,-L/2,L),mm(w/hh),y).castShadow=false}else{const w=r*1.8;const o=add(new THREE.PlaneGeometry(w,hh),mm(w/hh),y);o.position.z=r+.06;o.castShadow=false}}
     else{const hh=3.2,w=r*1.9;const o=add(new THREE.PlaneGeometry(w,hh),mm(w/hh),bh+.02);o.rotation.x=-Math.PI/2;o.position.z=r+2;o.castShadow=false}
   }
-  /* figur kecil di depan; bagian tengah depan dikosongkan bila ada tulisan di atas kue */
-  const frontAngs=n=>{if(n<1)return[];const gap=S.msg&&(S.place==='atas'||S.place==='fondant');
-    if(!gap)return n===1?[0]:Array.from({length:n},(_,i)=>-80+160*i/(n-1));
-    const L=Math.ceil(n/2),Rn=n-L,side=(k,s)=>k===1?[s*55]:Array.from({length:k},(_,i)=>s*(88-46*i/(k-1)));return[...side(L,-1),...side(Rn,1).reverse()]};
+  /* topper besar di belakang, topper kecil disebar di tengah (kiri – tengah – kanan) */
   const th=THEMES.find(t=>t.id===S.theme);
-  const tph=th.e?topperPhoto(th.id):null;
-  if(tph){
+  if(th.e){
     const stick=new THREE.MeshStandardMaterial({color:0xd8c9a8});
-    const pick=(cv,wd,x,z,lift,ry)=>{const front=z>r*.15||lift<.1;if(front)lift=.05;const ar=cv.width/cv.height,hh=wd/ar,y=top+lift+hh/2;
-      const m=add(new THREE.PlaneGeometry(wd,hh),new THREE.MeshBasicMaterial({map:canvasTex(cv),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),y);m.position.x=x;m.position.z=z;m.rotation.y=ry;m.castShadow=false;
-      if(front)return;const sk=add(new THREE.CylinderGeometry(wd>6?.12:.07,wd>6?.12:.07,lift+.6,6),stick,top+(lift+.6)/2-.4);sk.position.x=x;sk.position.z=z;sk.castShadow=false};
-    if(tph.length===1){const cv=tph[0],ar=cv.width/cv.height,tw=Math.min(Math.max(r*1.4,9),16)*(ar<1?Math.max(ar,.7):1);pick(cv,tw,0,-r*.42,3,0)}
-    else{
-      const main=tph[0],ar0=main.width/main.height;pick(main,Math.min(Math.max(r*1.05,7),12)*(ar0<1?Math.max(ar0,.75):1),0,-r*.45,3.4,0);
-      const rest=tph.slice(1),n=rest.length;
-      const FA=frontAngs(n);rest.forEach((cv,i)=>{const deg=FA[i],a=deg*Math.PI/180,rad=r*(i%2?.74:.84),x=Math.sin(a)*rad,z=Math.cos(a)*rad;
-        const ar=cv.width/cv.height,fs=Math.min(Math.max(r*.5,3.2),5.2)*(ar>1.4?1.25:1);pick(cv,fs,x,z,.05,a*.35)});
-    }
-  }
-  else if(th.e){
-    const cv=document.createElement('canvas');cv.width=cv.height=512;drawTopper(cv,th);
-    const ts=Math.min(Math.max(r*1.25,9),14);
-    const tp=add(new THREE.PlaneGeometry(ts,ts),new THREE.MeshBasicMaterial({map:canvasTex(cv),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),top+3+ts/2);tp.position.z=-r*.45;tp.castShadow=false;
-    const stick=new THREE.MeshStandardMaterial({color:0xd8c9a8});for(const sx of [-ts*.18,ts*.18]){const s=add(new THREE.CylinderGeometry(.12,.12,4.5,8),stick,top+2.2);s.position.set(sx,top+2.2,-r*.45);s.castShadow=false}
-    /* topper figure picks around the edge */
-    const angs=frontAngs(S.size<=16?6:7),kinds=[th.e,'balloon',th.e,'gift',th.e,'mstar',th.e],fs=Math.min(Math.max(r*.42,2.8),4.2);
-    angs.forEach((deg,i)=>{const a=deg*Math.PI/180,rad=r*.82,x=Math.sin(a)*rad,z=Math.cos(a)*rad,front=true,sh=.35;
-      const cvf=document.createElement('canvas');cvf.width=cvf.height=256;drawFig(cvf,th,kinds[i%kinds.length]);
-      const f=add(new THREE.PlaneGeometry(fs,fs),new THREE.MeshBasicMaterial({map:canvasTex(cvf),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),top+sh+fs/2-.3);f.position.x=x;f.position.z=z;f.rotation.y=a*.3;f.castShadow=false;
-      if(front)return;const st=add(new THREE.CylinderGeometry(.07,.07,sh,6),stick,top+sh/2-.4);st.position.x=x;st.position.z=z;st.castShadow=false});
+    const plane=(cv,wd,hh,x,y,z,ry)=>{const m=add(new THREE.PlaneGeometry(wd,hh),new THREE.MeshBasicMaterial({map:canvasTex(cv),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),y);m.position.x=x;m.position.z=z;m.rotation.y=ry;m.castShadow=false;return m};
+    const big=topperPhoto(th.id),smP=TSIMG(th.id)?topperPhoto('s:'+th.id,TSIMG(th.id)):null;
+    let mainCv=null,smalls=null;
+    if(big){mainCv=smP?big.whole:big[0];if(!smP&&big.length>1)smalls=big.slice(1)}
+    if(smP)smalls=smP.length>1?smP:[smP.whole];
+    const zB=-r*.45;
+    if(mainCv){const ar=mainCv.width/mainCv.height,wd=Math.min(Math.max(r*1.15,8),14)*(ar<1?Math.max(ar,.72):1),hh=wd/ar,lift=3.2;
+      plane(mainCv,wd,hh,0,top+lift+hh/2,zB,0);
+      for(const sx of [-wd*.16,wd*.16]){const s=add(new THREE.CylinderGeometry(.12,.12,lift+.8,8),stick,top+(lift+.8)/2-.5);s.position.x=sx;s.position.z=zB;s.castShadow=false}}
+    else if(!big){const cv=document.createElement('canvas');cv.width=cv.height=512;drawTopper(cv,th);const ts=Math.min(Math.max(r*1.25,9),14);
+      plane(cv,ts,ts,0,top+3+ts/2,zB,0);
+      for(const sx of [-ts*.18,ts*.18]){const s=add(new THREE.CylinderGeometry(.12,.12,4.5,8),stick,top+2.2);s.position.set(sx,top+2.2,zB);s.castShadow=false}}
+    if(!smalls){
+      const kinds=[th.e,'balloon',th.e,'gift',th.e,'mstar'],n=S.size<=16?5:6;smalls=[];
+      for(let i=0;i<n;i++){const c=document.createElement('canvas');c.width=c.height=256;drawFig(c,th,kinds[i%kinds.length]);smalls.push(c)}}
+    const n=smalls.length,span=r*1.3,base=Math.min(Math.max(r*.45,2.8),4.6),fs=Math.min(base,n>1?span/(n-1)*1.5:base);
+    smalls.forEach((cv,i)=>{const x=n===1?0:-span/2+span*i/(n-1),z=r*(.06+(i%2?-.1:.05)),ar=cv.width/cv.height;
+      let hh=fs*1.05,wd=hh*ar;if(wd>fs*1.6){wd=fs*1.6;hh=wd/ar}
+      plane(cv,wd,hh,x,top+.05+hh/2,z,-x/r*.35)});
   }
   [...S.candles].forEach((d,i,ds)=>{
-    const ch=5.2,cw=ch*.67,x0=(i-(ds.length-1)/2)*cw*.95,z0=S.msg&&(S.place==='atas'||S.place==='fondant')?-r*.05:r*.15;
+    const ch=5.2,cw=ch*.67,x0=(i-(ds.length-1)/2)*cw*.95,z0=th.e?-r*.24:S.msg&&(S.place==='atas'||S.place==='fondant')?-r*.05:r*.15;
     const c=add(new THREE.PlaneGeometry(cw,ch),new THREE.MeshStandardMaterial({map:digitTex(d),transparent:true,alphaTest:.3,side:THREE.DoubleSide,metalness:.3,roughness:.4}),top+ch/2);c.position.x=x0;c.position.z=z0;c.castShadow=false;
     const wk=add(new THREE.CylinderGeometry(.05,.05,.6,6),new THREE.MeshBasicMaterial({color:0x333333}),top+ch+.15);wk.position.set(x0,top+ch+.15,z0);wk.castShadow=false;
     const f=add(new THREE.SphereGeometry(.32,12,10),new THREE.MeshBasicMaterial({color:0xffb21e}),top+ch+.75);f.scale.set(1,1.8,1);f.position.set(x0,top+ch+.75,z0);f.castShadow=false;flames.push(f);
@@ -1659,7 +1663,7 @@ for(const [i,k] of [['aColN','colors'],['aToyN','toys'],['aThN','themes']])$(i).
 for(const box of ['oColors','oToys','oThemes'])$(box).addEventListener('click',e=>{const b=e.target.closest('[data-xdel]');if(!b)return;e.preventDefault();syncOff();const g=b.dataset.xdel,v=b.dataset.v;
   if(g==='colors')OWN.addColors=OWN.addColors.filter(c=>c[1]!==v);
   if(g==='toys'){OWN.addToys=OWN.addToys.filter(t=>t.id!==v);delete OWN.toyImg[v]}
-  if(g==='themes'){OWN.addThemes=OWN.addThemes.filter(t=>t.id!==v);delete OWN.themeImg[v]}
+  if(g==='themes'){OWN.addThemes=OWN.addThemes.filter(t=>t.id!==v);delete OWN.themeImg[v];if(OWN.themeSmall)delete OWN.themeSmall[v]}
   OWN.off[g]=OWN.off[g].filter(x=>x!==v);$('aMsg').textContent='Dihapus dari daftar. Tekan "Simpan semua perubahan".';renderStock();renderOwnImgs()});
 const t24=v=>{const n=hm(v);return n==null?'':String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
 function ownCabs(){return [...$('oCabang').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,12),'Diantar']}
@@ -1697,8 +1701,8 @@ $('rGo').addEventListener('click',async()=>{const m=$('rMsg'),w={cfg:$('rCfg').c
   try{
     if(w.ord||w.cust){await api({action:'hapusdata',key:pw,pesanan:w.ord,pelanggan:w.cust});if(w.ord){oList=[];oKnown=null;renderOwnerOrders()}if(w.cust){srvCust=[];cOpen.clear();if(SRVC)renderCust()}}
     if(w.cfg||w.foto){syncOff();
-      if(w.cfg){const keep={photos:OWN.photos,themeImg:OWN.themeImg,toyImg:OWN.toyImg,api:OWN.api,auth2:OWN.auth2};OWN=Object.assign(clone(DEF_CFG),{addColors:[],addToys:[],addThemes:[]},keep)}
-      if(w.foto){OWN.photos=[];OWN.themeImg={};OWN.toyImg={}}
+      if(w.cfg){const keep={photos:OWN.photos,themeImg:OWN.themeImg,themeSmall:OWN.themeSmall,toyImg:OWN.toyImg,api:OWN.api,auth2:OWN.auth2};OWN=Object.assign(clone(DEF_CFG),{addColors:[],addToys:[],addThemes:[]},keep)}
+      if(w.foto){OWN.photos=[];OWN.themeImg={};OWN.themeSmall={};OWN.toyImg={}}
       renderOwner();m.textContent='Menyimpan pengaturan…';await saveCfg();m.textContent=$('oStatus').textContent}
     else m.textContent='';
     m.textContent=('Selesai. '+(w.ord?'Data pesanan dihapus (cadangan tersimpan di Google Sheet). ':'')+(w.cust?'Data pelanggan dihapus (cadangan tersimpan). ':'')+(w.cfg||w.foto?m.textContent:'')).trim();
@@ -1713,12 +1717,13 @@ function renderOwnPhotos(){
   $('oPhotos').innerHTML=OWN.photos.length?OWN.photos.map((p,i)=>`<div style="border:2px solid var(--line);border-radius:16px;padding:6px;display:grid;gap:6px"><img alt="" src="${imgSrc(p.id)||''}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--stage)"><input data-cap="${i}" value="${esc(p.n||'')}" placeholder="Nama produk" maxlength="40" style="min-height:44px;padding:8px 10px"><select data-kat="${i}" aria-label="Kategori" style="min-height:44px;padding:8px 10px">${['',...ownKats()].map(k=>`<option value="${esc(k)}"${k===(p.k||'')?' selected':''}>${k?esc(k):'Tanpa kategori'}</option>`).join('')}</select><textarea data-ket="${i}" rows="3" maxlength="300" placeholder="Keterangan (isi, rasa, ukuran, catatan…)" style="padding:8px 10px;font:inherit;font-size:14px;border:2px solid var(--line);border-radius:12px;resize:vertical">${esc(p.d||'')}</textarea><details><summary style="font-weight:800;font-size:14px;min-height:36px;cursor:pointer">Harga per ukuran</summary><div style="display:grid;gap:6px;margin-top:6px">${SIZES.map(z=>`<label style="display:grid;grid-template-columns:52px 1fr;align-items:center;gap:6px;font-size:13px;font-weight:700">${z.cm} cm<input data-ps="${i}" data-cm="${z.cm}" type="number" inputmode="numeric" min="0" step="1000" value="${num((p.ps||{})[z.cm])||''}" placeholder="${z.p?'Standar '+z.p.toLocaleString('id-ID'):'Tanya harga'}" style="min-height:40px;padding:6px 8px;font-size:15px"></label>`).join('')}</div></details><button type="button" class="del" data-rm="${i}" style="background:none;border:0;color:#d0213f;font-weight:800;min-height:40px;cursor:pointer">Hapus dari daftar</button></div>`).join(''):'<p class="empty" style="grid-column:1/-1">Belum ada foto.</p>';
 }
 function renderOwnImgs(){
-  OWN.themeImg=OWN.themeImg||{};OWN.toyImg=OWN.toyImg||{};
+  OWN.themeImg=OWN.themeImg||{};OWN.themeSmall=OWN.themeSmall||{};OWN.toyImg=OWN.toyImg||{};
   const card=(kind,id,name,fallback)=>{const v=OWN[kind][id],has=!!imgSrc(v);return `<div style="border:2px solid var(--line);border-radius:16px;padding:6px;display:grid;gap:6px;text-align:center">${has?`<img alt="" src="${imgSrc(v)}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--stage)">`:fallback}<b style="font-size:14px">${esc(name)}</b><label class="btn ghost" style="min-height:44px;font-size:14px;padding:8px;display:grid;place-items:center">${has?'Ganti foto':'Unggah foto'}<input type="file" accept="image/jpeg,image/png,image/webp" data-kind="${kind}" data-id="${id}" style="display:none"></label>${has?`<button type="button" data-rmk="${kind}" data-id="${id}" style="background:none;border:0;color:#c0392b;font-weight:800;min-height:40px;cursor:pointer">Pakai ilustrasi</button>`:''}</div>`};
   $('oThemeImg').innerHTML=ownThemes().filter(t=>t.e).map(t=>card('themeImg',t.id,t.n,`<img alt="" src="${topperURL(t)}" style="width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px;background:var(--stage)">`)).join('');
+  $('oThemeSmall').innerHTML=ownThemes().filter(t=>t.e).map(t=>card('themeSmall',t.id,t.n,`<div style="width:100%;aspect-ratio:1;display:grid;place-items:center;background:var(--stage);border-radius:10px;font-size:13px;color:var(--soft);padding:6px">Ilustrasi bawaan</div>`)).join('');
   $('oToyImg').innerHTML=ownToys().map(t=>card('toyImg',t.id,t.n,`<svg viewBox="0 0 48 48" aria-hidden="true" style="width:100%;aspect-ratio:1;background:var(--stage);border-radius:10px">${t.svg}</svg>`)).join('');
 }
-for(const box of ['oThemeImg','oToyImg']){
+for(const box of ['oThemeImg','oThemeSmall','oToyImg']){
   $(box).addEventListener('change',async e=>{const el=e.target;if(!el.dataset.kind||!el.files[0])return;const f=el.files[0];el.value='';
     const as=await useCap('assets');
     $('oImgMsg').textContent='Mengunggah…';
@@ -1755,7 +1760,7 @@ function collectOwner(){
   o.bank=OWN.bank.filter(b=>b.no).map(b=>({b:b.b.slice(0,20),no:b.no.slice(0,24),nm:b.nm.slice(0,40)})).slice(0,6);o.kategori=ownKats().slice();o.photos=(OWN.photos||[]).filter(p=>imgSrc(p.id)).map(p=>({id:p.id,n:String(p.n||'').slice(0,40),k:String(p.k||'').slice(0,40),d:String(p.d||'').trim().slice(0,300),ps:Object.fromEntries(Object.entries(p.ps||{}).map(([c,v])=>[c,num(v)]).filter(([c,v])=>v&&SIZES.some(z=>String(z.cm)===c)))}));
   o.off={colors:[],toys:[],themes:[]};for(const el of document.querySelectorAll('#owner input[data-off]'))if(!el.checked)o.off[el.dataset.off].push(el.value);
   Object.assign(o,cleanAdds(OWN));
-  {const ty=new Set(ownToys().map(t=>t.id)),th=new Set(ownThemes().map(t=>t.id));o.toyImg=Object.fromEntries(Object.entries(o.toyImg||{}).filter(([k])=>ty.has(k)));o.themeImg=Object.fromEntries(Object.entries(o.themeImg||{}).filter(([k])=>th.has(k)))}
+  {const ty=new Set(ownToys().map(t=>t.id)),th=new Set(ownThemes().map(t=>t.id));o.toyImg=Object.fromEntries(Object.entries(o.toyImg||{}).filter(([k])=>ty.has(k)));o.themeImg=Object.fromEntries(Object.entries(o.themeImg||{}).filter(([k])=>th.has(k)));o.themeSmall=Object.fromEntries(Object.entries(o.themeSmall||{}).filter(([k])=>th.has(k)))}
   return o;
 }
 async function saveCfg(){
@@ -1769,10 +1774,10 @@ async function saveCfg(){
       if(npw){await api({action:'setpw',key:$('oOldPw').value.trim(),nw:npw});OWNKEY=npw;try{sessionStorage.setItem('kue-own',npw)}catch(e){}}
       let n=0;const up=async v=>{if(typeof v==='string'&&v.startsWith('data:')){n++;st.textContent='Memindahkan foto ke server ('+n+')…';return 'gd:'+(await api({action:'foto',key:OWNKEY,data:v})).id}return v};
       for(const p of o.photos)p.id=await up(p.id);
-      for(const k of ['themeImg','toyImg'])for(const id of Object.keys(o[k]||{}))o[k][id]=await up(o[k][id]);
+      for(const k of ['themeImg','themeSmall','toyImg'])for(const id of Object.keys(o[k]||{}))o[k][id]=await up(o[k][id]);
       delete o.auth2;
       await api({action:'savecfg',key:OWNKEY,cfg:o});
-      OWN.photos=clone(o.photos);OWN.themeImg=clone(o.themeImg||{});OWN.toyImg=clone(o.toyImg||{});
+      OWN.photos=clone(o.photos);OWN.themeImg=clone(o.themeImg||{});OWN.themeSmall=clone(o.themeSmall||{});OWN.toyImg=clone(o.toyImg||{});
       try{localStorage.setItem('kue-cfg-srv',JSON.stringify({cfg:o}))}catch(e){}
       st.textContent='Tersimpan di server. Pelanggan melihat perubahan saat membuka aplikasi. Tidak perlu unggah apa pun ke GitHub.'+(npw?' Kata sandi baru sudah aktif.':'');
       $('oOldPw').value=$('oNewPw').value=$('oNewPw2').value='';$('oSave').disabled=false;return
