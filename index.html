@@ -1140,7 +1140,7 @@ function rebuild(){
   }
   /* coklat batang keliling + pita */
   if(S.choco){
-    const bw=1,bd=.5,bH=h+1,gap=.12,R=r+.55,cols=['#1c100a','#24150d','#170d08','#2a1810'];
+    const bw=1,bd=.5,bH=h+.4,gap=.12,R=r+.55,cols=['#120905'];
     const geo=new THREE.BoxGeometry(bw,bH,bd);const pos=[];
     if(round){const n=Math.max(12,Math.round(2*Math.PI*R/(bw+gap)));for(let i=0;i<n;i++){const a=i/n*Math.PI*2;pos.push([Math.sin(a)*R,Math.cos(a)*R,a])}}
     else{const L=2*R,n=Math.max(4,Math.round(L/(bw+gap)));for(let sd=0;sd<4;sd++)for(let i=0;i<n;i++){const t=-R+(i+.5)*L/n,ry=sd*Math.PI/2;const x=sd===0?t:sd===1?R:sd===2?-t:-R,z=sd===0?R:sd===1?-t:sd===2?-R:t;pos.push([x,z,ry])}}
