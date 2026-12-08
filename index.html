@@ -1002,6 +1002,23 @@ function init3D(){
 }
 function fit(){if(!R)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();aim()}
 function aim(){const r=S.size/2,d=(r+6)*(cam.aspect<1?5.4:4.1)+10;cam.position.set(0,d*.55,d);cam.lookAt(0,4.5,0)}
+/* foto topper dari owner -> topper 3D (latar polos dibuang otomatis) */
+const TOPC={};
+function cutout(img){const M=640,k=Math.min(1,M/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height)),w=Math.max(1,Math.round((img.naturalWidth||img.width)*k)),h=Math.max(1,Math.round((img.naturalHeight||img.height)*k));
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(img,0,0,w,h);
+  try{const d=x.getImageData(0,0,w,h),p=d.data;let br=0,bg=0,bb=0,n=0;const sum=i=>{br+=p[i];bg+=p[i+1];bb+=p[i+2];n++};
+    for(let X=0;X<w;X++){sum(X*4);sum(((h-1)*w+X)*4)}for(let Y=0;Y<h;Y++){sum(Y*w*4);sum((Y*w+w-1)*4)}br/=n;bg/=n;bb/=n;
+    const near=i=>{const a=p[i]-br,b=p[i+1]-bg,c=p[i+2]-bb;return a*a+b*b+c*c<60*60};
+    let ok=0,tot=0;for(let X=0;X<w;X++){tot+=2;ok+=near(X*4)+near(((h-1)*w+X)*4)}for(let Y=0;Y<h;Y++){tot+=2;ok+=near(Y*w*4)+near((Y*w+w-1)*4)}
+    if(ok/tot>=.55){const seen=new Uint8Array(w*h),st=[];for(let X=0;X<w;X++)st.push(X,(h-1)*w+X);for(let Y=0;Y<h;Y++)st.push(Y*w,Y*w+w-1);
+      while(st.length){const q=st.pop();if(seen[q])continue;seen[q]=1;const i=q*4;if(!near(i))continue;p[i+3]=0;const X=q%w,Y=(q/w)|0;if(X>0)st.push(q-1);if(X<w-1)st.push(q+1);if(Y>0)st.push(q-w);if(Y<h-1)st.push(q+w)}
+      x.putImageData(d,0,0)}}catch(e){}
+  return cv}
+function topperPhoto(id){const src=TIMG(id);if(!src)return null;const c=TOPC[id];if(c&&c.src===src)return c.cv||null;TOPC[id]={src};loadTopperPhoto(id,src);return null}
+async function loadTopperPhoto(id,src){const c=TOPC[id];try{let url=src;const m=/thumbnail\?id=([\w-]+)/.exec(src);
+    if(m&&API&&!window.claude){const j=await api({action:'fotodata',id:m[1]});url=j.data}
+    const img=await new Promise((ok,no)=>{const i=new Image();if(/^https?:/.test(url))i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    c.cv=cutout(img);if(TOPC[id]===c&&S.theme===id&&typeof rebuild==='function'&&R)rebuild()}catch(e){c.err=1}}
 function canvasTex(cv){const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
 function textTex(text,color,aspect){
   const W=1024,H=Math.round(W/aspect),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
@@ -1078,7 +1095,13 @@ function rebuild(){
     else{const hh=3.2,w=r*1.9;const o=add(new THREE.PlaneGeometry(w,hh),mm(w/hh),bh+.02);o.rotation.x=-Math.PI/2;o.position.z=r+2;o.castShadow=false}
   }
   const th=THEMES.find(t=>t.id===S.theme);
-  if(th.e){
+  const tph=th.e?topperPhoto(th.id):null;
+  if(tph){
+    const ar=tph.width/tph.height,tw=Math.min(Math.max(r*1.7,11),19)*(ar<1?Math.max(ar,.7):1),thh=tw/ar,z0=-r*.25;
+    const tp=add(new THREE.PlaneGeometry(tw,thh),new THREE.MeshBasicMaterial({map:canvasTex(tph),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),top+3+thh/2);tp.position.z=z0;tp.castShadow=false;
+    const stick=new THREE.MeshStandardMaterial({color:0xd8c9a8});for(const sx of [-tw*.2,0,tw*.2]){const s=add(new THREE.CylinderGeometry(.12,.12,4.5,8),stick,top+2.2);s.position.set(sx,top+2.2,z0);s.castShadow=false}
+  }
+  else if(th.e){
     const cv=document.createElement('canvas');cv.width=cv.height=512;drawTopper(cv,th);
     const ts=Math.min(Math.max(r*1.25,9),14);
     const tp=add(new THREE.PlaneGeometry(ts,ts),new THREE.MeshBasicMaterial({map:canvasTex(cv),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),top+3+ts/2);tp.position.z=-r*.45;tp.castShadow=false;
