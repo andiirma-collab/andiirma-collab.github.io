@@ -507,6 +507,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label style="display:flex;gap:8px;align-items:center;font-weight:800;min-height:44px"><input type="checkbox" id="oRevOn" style="width:22px;height:22px"> Aktifkan nomor uji</label><input id="oRevCode" inputmode="numeric" maxlength="6" placeholder="Kode 6 angka" style="width:150px"><button type="button" class="btn ghost" id="oRevSave" style="flex:none;padding:0 20px">Simpan</button></div>
         <p class="err" id="oRevMsg" style="color:var(--berry2)"></p>
       </div>
+      <div style="margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--stage)">
+        <b style="display:block;margin-bottom:4px">WhatsApp otomatis ke pelanggan</b>
+        <p style="margin:0 0 10px;font-size:14px">Pelanggan otomatis menerima WhatsApp (lewat Fonnte) saat pesanan masuk, setiap status berubah, dan saat pembayaran dinyatakan lunas atau bukti ditolak.</p>
+        <p id="oNotifInfo" style="margin:0 0 10px;font-weight:800"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label style="display:flex;gap:8px;align-items:center;font-weight:800;min-height:44px"><input type="checkbox" id="oNotifOn" style="width:22px;height:22px"> Aktifkan WhatsApp otomatis</label><button type="button" class="btn ghost" id="oNotifSave" style="flex:none;padding:0 20px">Simpan</button></div>
+        <p class="err" id="oNotifMsg" style="color:var(--berry2)"></p>
+      </div>
     </div>
     <div class="step off" data-pane="atur">
       <h3>Akun pemilik</h3>
@@ -692,7 +699,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <div class="dlg hide" id="done" role="dialog" aria-modal="true" aria-labelledby="doneT">
   <div>
     <h3 id="doneT">Pesanan dibuat</h3>
-    <div id="srvBox" class="hide" style="border:2px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;display:grid;gap:8px"><b id="srvMsg"></b><button type="button" class="btn" id="srvTrack">Lihat status pesanan</button></div>
+    <div id="srvBox" class="hide" style="border:2px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;display:grid;gap:8px"><b id="srvMsg"></b><div id="buktiBox" class="hide" style="display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--stage)"><span style="font-weight:700">Sudah transfer? Unggah foto/screenshot bukti transfer agar pesanan cepat diproses.</span><label class="btn ghost" style="cursor:pointer;display:grid;place-items:center">📎 Unggah bukti transfer<input type="file" accept="image/*" id="buktiIn" hidden></label><small id="buktiMsg" style="font-weight:700"></small></div><button type="button" class="btn" id="srvTrack">Lihat status pesanan</button></div>
     <p id="doneP">Selesaikan pembayaran, lalu kirim pesanan ke WhatsApp toko.</p>
     <div class="mine"><img id="mineImg" alt="Desain kue pesananmu"><small id="mineCap">Desain kue kamu. Screenshot gambar ini dan kirim bersama pesanan.</small></div>
     <div class="pay" id="payBox">
@@ -1203,13 +1210,13 @@ function sendOrder(code,txt,c){
   $('paySteps').children[1].textContent=c.tbd?'Kirim pesanan dulu, lalu transfer setelah admin membalas dengan total akhir.':'Transfer tepat '+rp(c.total)+'.';
   renderBanks();
   $('done').classList.remove('hide');$('copyBtn').textContent='Salin rincian pesanan';
-  $('srvBox').classList.add('hide');$('waBtn').textContent='Kirim pesanan lewat WhatsApp';
+  $('srvBox').classList.add('hide');$('buktiBox').classList.add('hide');$('waBtn').textContent='Kirim pesanan lewat WhatsApp';
   if(API){const u=store.get('kue-user')||{};const g=re=>{const m=txt.match(re);return m?m[1].trim():''};
     $('srvBox').classList.remove('hide');$('srvMsg').textContent='Mengirim pesanan ke toko…';$('srvTrack').classList.add('hide');
     $('doneT').textContent='Pesanan dibuat';$('doneP').textContent='Selesaikan pembayaran dengan transfer bank di bawah.';
     api({action:'create',kode:code,nama:u.name||'',hp:u.phone||'',vt:store.get(vtKey(u.phone||''))||'',total:c.total,ambil:[g(/Tanggal:\s*(.+)/),g(/Pengambilan:\s*(.+)/)].filter(Boolean).join(' · '),rincian:txt})
       .then(j=>{const l=myOrders().filter(o=>o.kode!==code);l.unshift({kode:code,hp:u.phone,status:j.status||STATUSES[0]});store.set('kue-pesanan-saya',l.slice(0,30));
-        $('doneT').textContent='Pesanan terkirim ke toko';$('srvMsg').textContent=`Kode pesanan ${code}. Status: ${j.status||STATUSES[0]}. Pantau di "Pesanan saya".`;$('srvTrack').classList.remove('hide');$('waBtn').textContent='Kirim juga lewat WhatsApp (opsional)';$('myBtn').classList.remove('hide')})
+        $('doneT').textContent='Pesanan terkirim ke toko';$('srvMsg').textContent=`Kode pesanan ${code}. Status: ${j.status||STATUSES[0]}. Pantau di "Pesanan saya".`;$('srvTrack').classList.remove('hide');$('waBtn').textContent='Kirim juga lewat WhatsApp (opsional)';$('myBtn').classList.remove('hide');$('buktiIn').dataset.kode=code;$('buktiIn').dataset.hp=u.phone||'';$('buktiMsg').textContent='';$('buktiBox').classList.remove('hide')})
       .catch(e=>{if(e&&e.code==='verif'){store.set(vtKey(u.phone||''),null);$('srvMsg').textContent='Nomor WhatsApp kamu perlu diverifikasi dulu sebelum pesanan dikirim.';otpOpen(u,()=>sendOrder(code,txt,c));return}$('srvMsg').textContent='Belum bisa terhubung ke server toko. Kirim pesanan lewat WhatsApp di bawah.';$('doneP').textContent='Selesaikan pembayaran, lalu kirim pesanan ke WhatsApp toko.'})}
 }
 $('copyBtn').addEventListener('click',()=>{navigator.clipboard.writeText($('doneTxt').textContent).then(()=>$('copyBtn').textContent='Tersalin',()=>$('copyBtn').textContent='Tekan lama teks di atas untuk menyalin')});
@@ -1290,14 +1297,14 @@ renderCats();renderPhotos();
 
 /* ---------- server pesanan (Google Apps Script) ---------- */
 const API=(typeof CFG.api==='string'&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(CFG.api))?CFG.api:'';
-const STATUSES=['Pesanan masuk','Pesanan diterima','Pesanan diproses','Pesanan dikirim / siap ambil','Pesanan sudah diterima','Pesanan selesai'],BATAL='Pesanan batal',ALLST=[...STATUSES,BATAL];
+const STATUSES=['Pesanan masuk','Pesanan diterima','Pesanan diproses','Pesanan dikirim / siap ambil','Pesanan selesai'],BATAL='Pesanan batal',ALLST=[...STATUSES,BATAL];
 let OWNKEY='';
 const SRVCFG=!!API&&!window.claude;
 async function upImg(b){const d=await toData(b);if(!SRVCFG)return d;try{return 'gd:'+(await api({action:'foto',key:OWNKEY,data:d})).id}catch(e){if(e&&e.code==='aksi')return d;throw e}}
 /* ---------- verifikasi nomor WhatsApp ---------- */
 function vtKey(hp){return 'kue-vt-'+hp}
 let otpU=null,otpDone=null,otpTimer=null;
-function otpMsg(e){const c=e&&e.code;return c==='batas'?'Terlalu sering meminta kode. Coba lagi sekitar 15 menit lagi.':c==='kirim'?'Kode gagal dikirim. Pastikan nomor ini aktif di WhatsApp.':c==='data'?'Nomor HP tidak valid.':'Belum bisa terhubung ke server. Periksa internet, lalu coba lagi.'}
+function otpMsg(e){const c=e&&e.code;return c==='batas'?'Terlalu sering meminta kode. Coba lagi sekitar 15 menit lagi.':c==='kirim'?'Kode gagal dikirim. Pastikan nomor ini aktif di WhatsApp.'+(e.msg?' (Info: '+e.msg+')':''):c==='data'?'Nomor HP tidak valid.':'Belum bisa terhubung ke server. Periksa internet, lalu coba lagi.'}
 async function otpOpen(u,then){otpU=u;otpDone=then;$('otpIn').value='';$('otpErr').textContent='';
   try{const j=await api({action:'otp',hp:u.phone});if(j.off){otpFinish();return}}
   catch(e){if(e&&e.code==='aksi'){otpFinish();return}if(!$('otpDlg').classList.contains('hide')){$('otpErr').textContent=otpMsg(e);$('otpRe').disabled=false;$('otpRe').textContent='Kirim ulang kode'}else{$('lgErr').textContent=otpMsg(e)}return}
@@ -1322,10 +1329,20 @@ let ntfT;function notify(msg){$('ntf').textContent=msg;$('ntf').classList.remove
   try{if(window.Notification&&Notification.permission==='granted')new Notification('Choco Fun 13',{body:msg})}catch(e){}}
 function stepsHtml(st){if(st===BATAL)return '';const i=STATUSES.indexOf(st);return `<ol class="steps">${STATUSES.map((x,k)=>`<li class="${k<i?'done':k===i?'now':''}"><span>${x}</span></li>`).join('')}</ol>`}
 const fmtW=v=>{const d=new Date(v);return isNaN(d)?'':d.toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+/* bukti transfer */
+const BAYAR_TXT={'':'Belum ada bukti transfer','Menunggu cek':'Bukti transfer terkirim, menunggu dicek admin ⏳','Lunas':'Pembayaran lunas ✅','Ditolak':'Bukti transfer ditolak, mohon unggah ulang ❗'};
+async function kirimBukti(kode,hp,file,msgEl){
+  if(!file)return false;if(!/^image\//.test(file.type)){msgEl.textContent='Pilih file gambar (foto atau screenshot).';return false}
+  msgEl.textContent='Mengunggah bukti transfer…';
+  try{const b=await shrink(file);const d=await toData(b);
+    await api({action:'bukti',kode,hp,vt:store.get(vtKey(hp))||'',data:d});
+    msgEl.textContent='Bukti transfer terkirim ✅ Admin akan segera mengecek.';return true}
+  catch(e){const c=e&&e.code;msgEl.textContent=c==='lunas'?'Pesanan ini sudah lunas.':c==='batas'?'Terlalu sering mengunggah. Coba lagi nanti.':c==='verif'?'Nomor WhatsApp perlu diverifikasi ulang. Keluar lalu masuk lagi.':c==='aksi'?'Server toko belum mendukung unggah bukti. Kirim bukti lewat WhatsApp.':'Gagal mengunggah. Periksa internet lalu coba lagi.';return false}}
+$('buktiIn').addEventListener('change',async e=>{const el=e.target,f=el.files[0];el.value='';await kirimBukti(el.dataset.kode,el.dataset.hp,f,$('buktiMsg'))});
 /* customer: my orders */
 let trkTimer=null;
 function renderMine(list){
-  $('trkList').innerHTML=list.length?list.map(o=>`<div class="ord"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(o.kode)}</b><span class="st${o.status===BATAL?' batal':''}">${esc(o.status||'-')}</span></div>${o.ambil?`<small>${esc(o.ambil)}</small>`:''}${o.total?`<small>Total ${rp(+o.total||0)}</small>`:''}${o.update?`<small>Diperbarui ${esc(fmtW(o.update))}</small>`:''}${stepsHtml(o.status)}${o.status===STATUSES[3]?`<button type="button" class="btn" data-confirm="${esc(o.kode)}">Pesanan sudah saya terima</button>`:''}</div>`).join(''):'<p class="empty">Belum ada pesanan di HP ini.</p>';
+  $('trkList').innerHTML=list.length?list.map(o=>`<div class="ord"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(o.kode)}</b><span class="st${o.status===BATAL?' batal':''}">${esc(o.status||'-')}</span></div>${o.ambil?`<small>${esc(o.ambil)}</small>`:''}${o.total?`<small>Total ${rp(+o.total||0)}</small>`:''}${o.update?`<small>Diperbarui ${esc(fmtW(o.update))}</small>`:''}${o.status!==BATAL?`<small class="bayar" style="font-weight:800;color:${o.bayar==='Lunas'?'#2e7d32':o.bayar==='Ditolak'?'#c62828':'var(--berry2)'}">${esc(BAYAR_TXT[o.bukti&&!o.bayar?'Menunggu cek':(o.bayar||'')]||'')}</small>${o.bayar!=='Lunas'?`<label class="btn ghost" style="cursor:pointer;display:grid;place-items:center;min-height:42px">📎 ${o.bukti?'Unggah ulang':'Unggah'} bukti transfer<input type="file" accept="image/*" hidden data-buktikode="${esc(o.kode)}" data-hp="${esc(o.hp||'')}"></label><small class="bmsg" style="font-weight:700"></small>`:''}`:''}${stepsHtml(o.status)}${o.status===STATUSES[3]?`<button type="button" class="btn" data-confirm="${esc(o.kode)}">Pesanan sudah saya terima</button>`:''}</div>`).join(''):'<p class="empty">Belum ada pesanan di HP ini.</p>';
 }
 async function pollMine(show){
   if(!API)return;const mine=myOrders();if(!mine.length){if(show)renderMine([]);return}
@@ -1343,11 +1360,12 @@ $('trkClose').addEventListener('click',()=>$('trk').classList.add('hide'));
 $('trkFind').addEventListener('click',async()=>{const k=$('trkKode').value.trim().toUpperCase(),u=store.get('kue-user')||{};if(!/^KUE-\d{6}-[A-Z0-9]{4}$/.test(k)){$('trkErr').textContent='Kode tidak valid.';return}
   try{const j=await api({action:'mine',hp:u.phone||'',kodes:[k]});if(!(j.orders||[]).length){$('trkErr').textContent='Pesanan tidak ditemukan untuk nomor HP '+(u.phone||'ini')+'.';return}
     const l=myOrders().filter(o=>o.kode!==k);l.unshift({kode:k,hp:u.phone,status:j.orders[0].status});store.set('kue-pesanan-saya',l.slice(0,30));$('trkKode').value='';pollMine(true)}catch(e){$('trkErr').textContent='Belum bisa terhubung ke server toko.'}});
+$('trkList').addEventListener('change',async e=>{const el=e.target;if(!el.dataset||!el.dataset.buktikode)return;const f=el.files[0];el.value='';const m=el.closest('.ord').querySelector('.bmsg');if(await kirimBukti(el.dataset.buktikode,el.dataset.hp,f,m))setTimeout(()=>pollMine(true),800)});
 $('trkList').addEventListener('click',async e=>{const k=e.target.dataset.confirm;if(!k)return;const o=myOrders().find(x=>x.kode===k);e.target.disabled=true;
   try{await api({action:'confirm',kode:k,hp:o?o.hp:''});pollMine(true)}catch(er){$('trkErr').textContent='Gagal mengirim konfirmasi. Coba lagi.';e.target.disabled=false}});
 if(API){$('myBtn').classList.toggle('hide',!myOrders().length);trkTimer=setInterval(()=>pollMine(false),30000);setTimeout(()=>pollMine(false),3000)}
 /* owner: incoming orders */
-let oTimer=null,oKnown=null,oList=[],oFilter='Semua';
+let oTimer=null,oKnown=null,oList=[],oFilter='Semua',oBukti=null;
 function ococok(o){const q=$('oQ').value.trim().toLowerCase(),tg=$('oTgl').value,tj=$('oTglJ').value;
   if(q){const hay=[o.nama,o.hp,o.kode,o.rincian,o.ambil].join(' ').toLowerCase();if(!q.split(/\s+/).every(w=>hay.includes(w)))return false}
   if(tg){const t=fmtTgl(tg).toLowerCase();if(tj==='pesan'){const d=new Date(o.waktu);if(isNaN(d)||`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`!==tg)return false}
@@ -1355,7 +1373,7 @@ function ococok(o){const q=$('oQ').value.trim().toLowerCase(),tg=$('oTgl').value
   return true}
 function renderOwnerOrders(){
   const cnt=s=>oList.filter(o=>o.status===s&&ococok(o)).length;
-  {const lab=s=>{const t=s.replace('Pesanan ','').replace(' / ','/');return t.charAt(0).toUpperCase()+t.slice(1)},dot=['#e0a03c','#5b9bd5','#9b7ad8','#3fb4a8','#6cbf6a','#8a8a8a','#d9534f'];
+  {const lab=s=>{const t=s.replace('Pesanan ','').replace(' / ','/');return t.charAt(0).toUpperCase()+t.slice(1)},dot=['#e0a03c','#5b9bd5','#9b7ad8','#3fb4a8','#6cbf6a','#d9534f'];
   $('oFilt').innerHTML=['Semua',...ALLST].map((s,i)=>{const n=s==='Semua'?oList.filter(ococok).length:cnt(s);return `<button type="button" data-f="${esc(s)}" aria-pressed="${s===oFilter}">${i?`<i style="background:${dot[i-1]}"></i>`:''}${esc(lab(s))}${n?`<em>${n}</em>`:''}</button>`}).join('')}
   const q=$('oQ').value.trim(),tg=$('oTgl').value,tj=$('oTglJ').value;
   const base=oList.filter(ococok);
@@ -1365,12 +1383,14 @@ function renderOwnerOrders(){
   $('oOrders').innerHTML=l.map(o=>`<article class="ord"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(o.nama||'-')}</b><span class="st${o.status===BATAL?' batal':''}">${esc(o.status)}</span></div>
     <a href="https://wa.me/${esc(wa62(o.hp))}" target="_blank" rel="noopener" style="color:var(--berry2);font-weight:800;text-decoration:none">${esc(o.hp)}</a>
     <small>${esc(o.kode)} · masuk ${esc(fmtW(o.waktu))}${o.ambil?' · '+esc(o.ambil):''}</small><small>Total ${rp(+o.total||0)}</small>
+    ${o.status!==BATAL?`<div class="obayar"><span class="bst ${o.bayar==='Lunas'?'ok':o.bayar==='Ditolak'?'no':(o.bayar||o.bukti)?'wait':''}">${esc(o.bayar==='Lunas'?'Lunas ✅':o.bayar==='Ditolak'?'Bukti ditolak':(o.bayar||o.bukti)?'Bukti transfer baru — cek':'Belum bayar')}</span>${o.bukti?`<button type="button" data-lihat="${esc(o.kode)}">Lihat bukti</button>`:''}${o.bayar!=='Lunas'?`<button type="button" data-lunas="${esc(o.kode)}">Tandai lunas</button>`:`<button type="button" data-batallunas="${esc(o.kode)}">Batalkan lunas</button>`}${o.bukti&&o.bayar!=='Lunas'&&o.bayar!=='Ditolak'?`<button type="button" data-tolak="${esc(o.kode)}">Tolak</button>`:''}</div><div class="obukti" data-bk="${esc(o.kode)}"></div>`:''}
     <details><summary style="font-weight:800;min-height:36px;cursor:pointer">Rincian pesanan</summary><pre style="white-space:pre-wrap;font:13px/1.45 Nunito,sans-serif;background:var(--stage);padding:10px;border-radius:10px">${esc(o.rincian||'')}</pre></details>
-    <label class="fl"><span>Ubah status</span><select data-kode="${esc(o.kode)}">${ALLST.map(x=>`<option${x===o.status?' selected':''}>${x}</option>`).join('')}</select></label></article>`).join('')||'<p class="empty">Tidak ada pesanan.</p>';
+    ${(()=>{const i=STATUSES.indexOf(o.status),nx=i>=0&&i<STATUSES.length-1?STATUSES[i+1]:'';return `<div class="onext">${nx?`<button type="button" class="btn" data-next="${esc(o.kode)}" data-st="${esc(nx)}">Ubah ke: ${esc((t=>t.charAt(0).toUpperCase()+t.slice(1))(nx.replace('Pesanan ','')))} →</button>`:`<span class="odone">${o.status===BATAL?'Pesanan dibatalkan':'Pesanan sudah selesai ✅'}</span>`}${o.status!==BATAL&&o.status!==STATUSES[4]?`<button type="button" class="obatal" data-batal="${esc(o.kode)}">Batalkan pesanan</button>`:''}</div>`})()}</article>`).join('')||'<p class="empty">Tidak ada pesanan.</p>';
 }
 async function loadOwnerOrders(){
   if(!API){$('oOrdNote').textContent=window.claude?'Laporan status pesanan hanya berjalan di versi GitHub yang sudah terhubung ke server pesanan (Google Sheets). Di versi ini pesanan masuk lewat WhatsApp.':'Server pesanan belum dihubungkan. Isi URL Google Apps Script di kolom "Server pesanan" pada bagian Harga, lalu simpan dan unggah file baru ke GitHub. Sementara itu pesanan masuk lewat WhatsApp.';renderOwnerOrders();return}
   try{const j=await api({action:'list',key:OWNKEY});oList=(j.orders||[]);
+    {const nb=oList.filter(o=>o.bukti&&o.bayar==='Menunggu cek').map(o=>o.kode+'|'+o.update);if(oBukti){const baru=nb.filter(x=>!oBukti.has(x));if(baru.length)notify(baru.length===1?`Bukti transfer baru: ${baru[0].split('|')[0]}`:`${baru.length} bukti transfer baru`)}oBukti=new Set(nb)}
     const ks=new Set(oList.map(o=>o.kode));
     if(oKnown){const baru=oList.filter(o=>!oKnown.has(o.kode));if(baru.length){notify(baru.length===1?`Pesanan baru dari ${baru[0].nama}`:`${baru.length} pesanan baru masuk`);orderAlert();$('oNew').textContent=baru.length+' baru';$('oNew').classList.remove('hide');if(oTab!=='pesanan'){$('oTabNew').textContent=baru.length;$('oTabNew').classList.remove('hide')}document.title='('+baru.length+') Pesanan baru'}}
     oKnown=ks;$('oOrdNote').textContent=`${oList.filter(o=>o.status===STATUSES[0]).length} pesanan baru menunggu. Daftar diperbarui otomatis setiap 20 detik.`;renderOwnerOrders();if(oTab==='laporan')renderReport();if(SRVC)renderCust();
@@ -1423,8 +1443,16 @@ $('oNotif').addEventListener('click',async()=>{try{if(!window.Notification){noti
 for(const id of ['oTgl','oTglJ'])$(id).addEventListener('change',renderOwnerOrders);
 $('oCariX').addEventListener('click',()=>{$('oQ').value='';$('oTgl').value='';renderOwnerOrders()});
 $('oFilt').addEventListener('click',e=>{const f=e.target.closest('button');if(!f)return;oFilter=f.dataset.f;renderOwnerOrders()});
+$('oOrders').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.next||d.batal){const k=d.next||d.batal,st=d.next?d.st:BATAL;if(d.batal&&!confirm('Batalkan pesanan '+k+'?'))return;b.disabled=true;
+    try{const j=await api({action:'status',key:OWNKEY,kode:k,status:st});const o=oList.find(x=>x.kode===k);if(o)o.status=st;notify(`Status ${k}: ${st}${j.wa?' · WA '+j.wa:''}`);renderOwnerOrders()}catch(er){notify('Gagal mengubah status. Coba lagi.');b.disabled=false}return}
+  if(d.lihat){const box=$('oOrders').querySelector(`[data-bk="${d.lihat}"]`);if(box.innerHTML){box.innerHTML='';return}box.textContent='Memuat bukti…';
+    try{const j=await api({action:'buktiimg',key:OWNKEY,kode:d.lihat});box.innerHTML=`<a href="${j.data}" target="_blank" rel="noopener"><img alt="Bukti transfer ${esc(d.lihat)}" src="${j.data}" style="max-width:100%;max-height:420px;border-radius:12px;border:2px solid var(--line);display:block;margin:6px 0"></a>`}catch(er){box.textContent='Gagal memuat bukti. Coba lagi.'}return}
+  const k=d.lunas||d.tolak||d.batallunas;if(!k)return;const v=d.lunas?'Lunas':d.tolak?'Ditolak':'Menunggu cek';
+  if(d.tolak&&!confirm('Tolak bukti transfer pesanan '+k+'? Pelanggan akan diminta unggah ulang.'))return;
+  b.disabled=true;try{const j=await api({action:'bayar',key:OWNKEY,kode:k,bayar:d.batallunas?'':v});const o=oList.find(x=>x.kode===k);if(o)o.bayar=d.batallunas?'':v;notify(`${k}: ${d.batallunas?'status bayar dibatalkan':v}${j.wa?' · WA '+j.wa:''}`);renderOwnerOrders()}catch(er){notify(er&&er.code==='aksi'?'Perbarui Code.gs dulu.':'Gagal menyimpan. Coba lagi.');b.disabled=false}});
 $('oOrders').addEventListener('change',async e=>{const k=e.target.dataset.kode;if(!k)return;const st=e.target.value;e.target.disabled=true;
-  try{await api({action:'status',key:OWNKEY,kode:k,status:st});const o=oList.find(x=>x.kode===k);if(o)o.status=st;notify(`Status ${k}: ${st}`);renderOwnerOrders()}catch(er){notify('Gagal mengubah status. Coba lagi.');e.target.disabled=false}});
+  try{const j=await api({action:'status',key:OWNKEY,kode:k,status:st});const o=oList.find(x=>x.kode===k);if(o)o.status=st;notify(`Status ${k}: ${st}${j.wa?' · WA '+j.wa:''}`);renderOwnerOrders()}catch(er){notify('Gagal mengubah status. Coba lagi.');e.target.disabled=false}});
 /* owner: tabs */
 const CFG_TABS=['katalog','harga','stok','topper','atur'];let oTab='pesanan';
 function showTab(t){oTab=t;
@@ -1460,7 +1488,7 @@ function renderReport(){loadFeedback();
   $('rPer').innerHTML=R_PER.map(([k,l])=>`<button type="button" data-p="${k}" aria-pressed="${k===rPer}">${l}</button>`).join('');
   if(!API){$('rNote').textContent='Laporan memakai data dari server pesanan (Google Sheets), jadi hanya tersedia di versi GitHub yang sudah terhubung.';}
   const l=rList(),ok=l.filter(o=>o.status!==BATAL),sum=a=>a.reduce((t,o)=>t+(+o.total||0),0);
-  const done=l.filter(o=>o.status===STATUSES[5]||o.status===STATUSES[4]);
+  const done=l.filter(o=>o.status===STATUSES[4]||o.status==='Pesanan sudah diterima');
   $('rKpi').innerHTML=[['Pesanan',l.length],['Omzet (tanpa batal)',rp(sum(ok))],['Selesai / diterima',done.length],['Uang dari pesanan selesai',rp(sum(done))],['Belum selesai',ok.length-done.length],['Batal',l.length-ok.length],['Rata-rata per pesanan',rp(ok.length?Math.round(sum(ok)/ok.length):0)]].map(([a,b])=>`<div class="kpi"><small>${a}</small><b>${b}</b></div>`).join('');
   $('rStat').innerHTML=barsHtml(ALLST.map(s=>{const x=l.filter(o=>o.status===s);return [s.replace('Pesanan ',''),x.length,sum(x)]}).filter(r=>r[1]));
   const sh={};for(const o of ok){const k=rShipOf(o);(sh[k]=sh[k]||[]).push(o)}
@@ -1565,7 +1593,10 @@ for(const el of document.querySelectorAll('#owner .srvonly'))el.classList.toggle
 function revShow(j){$('oRevOn').checked=!!j.on;$('oRevCode').value=j.code||'';$('oRevInfo').textContent=j.on?`Aktif · Nomor: ${j.hp} · Kode: ${j.code}`:`Mati · Nomor: ${j.hp} (tidak bisa dipakai masuk)`}
 async function revStat(){if(!SRVCFG)return;try{revShow(await api({action:'revstat',key:OWNKEY}))}catch(e){$('oRevInfo').textContent=e&&e.code==='aksi'?'Perbarui Code.gs dulu agar nomor uji bisa dipakai.':''}}
 $('oRevSave').addEventListener('click',async()=>{const m=$('oRevMsg'),c=$('oRevCode').value.replace(/\D/g,'');if(c&&c.length!==6){m.textContent='Kode harus 6 angka.';return}m.textContent='Menyimpan…';try{revShow(await api({action:'setrev',key:OWNKEY,on:$('oRevOn').checked?1:0,code:c}));m.textContent='Tersimpan.'}catch(e){m.textContent=e&&e.code==='aksi'?'Perbarui Code.gs dulu.':'Gagal menyimpan. Coba lagi.'}});
-async function waStat(){if(!SRVCFG)return;revStat();try{const j=await api({action:'wastat',key:OWNKEY});$('oWaStat').textContent=j.on?'Status: verifikasi WhatsApp aktif':'Status: verifikasi WhatsApp mati (pelanggan bisa masuk tanpa kode)'}catch(e){$('oWaStat').textContent=e&&e.code==='aksi'?'Status: perbarui Code.gs dulu agar verifikasi bisa dipakai.':''}}
+function notifShow(j){$('oNotifOn').checked=!!j.on;$('oNotifInfo').textContent=j.on?'Status: aktif':!j.wa?'Status: mati (isi token Fonnte dulu)':'Status: mati'}
+async function notifStat(){if(!SRVCFG)return;try{notifShow(await api({action:'notifstat',key:OWNKEY}))}catch(e){$('oNotifInfo').textContent=e&&e.code==='aksi'?'Perbarui Code.gs dulu agar fitur ini bisa dipakai.':''}}
+$('oNotifSave').addEventListener('click',async()=>{const m=$('oNotifMsg');m.textContent='Menyimpan…';try{const j=await api({action:'setnotif',key:OWNKEY,on:$('oNotifOn').checked?1:0});notifShow(j);m.textContent=j.on||!$('oNotifOn').checked?'Tersimpan.':'Token Fonnte belum diisi, jadi WhatsApp otomatis belum bisa aktif.'}catch(e){m.textContent=e&&e.code==='aksi'?'Perbarui Code.gs dulu.':'Gagal menyimpan. Coba lagi.'}});
+async function waStat(){if(!SRVCFG)return;revStat();notifStat();try{const j=await api({action:'wastat',key:OWNKEY});$('oWaStat').textContent=j.on?'Status: verifikasi WhatsApp aktif':'Status: verifikasi WhatsApp mati (pelanggan bisa masuk tanpa kode)'}catch(e){$('oWaStat').textContent=e&&e.code==='aksi'?'Status: perbarui Code.gs dulu agar verifikasi bisa dipakai.':''}}
 $('oWaSave').addEventListener('click',async()=>{const m=$('oWaMsg');m.textContent='Menyimpan…';try{await api({action:'setwa',key:OWNKEY,wa:$('oWaKey').value.trim()});$('oWaKey').value='';m.textContent='Tersimpan.';waStat()}catch(e){m.textContent=e&&e.code==='aksi'?'Server belum mendukung verifikasi. Perbarui Code.gs dan terapkan versi baru.':e&&e.code==='data'?'Token tidak valid.':'Gagal menyimpan. Coba lagi.'}});
 $('oWaTest').addEventListener('click',async()=>{const m=$('oWaMsg');m.textContent='Mengirim pesan tes…';try{await api({action:'otp',tes:1,key:OWNKEY,hp:OWNER_PHONE});m.textContent='Terkirim. Cek WhatsApp '+OWNER_PHONE+'.'}catch(e){const c=e&&e.code;m.textContent=c==='off'?'Token belum diisi.':c==='kirim'?'Gagal kirim: '+(e.msg||'periksa token & status device di Fonnte.'):c==='aksi'||c==='data'?'Perbarui Code.gs dulu.':'Gagal: periksa koneksi.'}});
 async function aiStat(){if(!SRVCFG)return;try{const j=await api({action:'aistat',key:OWNKEY});$('oAiStat').textContent=j.on?'Status: AI aktif':'Status: AI belum aktif'}catch(e){$('oAiStat').textContent=e&&e.code==='aksi'?'Status: perbarui Code.gs dulu agar fitur AI bisa dipakai.':''}}
@@ -1960,5 +1991,7 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 <style id="owner-lebar">#owner .obody{max-width:1600px;padding-left:max(2vw,14px);padding-right:max(2vw,14px)}#owner .ohead,#owner .otabs{padding-left:max(2vw,14px);padding-right:max(2vw,14px)}</style>
 <style id="filter-elegan">#oFilt{display:flex;flex-wrap:wrap;gap:4px;padding:5px;margin:4px 0 14px;background:var(--stage);border-radius:16px;overflow:visible}#oFilt button{min-height:38px;padding:6px 14px;border:0;border-radius:12px;background:transparent;color:var(--soft);font:700 14px Nunito,sans-serif;display:inline-flex;align-items:center;gap:7px;box-shadow:none;transition:background .15s,color .15s}#oFilt button:hover{color:var(--ink)}#oFilt button[aria-pressed=true]{background:var(--card);color:var(--berry2);box-shadow:0 2px 8px -3px #a95f7166}#oFilt i{width:7px;height:7px;border-radius:50%;flex:none}#oFilt em{font-style:normal;font-size:12px;font-weight:800;min-width:20px;padding:1px 7px;border-radius:999px;background:#ffffffb3;color:var(--berry2);text-align:center}#oFilt button[aria-pressed=true] em{background:var(--berry2);color:#fff}</style>
 <style id="ocari-css">.ocari{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.ocq{flex:1 1 300px;display:flex;align-items:center;gap:8px;padding:0 14px;min-height:46px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--soft)}.ocq:focus-within{border-color:#df9dac}.ocq input{flex:1;border:0;outline:0;background:transparent;min-height:42px;padding:0;font:600 15px Nunito,sans-serif;color:var(--ink)}#oTglJ,#oTgl{min-height:46px;padding:0 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);font:700 14px Nunito,sans-serif;color:var(--ink);width:auto}#oCariX{min-height:46px;padding:0 14px;border:0;border-radius:14px;background:transparent;color:var(--berry2);font:800 14px Nunito,sans-serif;cursor:pointer;text-decoration:underline}</style>
+<style id="bayar-css">.obayar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.obayar .bst{font:800 13px Nunito,sans-serif;padding:4px 10px;border-radius:999px;background:var(--stage);color:var(--soft)}.obayar .bst.wait{background:#fff3cd;color:#8a6100}.obayar .bst.ok{background:#e3f4e4;color:#2e7d32}.obayar .bst.no{background:#fde4e4;color:#c62828}.obayar button{min-height:34px;padding:4px 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--berry2);font:800 13px Nunito,sans-serif;cursor:pointer}</style>
+<style id="onext-css">.onext{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}.onext .btn{flex:1 1 220px;min-height:46px}.onext .obatal{border:0;background:none;color:#c62828;font:800 14px Nunito,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px}.onext .odone{font-weight:800;color:var(--soft)}</style>
 </body>
 </html>
