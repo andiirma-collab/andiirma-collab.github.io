@@ -1089,7 +1089,7 @@ function wallTex(rep,hh=7.5){
     else{const cnt=n*Math.max(1,Math.round(rep/n)),w=1024/cnt;
       if(S.stripe==='tegak')for(let i=0;i<cnt;i++){x.fillStyle=gc[i%n];x.fillRect(Math.floor(i*w),0,Math.ceil(w)+1,512)}
       else{x.lineWidth=w*.92+2;for(let i=-cnt;i<cnt*2;i++){x.strokeStyle=gc[((i%n)+n)%n];x.beginPath();x.moveTo(i*w-180,600);x.lineTo(i*w+180,-88);x.stroke()}}}}
-  if(S.drip){x.fillStyle=S.col.drip;x.fillRect(0,0,1024,30);const n=Math.max(34,Math.round(rep*7.5)),w=1024/n;
+  if(S.drip){x.fillStyle=S.col.drip;x.fillRect(0,0,1024,30);const n=Math.max(8,Math.round(rep*7/.42)),w=1024/n;
     /* lelehan lebih banyak, berjarak, ujung bawah membulat seperti tetesan */
     for(let i=0;i<n;i++){const L=95+((i*37)%7)*36,cx=i*w+w/2,bw=Math.max(4,w*.25),hw=bw/2,fl=w*.12;
       /* ujung bawah oval (bukan bola) */
