@@ -463,6 +463,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <label class="fl"><span>Pisahkan dengan koma ("Diantar" selalu tersedia)</span><input id="oCabang"></label>
     </div>
     <div class="step off" data-pane="atur">
+      <h3>Ketentuan order</h3>
+      <p>Tampil di bawah keterangan setiap kue saat pelanggan membuka produk di Katalog. Tulis satu ketentuan per baris.</p>
+      <textarea id="oKet" rows="7" maxlength="1500" style="width:100%;padding:12px 14px;font:inherit;border:2px solid var(--line);border-radius:14px;resize:vertical"></textarea>
+    </div>
+    <div class="step off" data-pane="atur">
       <h3>Jam pemesanan &amp; pengambilan</h3>
       <p>Pesanan untuk diambil hari ini hanya bisa dibuat di antara dua jam ini. Di luar itu, pengambilan otomatis paling cepat besok.</p>
       <div class="row2"><label class="fl"><span>Pesan ambil hari ini mulai</span><input type="time" id="oJpM"></label><label class="fl"><span>Batas pesan ambil hari ini</span><input type="time" id="oJpB"></label></div>
@@ -562,9 +567,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <div class="dlg hide" id="pdlg" role="dialog" aria-modal="true" aria-labelledby="pT">
   <div>
     <h3 id="pT">Pesan kue seperti foto</h3>
-    <img id="pImg" alt="Foto contoh kue" style="width:100%;max-height:340px;object-fit:cover;border-radius:16px;margin:10px 0;background:var(--stage)">
+    <img id="pImg" alt="Foto contoh kue" style="width:100%;max-height:min(520px,60vh);object-fit:cover;border-radius:16px;margin:10px 0;background:var(--stage)">
     <p id="pCap" style="margin:0 0 8px;color:var(--soft);font-weight:700"></p>
-    <p id="pDesc" class="hide" style="margin:0 0 10px;padding:10px 14px;border-radius:14px;background:var(--stage);white-space:pre-line;line-height:1.5"></p>
+    <p id="pDesc" class="hide" style="margin:0 0 10px;padding:12px 16px;border-radius:14px;background:var(--stage);white-space:pre-line;line-height:1.55;font-size:16px"></p>
+    <div id="pKet" class="hide" style="margin:0 0 14px;padding:12px 16px;border-radius:14px;border:2px dashed var(--line)"><b style="display:block;color:var(--berry2);margin-bottom:4px">Ketentuan order</b><p id="pKetT" style="margin:0;white-space:pre-line;line-height:1.55;font-size:14px;color:var(--soft)"></p></div>
     <form id="pForm" novalidate style="display:grid;gap:12px">
       <div id="pCake" style="display:grid;gap:12px">
       <div class="row2"><label class="fl"><span>Ukuran</span><select id="pSize"></select></label><label class="fl"><span>Bentuk</span><select id="pShape"><option>Bulat</option><option>Kotak</option></select></label></div>
@@ -711,6 +717,7 @@ try{const c0=JSON.parse(document.getElementById('cfg').textContent)||{};let c=c0
 const num=v=>{const n=Number(v);return Number.isFinite(n)&&n>0?Math.round(n):null};
 const TOKO_WA=String(CFG.wa||'').replace(/\D/g,'').replace(/^0/,'62');
 const SHIPS=[...(Array.isArray(CFG.cabang)?CFG.cabang:[]).map(c=>'Ambil di cabang '+c),'Diantar (ongkir menyusul)'];
+const KET_DEF="• Pesanan untuk diambil hari ini hanya bisa dibuat pukul 07.00–14.00. Lewat dari jam itu, pengambilan paling cepat besok.\n• Pembayaran lewat transfer ke rekening resmi Chocofun13 yang tertera di aplikasi. Selain rekening tersebut bukan milik Chocofun13.\n• Pesanan diproses setelah pembayaran dikonfirmasi admin.\n• Warna dan detail hiasan bisa sedikit berbeda dari foto.\n• Perubahan pesanan paling lambat H-1 sebelum pengambilan.";
 const PHOTOS=(Array.isArray(CFG.photos)?CFG.photos:[]).filter(p=>p&&imgSrc(p.id));
 const KATS=(Array.isArray(CFG.kategori)?CFG.kategori:[]).map(String);const catOf=p=>KATS.includes(p&&p.k)?p.k:'Lainnya';let fCat='Semua';
 function blobUrl(id){return '/_blob/'+id}
@@ -1238,7 +1245,7 @@ function pCalc(){
 }
 $('pForm').addEventListener('input',pCalc);$('pForm').addEventListener('change',pCalc);
 $('fGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pSel=+b.dataset.i;const p=PHOTOS[pSel];
-  $('pImg').src=imgSrc(p.id);$('pCap').textContent=(p.n||'Kue #'+(pSel+1))+' · '+catOf(p);$('pDesc').textContent=p.d||'';$('pDesc').classList.toggle('hide',!p.d);$('pErr').textContent='';
+  $('pImg').src=imgSrc(p.id);$('pCap').textContent=(p.n||'Kue #'+(pSel+1))+' · '+catOf(p);$('pDesc').textContent=p.d||'';$('pDesc').classList.toggle('hide',!p.d);{const kt=typeof CFG.ketentuan==='string'?CFG.ketentuan:KET_DEF;$('pKetT').textContent=kt;$('pKet').classList.toggle('hide',!kt.trim())}$('pErr').textContent='';
   {const keep=$('pSize').value;$('pSize').innerHTML=SIZES.map(z=>{const v=itemPrice(p,z.cm);return `<option value="${z.cm}">${z.cm} cm — ${v?rp(v):'Tanya harga'}</option>`}).join('');if(keep)$('pSize').value=keep}
   const pr=isProd();$('pCake').classList.toggle('hide',pr);$('pProd').classList.toggle('hide',!pr);$('pT').textContent=pr?'Pesan produk':'Pesan kue seperti foto';$('pQty').value=1;if(pr)$('pUnit').textContent=rp(num(p.p));
   if(!$('pDate').value)$('pDate').value=$('date').value;$('pShip').value=$('ship').value;fillJam('pDate','pShip','pJam','pJamNote');
@@ -1492,7 +1499,7 @@ function renderOwner(){
     +`<label class="fl"><span>Nomor WhatsApp toko</span><input type="tel" inputmode="tel" id="oWa" value="${esc('0'+wa62(OWN.wa).slice(2))}"></label>`;
   Object.assign(OWN,cleanAdds(OWN));renderStock();
   $('oCustom').checked=OWN.custom!==false;$('oStatus').textContent='';
-  $('oCabang').value=(OWN.cabang||[]).join(', ');OWN.kategori=Array.isArray(OWN.kategori)?OWN.kategori.slice(0,20):[];renderKats();renderOwnPhotos();renderOwnImgs();renderOwnJam();renderOwnBank();
+  $('oCabang').value=(OWN.cabang||[]).join(', ');$('oKet').value=typeof OWN.ketentuan==='string'?OWN.ketentuan:KET_DEF;OWN.kategori=Array.isArray(OWN.kategori)?OWN.kategori.slice(0,20):[];renderKats();renderOwnPhotos();renderOwnImgs();renderOwnJam();renderOwnBank();
 }
 const ownColors=()=>[...COLORS0.map(c=>[c[0],c[1],0]),...OWN.addColors.map(c=>[c[0],c[1],1])];
 const ownToys=()=>[...TOYS0,...OWN.addToys.map(xToy)],ownThemes=()=>[...THEMES0,...OWN.addThemes.map(xTheme)];
@@ -1596,6 +1603,7 @@ function collectOwner(){
   for(const el of $('oExtra').querySelectorAll('input[data-k]'))o[el.dataset.k]=el.dataset.k==='sprinkle'?(num(el.value)||0):num(el.value)||0;
   for(const el of $('oExtra').querySelectorAll('input[data-p]'))o.paket[el.dataset.p]=num(el.value)||0;
   o.wa=wa62($('oWa').value);{const v=$('oApi').value.trim();o.api=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(v)?v:''}o.custom=$('oCustom').checked;
+  o.ketentuan=$('oKet').value.trim().slice(0,1500);
   o.cabang=$('oCabang').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,12);
   syncJam();syncBank();o.jamPesan={mulai:$('oJpM').value||'07:00',batas:$('oJpB').value||'14:00'};
   o.jamCabang=Object.fromEntries(ownCabs().map(k=>[k,OWN.jamCabang[k]||{buka:'08:00',tutup:'17:00'}]));
@@ -1918,5 +1926,6 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 <style id="bar-warna">#owner .ohead{color:var(--on)!important}#owner .ohead button{background:#ffffff73!important;color:var(--on)!important}</style>
 <style id="ologo">#owner .ohead .tlogo{height:48px;width:auto;flex:none;filter:drop-shadow(0 1px 1px #ffffffcc) drop-shadow(0 2px 6px #a95f7140)}#owner .ohead h2{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:520px){#owner .ohead h2{display:none}#owner .ohead .tlogo{margin-right:auto}}</style>
 <style id="pdesc-css">#fGrid .pdesc{background:none!important;border-radius:0;margin:0 0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--soft);font-size:12.5px;font-weight:600;line-height:1.35;padding:0 8px;text-align:center}</style>
+<style id="katalog-besar">.fgrid button{display:flex;flex-direction:column;justify-content:flex-start}.fgrid button .price{margin-top:auto;align-self:center}.fgrid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}.fgrid button{padding:8px 8px 14px;border-radius:22px}.fgrid img{border-radius:16px}.fgrid span{font-size:17px;margin-top:10px}.fgrid small{font-size:15px}#fGrid .pdesc{font-size:14px;-webkit-line-clamp:3;margin:2px 0 6px}#pdlg>div{width:min(620px,100%)}@media(max-width:560px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fgrid span{font-size:15px}.fgrid small{font-size:13.5px}#fGrid .pdesc{font-size:12.5px;-webkit-line-clamp:2}}</style>
 </body>
 </html>
