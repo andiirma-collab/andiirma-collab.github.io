@@ -500,6 +500,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <p id="oWaStat" style="font-weight:800"></p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="oWaKey" type="password" autocomplete="off" placeholder="Tempel token Fonnte di sini" style="flex:1 1 240px"><button type="button" class="btn" id="oWaSave" style="flex:none;padding:0 20px">Simpan token</button><button type="button" class="btn ghost" id="oWaTest" style="flex:none;padding:0 20px">Tes kirim ke nomor owner</button></div>
       <p class="err" id="oWaMsg" style="color:var(--berry2)"></p>
+      <div style="margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--stage)">
+        <b style="display:block;margin-bottom:4px">Nomor uji untuk peninjau Google Play</b>
+        <p style="margin:0 0 10px;font-size:14px">Peninjau Google tidak bisa menerima WhatsApp. Aktifkan saat aplikasi ditinjau, lalu tulis nomor &amp; kode ini di Play Console → Konten aplikasi → Akses aplikasi.</p>
+        <p id="oRevInfo" style="margin:0 0 10px;font-weight:800"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label style="display:flex;gap:8px;align-items:center;font-weight:800;min-height:44px"><input type="checkbox" id="oRevOn" style="width:22px;height:22px"> Aktifkan nomor uji</label><input id="oRevCode" inputmode="numeric" maxlength="6" placeholder="Kode 6 angka" style="width:150px"><button type="button" class="btn ghost" id="oRevSave" style="flex:none;padding:0 20px">Simpan</button></div>
+        <p class="err" id="oRevMsg" style="color:var(--berry2)"></p>
+      </div>
     </div>
     <div class="step off" data-pane="atur">
       <h3>Akun pemilik</h3>
@@ -1555,7 +1562,10 @@ function renderOwnBank(){OWN.bank=Array.isArray(OWN.bank)?OWN.bank:[];$('oBank')
 $('oBankAdd').addEventListener('click',()=>{syncBank();OWN.bank.push({b:'',no:'',nm:''});renderOwnBank()});
 $('oBank').addEventListener('click',e=>{const i=e.target.dataset.bdel;if(i==null)return;syncBank();OWN.bank.splice(+i,1);renderOwnBank()});
 for(const el of document.querySelectorAll('#owner .srvonly'))el.classList.toggle('hide',!SRVCFG);
-async function waStat(){if(!SRVCFG)return;try{const j=await api({action:'wastat',key:OWNKEY});$('oWaStat').textContent=j.on?'Status: verifikasi WhatsApp aktif':'Status: verifikasi WhatsApp mati (pelanggan bisa masuk tanpa kode)'}catch(e){$('oWaStat').textContent=e&&e.code==='aksi'?'Status: perbarui Code.gs dulu agar verifikasi bisa dipakai.':''}}
+function revShow(j){$('oRevOn').checked=!!j.on;$('oRevCode').value=j.code||'';$('oRevInfo').textContent=j.on?`Aktif · Nomor: ${j.hp} · Kode: ${j.code}`:`Mati · Nomor: ${j.hp} (tidak bisa dipakai masuk)`}
+async function revStat(){if(!SRVCFG)return;try{revShow(await api({action:'revstat',key:OWNKEY}))}catch(e){$('oRevInfo').textContent=e&&e.code==='aksi'?'Perbarui Code.gs dulu agar nomor uji bisa dipakai.':''}}
+$('oRevSave').addEventListener('click',async()=>{const m=$('oRevMsg'),c=$('oRevCode').value.replace(/\D/g,'');if(c&&c.length!==6){m.textContent='Kode harus 6 angka.';return}m.textContent='Menyimpan…';try{revShow(await api({action:'setrev',key:OWNKEY,on:$('oRevOn').checked?1:0,code:c}));m.textContent='Tersimpan.'}catch(e){m.textContent=e&&e.code==='aksi'?'Perbarui Code.gs dulu.':'Gagal menyimpan. Coba lagi.'}});
+async function waStat(){if(!SRVCFG)return;revStat();try{const j=await api({action:'wastat',key:OWNKEY});$('oWaStat').textContent=j.on?'Status: verifikasi WhatsApp aktif':'Status: verifikasi WhatsApp mati (pelanggan bisa masuk tanpa kode)'}catch(e){$('oWaStat').textContent=e&&e.code==='aksi'?'Status: perbarui Code.gs dulu agar verifikasi bisa dipakai.':''}}
 $('oWaSave').addEventListener('click',async()=>{const m=$('oWaMsg');m.textContent='Menyimpan…';try{await api({action:'setwa',key:OWNKEY,wa:$('oWaKey').value.trim()});$('oWaKey').value='';m.textContent='Tersimpan.';waStat()}catch(e){m.textContent=e&&e.code==='aksi'?'Server belum mendukung verifikasi. Perbarui Code.gs dan terapkan versi baru.':e&&e.code==='data'?'Token tidak valid.':'Gagal menyimpan. Coba lagi.'}});
 $('oWaTest').addEventListener('click',async()=>{const m=$('oWaMsg');m.textContent='Mengirim pesan tes…';try{await api({action:'otp',tes:1,key:OWNKEY,hp:OWNER_PHONE});m.textContent='Terkirim. Cek WhatsApp '+OWNER_PHONE+'.'}catch(e){const c=e&&e.code;m.textContent=c==='off'?'Token belum diisi.':c==='kirim'?'Gagal kirim: '+(e.msg||'periksa token & status device di Fonnte.'):c==='aksi'||c==='data'?'Perbarui Code.gs dulu.':'Gagal: periksa koneksi.'}});
 async function aiStat(){if(!SRVCFG)return;try{const j=await api({action:'aistat',key:OWNKEY});$('oAiStat').textContent=j.on?'Status: AI aktif':'Status: AI belum aktif'}catch(e){$('oAiStat').textContent=e&&e.code==='aksi'?'Status: perbarui Code.gs dulu agar fitur AI bisa dipakai.':''}}
