@@ -137,7 +137,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div class="loading" id="loading">Menyiapkan kue 3D…</div>
       <div class="toast" id="toast"></div>
       <div class="tot"><small>Total</small><b class="price" id="totTop">Rp 0</b></div>
-      <div class="hint"><i id="hintDot"></i>Geser untuk memutar, ketuk kue untuk mewarnai</div>
+      <div class="hint"><i id="hintDot"></i>Geser untuk memutar, cubit atau tombol + untuk memperbesar</div>
+      <div class="zbar" role="group" aria-label="Perbesar kue"><button type="button" id="zIn" aria-label="Perbesar">+</button><button type="button" id="zOut" aria-label="Perkecil">−</button><button type="button" id="zFull" aria-label="Layar penuh">⤢</button></div>
     </div>
 
 <style>
@@ -454,7 +455,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div class="sub">Topper per tema</div>
       <div class="fgrid" id="oThemeImg"></div>
       <div class="sub">Topper kecil per tema</div>
-      <p style="margin:0 0 8px;font-size:14px">Unggah 1 foto berisi beberapa topper kecil (figur, balon, bintang) di atas latar polos dan tidak saling menempel. Aplikasi memisahkan tiap figur dan menaruhnya di tengah kue. Tanpa foto, dipakai ilustrasi bawaan.</p>
+      <p style="margin:0 0 8px;font-size:14px">Unggah beberapa foto topper kecil sekaligus (1 foto = 1 topper, maksimal 9 per tema), sebaiknya latar polos atau PNG transparan. Topper kecil dipasang berjarak di tengah, kiri, dan kanan kue. Tanpa foto, dipakai ilustrasi bawaan.</p>
       <div class="fgrid" id="oThemeSmall"></div>
       <div class="sub">Mainan</div>
       <div class="fgrid" id="oToyImg"></div>
@@ -759,7 +760,7 @@ const KATS=(Array.isArray(CFG.kategori)?CFG.kategori:[]).map(String);const catOf
 function blobUrl(id){return '/_blob/'+id}
 function validId(v){return typeof v==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(v)}
 function imgSrc(v){if(typeof v==='string'&&/^gd:[A-Za-z0-9_-]{20,90}$/.test(v))return 'https://drive.google.com/thumbnail?id='+v.slice(3)+'&sz=w1200';return validId(v)?blobUrl(v):(typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:null)}
-const TIMG=id=>imgSrc((CFG.themeImg||{})[id]),TSIMG=id=>imgSrc((CFG.themeSmall||{})[id]),YIMG=id=>imgSrc((CFG.toyImg||{})[id]);
+const TIMG=id=>imgSrc((CFG.themeImg||{})[id]),TSL=id=>{const v=(CFG.themeSmall||{})[id];return (Array.isArray(v)?v:v?[v]:[]).map(imgSrc).filter(Boolean)},YIMG=id=>imgSrc((CFG.toyImg||{})[id]);
 const offC=h=>CFG.off.colors.includes(String(h).toLowerCase()),offT=id=>CFG.off.themes.includes(id),offY=id=>CFG.off.toys.includes(id);
 
 const $ = id => document.getElementById(id);
@@ -1009,15 +1010,18 @@ function init3D(){
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.ShadowMaterial({opacity:.12}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
   const ro=new ResizeObserver(fit);ro.observe(stage);
   let dx=null,sx=0,sy=0,moved=0;const el=R.domElement;
-  el.addEventListener('pointerdown',e=>{dx=sx=e.clientX;sy=e.clientY;moved=0;el.setPointerCapture(e.pointerId)});
-  el.addEventListener('pointermove',e=>{if(dx===null)return;moved=Math.max(moved,Math.hypot(e.clientX-sx,e.clientY-sy));if(moved>6){auto=false;rotY+=(e.clientX-dx)*.012}dx=e.clientX});
-  el.addEventListener('pointerup',e=>{if(dx!==null&&moved<=6)tapPaint(e);dx=null});
-  el.addEventListener('pointercancel',()=>dx=null);
+  const pts=new Map();let pd0=0,pz0=1;const pdist=()=>{const a=[...pts.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+  el.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){pd0=pdist();pz0=ZOOM;dx=null;moved=99}else{dx=sx=e.clientX;sy=e.clientY;moved=0}el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2&&pd0){e.preventDefault();setZoom(pz0*pd0/Math.max(20,pdist()));return}if(dx===null)return;moved=Math.max(moved,Math.hypot(e.clientX-sx,e.clientY-sy));if(moved>6){auto=false;rotY+=(e.clientX-dx)*.012}dx=e.clientX});
+  el.addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(pts.size<2)pd0=0;if(dx!==null&&moved<=6)tapPaint(e);dx=null});
+  el.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);pd0=0;dx=null});
+  el.addEventListener('wheel',e=>{e.preventDefault();setZoom(ZOOM*(e.deltaY>0?1.1:.9))},{passive:false});
   ready=true;rebuild();loop();
   const go=()=>{snapAll();};(document.fonts?document.fonts.load('84px Pacifico').catch(()=>{}):Promise.resolve()).then(()=>{renderThemes();go()});
 }
 function fit(){if(!R)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();aim()}
-function aim(){const r=S.size/2,d=(r+6)*(cam.aspect<1?5.4:4.1)+10;cam.position.set(0,d*.55,d);cam.lookAt(0,4.5,0)}
+let ZOOM=1;function zoomBy(k){setZoom(ZOOM*k)}function setZoom(z){ZOOM=Math.min(1.5,Math.max(.4,z));if(R)aim()}
+function aim(){const r=S.size/2,d=((r+6)*(cam.aspect<1?5.4:4.1)+10)*ZOOM;cam.position.set(0,d*.55,d);cam.lookAt(0,4.5,0)}
 /* foto topper dari owner -> topper 3D (latar polos dibuang otomatis) */
 const TOPC={};
 function cutout(img){const M=640,k=Math.min(1,M/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height)),w=Math.max(1,Math.round((img.naturalWidth||img.width)*k)),h=Math.max(1,Math.round((img.naturalHeight||img.height)*k));
@@ -1053,7 +1057,7 @@ async function loadTopperPhoto(id,src){const c=TOPC[id];try{let url=src;const m=
     if(m&&API&&!window.claude){try{url=(await api({action:'fotodata',id:m[1]})).data;img=await load(url)}catch(e){}}
     if(!img&&m){try{img=await load('https://lh3.googleusercontent.com/d/'+m[1]+'=w800')}catch(e){}}
     if(!img)img=await load(url);
-    c.cv=cutout(img);c.parts=splitParts(c.cv);c.parts.whole=c.cv;if(TOPC[id]===c&&S.theme===id.replace(/^s:/,'')&&typeof rebuild==='function'&&R)rebuild()}catch(e){c.err=1}}
+    c.cv=cutout(img);c.parts=splitParts(c.cv);c.parts.whole=c.cv;if(TOPC[id]===c&&S.theme===id.replace(/^s:/,'').replace(/:\d+$/,'')&&typeof rebuild==='function'&&R)rebuild()}catch(e){c.err=1}}
 function canvasTex(cv){const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
 function textTex(text,color,aspect){
   const W=1024,H=Math.round(W/aspect),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
@@ -1164,10 +1168,10 @@ function rebuild(){
   if(th.e){
     const stick=new THREE.MeshStandardMaterial({color:0xd8c9a8});
     const plane=(cv,wd,hh,x,y,z,ry)=>{const m=add(new THREE.PlaneGeometry(wd,hh),new THREE.MeshBasicMaterial({map:canvasTex(cv),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),y);m.position.x=x;m.position.z=z;m.rotation.y=ry;m.castShadow=false;return m};
-    const big=topperPhoto(th.id),smP=TSIMG(th.id)?topperPhoto('s:'+th.id,TSIMG(th.id)):null;
+    const big=topperPhoto(th.id),sl=TSL(th.id),smP=sl.length?sl.map((u,i)=>topperPhoto('s:'+th.id+':'+i,u)).filter(Boolean).map(p=>p.whole):null;
     let mainCv=null,smalls=null;
-    if(big){mainCv=smP?big.whole:big[0];if(!smP&&big.length>1)smalls=big.slice(1)}
-    if(smP)smalls=smP.length>1?smP:[smP.whole];
+    if(big){mainCv=sl.length?big.whole:big[0];if(!sl.length&&big.length>1)smalls=big.slice(1)}
+    if(smP&&smP.length)smalls=smP;else if(sl.length)smalls=[];
     const zB=-r*.45;
     if(mainCv){const ar=mainCv.width/mainCv.height,wd=Math.min(Math.max(r*1.15,8),14)*(ar<1?Math.max(ar,.72):1),hh=wd/ar,lift=3.2;
       plane(mainCv,wd,hh,0,top+lift+hh/2,zB,0);
@@ -1178,10 +1182,13 @@ function rebuild(){
     if(!smalls){
       const kinds=[th.e,'balloon',th.e,'gift',th.e,'mstar'],n=S.size<=16?5:6;smalls=[];
       for(let i=0;i<n;i++){const c=document.createElement('canvas');c.width=c.height=256;drawFig(c,th,kinds[i%kinds.length]);smalls.push(c)}}
-    const n=smalls.length,span=r*1.3,base=Math.min(Math.max(r*.45,2.8),4.6),fs=Math.min(base,n>1?span/(n-1)*1.5:base);
-    smalls.forEach((cv,i)=>{const x=n===1?0:-span/2+span*i/(n-1),z=r*(.06+(i%2?-.1:.05)),ar=cv.width/cv.height;
-      let hh=fs*1.05,wd=hh*ar;if(wd>fs*1.6){wd=fs*1.6;hh=wd/ar}
-      plane(cv,wd,hh,x,top+.05+hh/2,z,-x/r*.35)});
+    /* topper kecil: ukuran cukup besar, diberi jarak (tengah, kiri, kanan); bila banyak dibuat 2 baris selang-seling; tusukan pendek */
+    const n=smalls.length,fs=Math.min(Math.max(r*.62,4),6.4),lift=.9,stL=lift+1.1;
+    const pos=n<=3?[[0,.05],[-.58,.02],[.58,.02]].slice(0,n):smalls.map((_,i)=>{const fr=i%2===0,k=fr?Math.ceil(n/2):Math.floor(n/2),j=fr?i/2:(i-1)/2,sp=fr?1.3:1.0;return [k===1?0:-sp/2+sp*j/(k-1),fr?.16:-.12]});
+    smalls.forEach((cv,i)=>{const [px,pz]=pos[i],x=px*r,z=pz*r,ar=cv.width/cv.height;
+      let hh=fs,wd=hh*ar;if(wd>fs*1.5){wd=fs*1.5;hh=wd/ar}
+      plane(cv,wd,hh,x,top+lift+hh/2,z,-x/r*.3);
+      const st=add(new THREE.CylinderGeometry(.07,.07,stL,6),stick,top+stL/2-.35);st.position.x=x;st.position.z=z;st.castShadow=false});
   }
   [...S.candles].forEach((d,i,ds)=>{
     const ch=5.2,cw=ch*.67,x0=(i-(ds.length-1)/2)*cw*.95,z0=th.e?-r*.24:S.msg&&(S.place==='atas'||S.place==='fondant')?-r*.05:r*.15;
@@ -1193,11 +1200,11 @@ function rebuild(){
 }
 function loop(t=0){requestAnimationFrame(loop);if(auto)rotY+=.004;grp&&(grp.rotation.y=rotY);flames.forEach((f,i)=>f.scale.set(1+Math.sin(t*.02+i)*.08,1.8+Math.sin(t*.031+i*2)*.25,1));R.render(scene,cam)}
 function snapAll(){
-  const keep=clone(S),pr=R.getPixelRatio(),ry=rotY;R.setPixelRatio(1);R.setSize(320,320,false);cam.aspect=1;cam.updateProjectionMatrix();
+  const keep=clone(S),pr=R.getPixelRatio(),ry=rotY,zk=ZOOM;ZOOM=1;R.setPixelRatio(1);R.setSize(320,320,false);cam.aspect=1;cam.updateProjectionMatrix();
   PRESETS.forEach((p,i)=>{Object.assign(S,clone(p.s));rotY=-.45;rebuild();grp.rotation.y=-.45;R.render(scene,cam);thumbs[i]=R.domElement.toDataURL('image/png')});
-  Object.assign(S,keep);rotY=ry;R.setPixelRatio(pr);rebuild();fit();renderGallery();
+  Object.assign(S,keep);rotY=ry;ZOOM=zk;R.setPixelRatio(pr);rebuild();fit();renderGallery();
 }
-function snapMine(){if(!R)return '';const ry=grp.rotation.y;grp.rotation.y=-.45;R.render(scene,cam);const u=R.domElement.toDataURL('image/png');grp.rotation.y=ry;return u}
+function snapMine(){if(!R)return '';const ry=grp.rotation.y,zk=ZOOM;ZOOM=1;aim();grp.rotation.y=-.45;R.render(scene,cam);const u=R.domElement.toDataURL('image/png');grp.rotation.y=ry;ZOOM=zk;aim();return u}
 let tt;function toast(s){$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),1400)}
 function paint(part){S.col[part]=brush.hex;chosen=-1;toast(PARTS.find(p=>p[0]===part)[1]+' → '+brush.name);renderParts();summary();rebuild()}
 function tapPaint(e){
@@ -1728,19 +1735,25 @@ function renderOwnImgs(){
   OWN.themeImg=OWN.themeImg||{};OWN.themeSmall=OWN.themeSmall||{};OWN.toyImg=OWN.toyImg||{};
   const card=(kind,id,name,fallback)=>{const v=OWN[kind][id],has=!!imgSrc(v);return `<div style="border:2px solid var(--line);border-radius:16px;padding:6px;display:grid;gap:6px;text-align:center">${has?`<img alt="" src="${imgSrc(v)}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--stage)">`:fallback}<b style="font-size:14px">${esc(name)}</b><label class="btn ghost" style="min-height:44px;font-size:14px;padding:8px;display:grid;place-items:center">${has?'Ganti foto':'Unggah foto'}<input type="file" accept="image/jpeg,image/png,image/webp" data-kind="${kind}" data-id="${id}" style="display:none"></label>${has?`<button type="button" data-rmk="${kind}" data-id="${id}" style="background:none;border:0;color:#c0392b;font-weight:800;min-height:40px;cursor:pointer">Pakai ilustrasi</button>`:''}</div>`};
   $('oThemeImg').innerHTML=ownThemes().filter(t=>t.e).map(t=>card('themeImg',t.id,t.n,`<img alt="" src="${topperURL(t)}" style="width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px;background:var(--stage)">`)).join('');
-  $('oThemeSmall').innerHTML=ownThemes().filter(t=>t.e).map(t=>card('themeSmall',t.id,t.n,`<div style="width:100%;aspect-ratio:1;display:grid;place-items:center;background:var(--stage);border-radius:10px;font-size:13px;color:var(--soft);padding:6px">Ilustrasi bawaan</div>`)).join('');
+  const sml=id=>{const v=OWN.themeSmall[id];return Array.isArray(v)?v:v?[v]:[]};
+  $('oThemeSmall').innerHTML=ownThemes().filter(t=>t.e).map(t=>{const L=sml(t.id);return `<div style="border:2px solid var(--line);border-radius:16px;padding:6px;display:grid;gap:6px;text-align:center"><b style="font-size:14px">${esc(t.n)}</b>${L.length?`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">${L.map((v,i)=>`<div style="position:relative"><img alt="" src="${imgSrc(v)||''}" style="width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px;background:var(--stage)"><button type="button" data-rms="${t.id}" data-i="${i}" aria-label="Hapus topper kecil ${i+1}" style="position:absolute;top:-4px;right:-4px;width:26px;height:26px;border-radius:50%;border:0;background:#c0392b;color:#fff;font-weight:800;cursor:pointer">×</button></div>`).join('')}</div>`:`<div style="aspect-ratio:2;display:grid;place-items:center;background:var(--stage);border-radius:10px;font-size:13px;color:var(--soft);padding:6px">Ilustrasi bawaan</div>`}<small style="color:var(--soft)">${L.length}/9 topper kecil</small>${L.length<9?`<label class="btn ghost" style="min-height:44px;font-size:14px;padding:8px;display:grid;place-items:center">+ Tambah foto<input type="file" multiple accept="image/jpeg,image/png,image/webp" data-kind="themeSmall" data-id="${t.id}" style="display:none"></label>`:''}</div>`}).join('');
   $('oToyImg').innerHTML=ownToys().map(t=>card('toyImg',t.id,t.n,`<svg viewBox="0 0 48 48" aria-hidden="true" style="width:100%;aspect-ratio:1;background:var(--stage);border-radius:10px">${t.svg}</svg>`)).join('');
 }
 for(const box of ['oThemeImg','oThemeSmall','oToyImg']){
-  $(box).addEventListener('change',async e=>{const el=e.target;if(!el.dataset.kind||!el.files[0])return;const f=el.files[0];el.value='';
+  $(box).addEventListener('change',async e=>{const el=e.target;if(!el.dataset.kind||!el.files[0])return;
+    if(el.dataset.kind==='themeSmall'){const fs=[...el.files],id=el.dataset.id;el.value='';const as=await useCap('assets');let L=OWN.themeSmall[id];L=Array.isArray(L)?L:L?[L]:[];let k=0;
+      for(const f of fs){if(L.length>=9)break;$('oImgMsg').textContent='Mengunggah '+(++k)+' dari '+fs.length+'…';try{const b=await shrink(f);L.push(as?(await as.upload(b,{type:'image/jpeg'})).id:await upImg(b))}catch(er){}}
+      OWN.themeSmall[id]=L;renderOwnImgs();$('oImgMsg').textContent='Topper kecil ditambahkan ('+L.length+'). Tekan "Simpan semua perubahan" agar tampil ke pelanggan.';return}
+    const f=el.files[0];el.value='';
     const as=await useCap('assets');
     $('oImgMsg').textContent='Mengunggah…';
     try{const b=await shrink(f);OWN[el.dataset.kind][el.dataset.id]=as?(await as.upload(b,{type:'image/jpeg'})).id:await upImg(b);renderOwnImgs();$('oImgMsg').textContent='Foto ditambahkan. Tekan "Simpan semua perubahan" agar tampil ke pelanggan.'}
     catch(er){$('oImgMsg').textContent='Foto gagal diunggah. Coba lagi.'}});
-  $(box).addEventListener('click',e=>{const k=e.target.dataset.rmk;if(!k)return;delete OWN[k][e.target.dataset.id];renderOwnImgs();$('oImgMsg').textContent='Kembali ke ilustrasi. Tekan "Simpan semua perubahan".'});
+  $(box).addEventListener('click',e=>{const rs=e.target.dataset.rms;if(rs){let L=OWN.themeSmall[rs];L=Array.isArray(L)?L:L?[L]:[];L.splice(+e.target.dataset.i,1);if(L.length)OWN.themeSmall[rs]=L;else delete OWN.themeSmall[rs];renderOwnImgs();$('oImgMsg').textContent='Topper kecil dihapus. Tekan "Simpan semua perubahan".';return}
+    const k=e.target.dataset.rmk;if(!k)return;delete OWN[k][e.target.dataset.id];renderOwnImgs();$('oImgMsg').textContent='Kembali ke ilustrasi. Tekan "Simpan semua perubahan".'});
 }
 const toData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
-function shrink(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,(window.claude?1200:900)/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(b=>b?res(b):rej(),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+function shrink(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,(window.claude?1200:900)/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);{const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height)}URL.revokeObjectURL(u);cv.toBlob(b=>b?res(b):rej(),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
 $('oUp').addEventListener('change',async e=>{
   const files=[...e.target.files];e.target.value='';if(!files.length)return;
   const as=await useCap('assets');
@@ -1782,7 +1795,7 @@ async function saveCfg(){
       if(npw){await api({action:'setpw',key:$('oOldPw').value.trim(),nw:npw});OWNKEY=npw;try{sessionStorage.setItem('kue-own',npw)}catch(e){}}
       let n=0;const up=async v=>{if(typeof v==='string'&&v.startsWith('data:')){n++;st.textContent='Memindahkan foto ke server ('+n+')…';return 'gd:'+(await api({action:'foto',key:OWNKEY,data:v})).id}return v};
       for(const p of o.photos)p.id=await up(p.id);
-      for(const k of ['themeImg','themeSmall','toyImg'])for(const id of Object.keys(o[k]||{}))o[k][id]=await up(o[k][id]);
+      for(const k of ['themeImg','themeSmall','toyImg'])for(const id of Object.keys(o[k]||{})){const v=o[k][id];if(Array.isArray(v)){for(let j=0;j<v.length;j++)v[j]=await up(v[j])}else o[k][id]=await up(v)}
       delete o.auth2;
       await api({action:'savecfg',key:OWNKEY,cfg:o});
       OWN.photos=clone(o.photos);OWN.themeImg=clone(o.themeImg||{});OWN.themeSmall=clone(o.themeSmall||{});OWN.toyImg=clone(o.toyImg||{});
@@ -2089,5 +2102,17 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 <style id="ocari-css">.ocari{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.ocq{flex:1 1 300px;display:flex;align-items:center;gap:8px;padding:0 14px;min-height:46px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--soft)}.ocq:focus-within{border-color:#df9dac}.ocq input{flex:1;border:0;outline:0;background:transparent;min-height:42px;padding:0;font:600 15px Nunito,sans-serif;color:var(--ink)}#oTglJ,#oTgl{min-height:46px;padding:0 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);font:700 14px Nunito,sans-serif;color:var(--ink);width:auto}#oCariX{min-height:46px;padding:0 14px;border:0;border-radius:14px;background:transparent;color:var(--berry2);font:800 14px Nunito,sans-serif;cursor:pointer;text-decoration:underline}</style>
 <style id="bayar-css">.obayar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.obayar .bst{font:800 13px Nunito,sans-serif;padding:4px 10px;border-radius:999px;background:var(--stage);color:var(--soft)}.obayar .bst.wait{background:#fff3cd;color:#8a6100}.obayar .bst.ok{background:#e3f4e4;color:#2e7d32}.obayar .bst.no{background:#fde4e4;color:#c62828}.obayar button{min-height:34px;padding:4px 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--berry2);font:800 13px Nunito,sans-serif;cursor:pointer}</style>
 <style id="onext-css">.onext{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}.onext .btn{flex:1 1 220px;min-height:46px}.onext .obatal{border:0;background:none;color:#c62828;font:800 14px Nunito,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px}.onext .odone{font-weight:800;color:var(--soft)}</style>
+<script>
+(()=>{const $=i=>document.getElementById(i);if(!$('zIn'))return;
+  $('zIn').onclick=()=>zoomBy(.8);$('zOut').onclick=()=>zoomBy(1.25);
+  $('zFull').onclick=()=>{const on=!document.body.classList.contains('zfull');document.body.classList.toggle('zfull',on);$('zFull').textContent=on?'✕':'⤢';$('zFull').setAttribute('aria-label',on?'Tutup layar penuh':'Layar penuh');setTimeout(()=>window.dispatchEvent(new Event('resize')),60)};
+})();
+</script>
+<style>
+.zbar{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:grid;gap:8px;z-index:3}
+.zbar button{width:44px;height:44px;border-radius:50%;border:0;background:#ffffffe6;color:#8a3a50;font:800 22px/1 Nunito,sans-serif;box-shadow:0 4px 12px -4px #0004;cursor:pointer}
+body.zfull .stage{position:fixed!important;inset:0;height:100vh!important;height:100dvh!important;z-index:50}
+body.zfull{overflow:hidden}
+</style>
 </body>
 </html>
