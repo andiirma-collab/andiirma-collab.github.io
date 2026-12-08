@@ -383,7 +383,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <h3>Pesanan masuk <span id="oNew" class="badge hide"></span></h3>
       <p id="oOrdNote">Memuat pesanan…</p>
       <div class="mini" style="margin:0 0 10px"><button type="button" class="btn ghost" id="oRefresh">Muat ulang</button></div>
+      <div class="ocari">
+        <label class="ocq"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="oQ" type="search" placeholder="Cari nama, tema, nomor HP, atau no. nota (KUE-…)" aria-label="Cari pesanan" autocomplete="off"></label>
+        <select id="oTglJ" aria-label="Jenis tanggal"><option value="ambil">Tanggal ambil</option><option value="pesan">Tanggal pesan</option></select>
+        <input id="oTgl" type="date" aria-label="Tanggal">
+        <button type="button" id="oCariX" class="hide">Hapus filter</button>
+      </div>
       <div class="chips" id="oFilt"></div>
+      <p id="oCariN" class="hide" style="margin:-6px 0 10px;color:var(--soft);font-size:14px"></p>
       <div class="clist" id="oOrders"></div>
     </div>
     <div class="step off" data-pane="laporan">
@@ -1334,10 +1341,20 @@ $('trkList').addEventListener('click',async e=>{const k=e.target.dataset.confirm
 if(API){$('myBtn').classList.toggle('hide',!myOrders().length);trkTimer=setInterval(()=>pollMine(false),30000);setTimeout(()=>pollMine(false),3000)}
 /* owner: incoming orders */
 let oTimer=null,oKnown=null,oList=[],oFilter='Semua';
+function ococok(o){const q=$('oQ').value.trim().toLowerCase(),tg=$('oTgl').value,tj=$('oTglJ').value;
+  if(q){const hay=[o.nama,o.hp,o.kode,o.rincian,o.ambil].join(' ').toLowerCase();if(!q.split(/\s+/).every(w=>hay.includes(w)))return false}
+  if(tg){const t=fmtTgl(tg).toLowerCase();if(tj==='pesan'){const d=new Date(o.waktu);if(isNaN(d)||`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`!==tg)return false}
+    else if(!String(o.ambil||'').toLowerCase().includes(t)&&!String(o.rincian||'').toLowerCase().includes(t))return false}
+  return true}
 function renderOwnerOrders(){
-  const cnt=s=>oList.filter(o=>o.status===s).length;
-  $('oFilt').innerHTML=['Semua',...ALLST].map(s=>`<button type="button" data-f="${esc(s)}" aria-pressed="${s===oFilter}">${esc(s.replace('Pesanan ',''))}${s==='Semua'?' ('+oList.length+')':cnt(s)?' ('+cnt(s)+')':''}</button>`).join('');
-  const l=oList.filter(o=>oFilter==='Semua'||o.status===oFilter);
+  const cnt=s=>oList.filter(o=>o.status===s&&ococok(o)).length;
+  {const lab=s=>{const t=s.replace('Pesanan ','').replace(' / ','/');return t.charAt(0).toUpperCase()+t.slice(1)},dot=['#e0a03c','#5b9bd5','#9b7ad8','#3fb4a8','#6cbf6a','#8a8a8a','#d9534f'];
+  $('oFilt').innerHTML=['Semua',...ALLST].map((s,i)=>{const n=s==='Semua'?oList.filter(ococok).length:cnt(s);return `<button type="button" data-f="${esc(s)}" aria-pressed="${s===oFilter}">${i?`<i style="background:${dot[i-1]}"></i>`:''}${esc(lab(s))}${n?`<em>${n}</em>`:''}</button>`}).join('')}
+  const q=$('oQ').value.trim(),tg=$('oTgl').value,tj=$('oTglJ').value;
+  const base=oList.filter(ococok);
+  const l=base.filter(o=>oFilter==='Semua'||o.status===oFilter);
+  const aktif=!!(q||tg);$('oCariX').classList.toggle('hide',!aktif);$('oCariN').classList.toggle('hide',!aktif);
+  if(aktif)$('oCariN').textContent=`Ditemukan ${l.length} pesanan${tg?` · ${tj==='pesan'?'dipesan':'diambil'} ${fmtTgl(tg)}`:''}${q?` · "${q}"`:''}`;
   $('oOrders').innerHTML=l.map(o=>`<article class="ord"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(o.nama||'-')}</b><span class="st${o.status===BATAL?' batal':''}">${esc(o.status)}</span></div>
     <a href="https://wa.me/${esc(wa62(o.hp))}" target="_blank" rel="noopener" style="color:var(--berry2);font-weight:800;text-decoration:none">${esc(o.hp)}</a>
     <small>${esc(o.kode)} · masuk ${esc(fmtW(o.waktu))}${o.ambil?' · '+esc(o.ambil):''}</small><small>Total ${rp(+o.total||0)}</small>
@@ -1395,6 +1412,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function startOwnerOrders(){if(wakeOn)setWake(true);clearInterval(oTimer);oKnown=null;loadOwnerOrders();if(API)oTimer=setInterval(loadOwnerOrders,20000)}
 $('oRefresh').addEventListener('click',()=>{$('oNew').classList.add('hide');document.title='Pesan Kue Ulang Tahun';loadOwnerOrders()});
 $('oNotif').addEventListener('click',async()=>{try{if(!window.Notification){notify('HP ini tidak mendukung notifikasi. Bunyi dan getar tetap aktif.');return}const p=await Notification.requestPermission();notify(p==='granted'?'Notifikasi aktif selama halaman pemilik terbuka.':'Notifikasi tidak diizinkan. Bunyi dan getar tetap aktif.')}catch(e){notify('Notifikasi tidak bisa diaktifkan di sini.')}});
+{let qt=0;$('oQ').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(renderOwnerOrders,200)})}
+for(const id of ['oTgl','oTglJ'])$(id).addEventListener('change',renderOwnerOrders);
+$('oCariX').addEventListener('click',()=>{$('oQ').value='';$('oTgl').value='';renderOwnerOrders()});
 $('oFilt').addEventListener('click',e=>{const f=e.target.closest('button');if(!f)return;oFilter=f.dataset.f;renderOwnerOrders()});
 $('oOrders').addEventListener('change',async e=>{const k=e.target.dataset.kode;if(!k)return;const st=e.target.value;e.target.disabled=true;
   try{await api({action:'status',key:OWNKEY,kode:k,status:st});const o=oList.find(x=>x.kode===k);if(o)o.status=st;notify(`Status ${k}: ${st}`);renderOwnerOrders()}catch(er){notify('Gagal mengubah status. Coba lagi.');e.target.disabled=false}});
@@ -1928,5 +1948,7 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 <style id="pdesc-css">#fGrid .pdesc{background:none!important;border-radius:0;margin:0 0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--soft);font-size:12.5px;font-weight:600;line-height:1.35;padding:0 8px;text-align:center}</style>
 <style id="katalog-besar">.fgrid button{display:flex;flex-direction:column;justify-content:flex-start}.fgrid button .price{margin-top:auto;align-self:center}#fotoMode .fwrap{max-width:1600px;padding-left:max(2vw,14px);padding-right:max(2vw,14px)}.fgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}@media(max-width:900px){.fgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:720px){.fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}.fgrid button{padding:8px 8px 14px;border-radius:22px}.fgrid img{border-radius:16px}.fgrid span{font-size:17px;margin-top:10px}.fgrid small{font-size:15px}#fGrid .pdesc{font-size:14px;-webkit-line-clamp:3;margin:2px 0 6px}#pdlg>div{width:min(620px,100%)}@media(max-width:560px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fgrid span{font-size:15px}.fgrid small{font-size:13.5px}#fGrid .pdesc{font-size:12.5px;-webkit-line-clamp:2}}</style>
 <style id="owner-lebar">#owner .obody{max-width:1600px;padding-left:max(2vw,14px);padding-right:max(2vw,14px)}#owner .ohead,#owner .otabs{padding-left:max(2vw,14px);padding-right:max(2vw,14px)}</style>
+<style id="filter-elegan">#oFilt{display:flex;flex-wrap:wrap;gap:4px;padding:5px;margin:4px 0 14px;background:var(--stage);border-radius:16px;overflow:visible}#oFilt button{min-height:38px;padding:6px 14px;border:0;border-radius:12px;background:transparent;color:var(--soft);font:700 14px Nunito,sans-serif;display:inline-flex;align-items:center;gap:7px;box-shadow:none;transition:background .15s,color .15s}#oFilt button:hover{color:var(--ink)}#oFilt button[aria-pressed=true]{background:var(--card);color:var(--berry2);box-shadow:0 2px 8px -3px #a95f7166}#oFilt i{width:7px;height:7px;border-radius:50%;flex:none}#oFilt em{font-style:normal;font-size:12px;font-weight:800;min-width:20px;padding:1px 7px;border-radius:999px;background:#ffffffb3;color:var(--berry2);text-align:center}#oFilt button[aria-pressed=true] em{background:var(--berry2);color:#fff}</style>
+<style id="ocari-css">.ocari{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.ocq{flex:1 1 300px;display:flex;align-items:center;gap:8px;padding:0 14px;min-height:46px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--soft)}.ocq:focus-within{border-color:#df9dac}.ocq input{flex:1;border:0;outline:0;background:transparent;min-height:42px;padding:0;font:600 15px Nunito,sans-serif;color:var(--ink)}#oTglJ,#oTgl{min-height:46px;padding:0 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);font:700 14px Nunito,sans-serif;color:var(--ink);width:auto}#oCariX{min-height:46px;padding:0 14px;border:0;border-radius:14px;background:transparent;color:var(--berry2);font:800 14px Nunito,sans-serif;cursor:pointer;text-decoration:underline}</style>
 </body>
 </html>
