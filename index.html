@@ -228,6 +228,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
           <label><input type="checkbox" id="ombre"> Ombre (gradasi dinding)</label>
           <label><input type="checkbox" id="drip"> Lelehan (drip)</label>
         </div>
+        <div class="sub">Hiasan samping <span id="chocoPrice" style="font-weight:700;color:var(--soft)"></span></div>
+        <div class="tg">
+          <label><input type="checkbox" id="choco"> 🍫 Coklat batang keliling + pita</label>
+        </div>
         <div class="sub">Dinding: satu warna, gradasi, atau lapisan</div>
         <div class="opts" id="stripeOpts"></div>
         <div id="gnWrap"><div class="sub">Jumlah warna di samping</div><div class="opts" id="gnOpts"></div></div>
@@ -757,7 +761,7 @@ const SHAPES = [{id:'bulat',n:'Bulat',d:'Lingkaran'},{id:'kotak',n:'Kotak',d:'Pe
 const SIZES = [14,16,18,20,22,26,30].map(cm=>({cm,p:num(CFG.sizes[cm])}));
 const COLORS = [['Putih','#ffffff'],['Krem','#f6e7c8'],['Peach','#ffc3a0'],['Pink','#f7a8c4'],['Pink tua','#e2557f'],['Merah','#d8323c'],['Oranye','#f59a3b'],['Kuning','#f7d84b'],['Mint','#a8e6cf'],['Hijau','#58b368'],['Tosca','#2bb3a3'],['Biru muda','#9fd3f2'],['Biru','#3b6fd8'],['Navy','#1f2a6b'],['Lilac','#c9a7eb'],['Ungu','#7b3fb5'],['Cokelat','#6b3a22'],['Hitam','#2b2b2b'],['Silver','#d9d4dc'],['Gold','#d4a537']];
 const TXTC = [['Cokelat','#5a2f17'],['Putih','#ffffff'],['Merah','#c8102e'],['Pink','#e2557f'],['Biru','#2457c5'],['Hitam','#1d1d1d'],['Gold','#c99a2e']];
-const PLACES = [{id:'atas',n:'Atas kue',d:'Di permukaan atas'},{id:'dinding',n:'Dinding kue',d:'Di sisi depan'},{id:'bawah',n:'Bawah / papan',d:'Di papan kue'}];
+const PLACES = [{id:'atas',n:'Atas kue',d:'Di permukaan atas'},{id:'fondant',n:'Atas kue + alas fondant',d:'Papan fondant putih'},{id:'dinding',n:'Dinding kue',d:'Di sisi depan'},{id:'bawah',n:'Bawah / papan',d:'Di papan kue'}];
 const PARTS = [['top','Atas kue'],['wall','Dinding'],['omb','Ombre bawah'],['drip','Lelehan'],['g1','Samping warna 1'],['g2','Samping warna 2'],['g3','Samping warna 3'],['g4','Samping warna 4'],['g5','Samping warna 5'],['pT','Krim pinggir atas'],['pB','Krim pinggir bawah']];
 const STRIPES = [{id:'none',n:'Satu warna',d:'Dinding polos'},{id:'gradasi',n:'Gradasi warna',d:'Warna menyatu halus'},{id:'datar',n:'Lapisan mendatar',d:'Warna bertingkat'}];
 const ALAS = [['Silver','#d9d4dc'],['Putih','#ffffff']];
@@ -795,10 +799,10 @@ const cleanAdds=c=>({
 const COLORS0=COLORS.slice(),TOYS0=TOYS.slice(),THEMES0=THEMES.slice();
 const xToy=t=>({id:t.id,n:t.n,svg:GIFT_SVG,x:1}),xTheme=t=>({id:t.id,n:t.n,c:[t.c,'#ffffff'],e:'sparkle',x:1});
 {const a=cleanAdds(CFG);for(const c of a.addColors)if(!COLORS.some(k=>k[1]===c[1]))COLORS.push(c);for(const t of a.addToys)TOYS.push(xToy(t));for(const t of a.addThemes)THEMES.push(xTheme(t))}
-const PRICE_TOPPER = num(CFG.topper)||0, PRICE_CANDLE = num(CFG.candle)||0, PRICE_TOY = num(CFG.toy)||0, PRICE_SPR = num(CFG.sprinkle)||0;
+const PRICE_TOPPER = num(CFG.topper)||0, PRICE_CANDLE = num(CFG.candle)||0, PRICE_TOY = num(CFG.toy)||0, PRICE_SPR = num(CFG.sprinkle)||0, PRICE_CHOCO = num(CFG.choco)||0, PRICE_FOND = num(CFG.fondant)||0;
 const TOY_MODES = [{id:'satuan',n:'Satuan',d:rp(PRICE_TOY)+'/pcs',p:null},...[['p50','Paket kecil'],['p75','Paket sedang'],['p100','Paket besar']].map(([id,n])=>({id,n,p:num(CFG.paket[id])||0,d:rp(num(CFG.paket[id])||0)}))];
 const WHITE = {top:'#ffffff',wall:'#ffffff',omb:'#f7a8c4',drip:'#6b3a22',g1:'#f7a8c4',g2:'#9fd3f2',g3:'#f7d84b',g4:'#a8e6cf',g5:'#c9a7eb',pT:'#ffffff',pB:'#ffffff',board:'#d9d4dc'};
-const BASE = {shape:'bulat',size:14,col:clone(WHITE),ombre:false,drip:false,stripe:'none',gn:3,sprinkle:'none',sprC:'pelangi',toys:[],toyM:'satuan',theme:'none',msg:'',place:'atas',txt:'#5a2f17',candles:''};
+const BASE = {shape:'bulat',size:14,col:clone(WHITE),ombre:false,drip:false,choco:false,stripe:'none',gn:3,sprinkle:'none',sprC:'pelangi',toys:[],toyM:'satuan',theme:'none',msg:'',place:'atas',txt:'#5a2f17',candles:''};
 const mk = (n,o) => ({n,s:Object.assign(clone(BASE),o,{col:Object.assign(clone(WHITE),o.col||{})})});
 const PRESETS = [
   mk('Kue putih polos',{}),
@@ -878,7 +882,7 @@ $('toyOpts').innerHTML=TOYS.map(t=>`<label class="opt${offY(t.id)?' off':''}"><i
 $('txtColor').innerHTML=TXTC.map(([n,h])=>`<option value="${h}">${n}</option>`).join('');
 $('colorSw').innerHTML=COLORS.filter(c=>!offC(c[1])).map(([n,h])=>`<button type="button" style="background:${h}" data-c="${h}" data-n="${n}" aria-label="Kuas ${n}" aria-pressed="false"></button>`).join('')+(CFG.custom!==false?`<label><input type="color" id="anyColor" value="#f7a8c4"> Warna lain</label>`:'');
 {const fc=COLORS.find(c=>!offC(c[1]));if(offC(brush.hex)&&fc)brush={hex:fc[1],name:fc[0]}}
-$('sprPrice').textContent=PRICE_SPR?'+'+rp(PRICE_SPR):'Gratis';$('topPrice').textContent='+'+rp(PRICE_TOPPER);$('candlePrice').textContent=rp(PRICE_CANDLE)+'/angka';
+$('sprPrice').textContent=PRICE_SPR?'+'+rp(PRICE_SPR):'Gratis';$('chocoPrice').textContent=PRICE_CHOCO?'+'+rp(PRICE_CHOCO):'(harga dikonfirmasi admin)';$('topPrice').textContent='+'+rp(PRICE_TOPPER);$('candlePrice').textContent=rp(PRICE_CANDLE)+'/angka';
 $('toyP').textContent=`Beli satuan ${rp(PRICE_TOY)}/pcs, atau ambil paket.`;$('waTxt').textContent='WhatsApp toko: 0'+TOKO_WA.slice(2);
 $('digits').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(d=>`<button type="button" data-d="${d}" aria-label="Tambah lilin angka ${d}">${d}</button>`).join('');
 function renderThemes(){
@@ -944,7 +948,7 @@ function syncUI(){
   for(const el of document.querySelectorAll('input[name=toy]'))el.checked=S.toys.includes(el.value);
   $('gnWrap').classList.toggle('hide',S.stripe==='none');
   $('toyHint').textContent=S.toyM==='satuan'?'Pilih mainan (maks. 4 pcs)':'Pilih jenis mainan yang diinginkan di paket (maks. 4). Isi paket dikonfirmasi admin.';
-  $('msg').value=S.msg;$('txtColor').value=S.txt;$('ombre').checked=S.ombre;$('drip').checked=S.drip;
+  $('msg').value=S.msg;$('txtColor').value=S.txt;$('ombre').checked=S.ombre;$('drip').checked=S.drip;$('choco').checked=!!S.choco;
   renderParts();renderBrush();summary();
 }
 
@@ -959,13 +963,14 @@ function calcFor(s){
   const sz=SIZES.find(z=>z.cm===s.size),th=THEMES.find(t=>t.id===s.theme);
   const rows=[[`Kue ${s.shape} ${s.size} cm, tinggi 7–8 cm`,sz.p],[`Warna: ${colorDesc(s)}`,0]];
   if(s.ombre||s.drip||s.stripe!=='none')rows.push([`Gaya: ${[s.ombre&&s.stripe==='none'&&'ombre',s.drip&&'lelehan',s.stripe!=='none'&&'banyak warna'].filter(Boolean).join(' + ')}`,0]);
+  if(s.choco)rows.push(['Coklat batang keliling + pita',PRICE_CHOCO||null]);
   if(s.sprinkle!=='none')rows.push([`Sprinkle ${SPR_COLORS.find(c=>c.id===s.sprC).n.toLowerCase()} di ${SPR_PLACES.find(p=>p.id===s.sprinkle).n.toLowerCase()}`,PRICE_SPR]);
   if(th.e)rows.push([`Topper ${th.n} (Happy Birthday + figure)`,PRICE_TOPPER]);
   const tn=s.toys.map(id=>TOYS.find(t=>t.id===id).n).join(', '),tm=TOY_MODES.find(m=>m.id===s.toyM)||TOY_MODES[0];
   if(tm.p)rows.push([`${tm.n} mainan${tn?' (pilihan: '+tn+')':''}`,tm.p]);
   else if(s.toys.length)rows.push([`Mainan ${s.toys.length} pcs: ${tn}`,s.toys.length*PRICE_TOY]);
   if(s.candles)rows.push([`Lilin angka gold "${s.candles}" (${s.candles.length} buah)`,s.candles.length*PRICE_CANDLE]);
-  if(s.msg)rows.push([`Tulisan "${s.msg}" di ${PLACES.find(p=>p.id===s.place).n.toLowerCase()}`,0]);
+  if(s.msg)rows.push([`Tulisan "${s.msg}" di ${PLACES.find(p=>p.id===s.place).n.toLowerCase()}`,s.place==='fondant'?(PRICE_FOND||null):0]);
   return {rows,total:rows.reduce((a,r)=>a+(r[1]||0),0),tbd:rows.some(r=>r[1]===null),tbdList:rows.filter(r=>r[1]===null).map(r=>r[0].startsWith('Kue')?r[0]:r[0].split(/[: ]/)[0])};
 }
 function summary(){
@@ -1014,14 +1019,30 @@ function cutout(img){const M=640,k=Math.min(1,M/Math.max(img.naturalWidth||img.w
       while(st.length){const q=st.pop();if(seen[q])continue;seen[q]=1;const i=q*4;if(!near(i))continue;p[i+3]=0;const X=q%w,Y=(q/w)|0;if(X>0)st.push(q-1);if(X<w-1)st.push(q+1);if(Y>0)st.push(q-w);if(Y<h-1)st.push(q+w)}
       x.putImageData(d,0,0)}}catch(e){}
   return cv}
-function topperPhoto(id){const src=TIMG(id);if(!src)return null;const c=TOPC[id];if(c&&c.src===src)return c.cv||null;TOPC[id]={src};loadTopperPhoto(id,src);return null}
+/* pecah foto topper (latar sudah transparan) menjadi figur-figur terpisah */
+function splitParts(cv){const w=cv.width,h=cv.height;let d;try{d=cv.getContext('2d').getImageData(0,0,w,h).data}catch(e){return [cv]}
+  const lab=new Int32Array(w*h),boxes=[];let n=0,trans=0;
+  for(let i=0;i<w*h;i++)if(d[i*4+3]<25)trans++;
+  if(trans<w*h*.08)return [cv];
+  for(let s0=0;s0<w*h;s0++){if(lab[s0]||d[s0*4+3]<25)continue;n++;const st=[s0];lab[s0]=n;let x0=w,y0=h,x1=0,y1=0,a=0;
+    while(st.length){const q=st.pop(),X=q%w,Y=(q/w)|0;a++;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;
+      for(const t of [X>0?q-1:-1,X<w-1?q+1:-1,Y>0?q-w:-1,Y<h-1?q+w:-1])if(t>=0&&!lab[t]&&d[t*4+3]>=25){lab[t]=n;st.push(t)}}
+    boxes.push({x0,y0,x1,y1,a})}
+  let bx=boxes.filter(b=>b.a>w*h*.002);const g=Math.max(4,Math.round(Math.min(w,h)*.012));
+  for(let ch=1;ch;){ch=0;for(let i=0;i<bx.length;i++)for(let j=i+1;j<bx.length;j++){const A=bx[i],B=bx[j];
+    if(A.x0-g<=B.x1&&B.x0-g<=A.x1&&A.y0-g<=B.y1&&B.y0-g<=A.y1){A.x0=Math.min(A.x0,B.x0);A.y0=Math.min(A.y0,B.y0);A.x1=Math.max(A.x1,B.x1);A.y1=Math.max(A.y1,B.y1);A.a+=B.a;bx.splice(j,1);ch=1;j--}}}
+  bx=bx.filter(b=>b.a>w*h*.006).sort((a,b)=>b.a-a.a).slice(0,9);
+  if(bx.length<2)return [cv];
+  return bx.map(b=>{const p=3,x=Math.max(0,b.x0-p),y=Math.max(0,b.y0-p),cw=Math.min(w,b.x1+p+1)-x,chh=Math.min(h,b.y1+p+1)-y;
+    const c=document.createElement('canvas');c.width=cw;c.height=chh;c.getContext('2d').drawImage(cv,x,y,cw,chh,0,0,cw,chh);c.area=b.a;return c})}
+function topperPhoto(id){const src=TIMG(id);if(!src)return null;const c=TOPC[id];if(c&&c.src===src)return c.parts||null;TOPC[id]={src};loadTopperPhoto(id,src);return null}
 async function loadTopperPhoto(id,src){const c=TOPC[id];try{let url=src;const m=/thumbnail\?id=([\w-]+)/.exec(src);
     const load=u=>new Promise((ok,no)=>{const i=new Image();if(/^https?:/.test(u))i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=u});
     let img=null;
     if(m&&API&&!window.claude){try{url=(await api({action:'fotodata',id:m[1]})).data;img=await load(url)}catch(e){}}
     if(!img&&m){try{img=await load('https://lh3.googleusercontent.com/d/'+m[1]+'=w800')}catch(e){}}
     if(!img)img=await load(url);
-    c.cv=cutout(img);if(TOPC[id]===c&&S.theme===id&&typeof rebuild==='function'&&R)rebuild()}catch(e){c.err=1}}
+    c.cv=cutout(img);c.parts=splitParts(c.cv);if(TOPC[id]===c&&S.theme===id&&typeof rebuild==='function'&&R)rebuild()}catch(e){c.err=1}}
 function canvasTex(cv){const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
 function textTex(text,color,aspect){
   const W=1024,H=Math.round(W/aspect),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
@@ -1088,36 +1109,65 @@ function rebuild(){
     list.forEach((p,i)=>{dm.position.set(p[0],p[1],p[2]);dm.rotation.order=p[3];dm.rotation.set(p[4],p[5],p[6]);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);im.setColorAt(i,cc.set(cols[Math.floor(rnd()*cols.length)]))});
     if(im.instanceColor)im.instanceColor.needsUpdate=true;grp.add(im);
   }
+  /* coklat batang keliling + pita */
+  if(S.choco){
+    const bw=1,bd=.5,bH=h+1.7,gap=.12,R=r+.55,cols=['#4a2716','#5a3220','#3f2112','#61391f'];
+    const geo=new THREE.BoxGeometry(bw,bH,bd);const pos=[];
+    if(round){const n=Math.max(12,Math.round(2*Math.PI*R/(bw+gap)));for(let i=0;i<n;i++){const a=i/n*Math.PI*2;pos.push([Math.sin(a)*R,Math.cos(a)*R,a])}}
+    else{const L=2*R,n=Math.max(4,Math.round(L/(bw+gap)));for(let sd=0;sd<4;sd++)for(let i=0;i<n;i++){const t=-R+(i+.5)*L/n,ry=sd*Math.PI/2;const x=sd===0?t:sd===1?R:sd===2?-t:-R,z=sd===0?R:sd===1?-t:sd===2?-R:t;pos.push([x,z,ry])}}
+    const mats=cols.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.38,metalness:.05}));
+    cols.forEach((c,ci)=>{const mine=pos.filter((_,i)=>i%cols.length===ci);if(!mine.length)return;const im=new THREE.InstancedMesh(geo,mats[ci],mine.length);const d=new THREE.Object3D();
+      mine.forEach((p,i)=>{d.position.set(p[0],bh+bH/2,p[1]);d.rotation.set(0,p[2],0);d.updateMatrix();im.setMatrixAt(i,d.matrix)});im.castShadow=im.receiveShadow=true;grp.add(im)});
+    const rib=new THREE.MeshStandardMaterial({color:'#d94f6f',roughness:.45,side:THREE.DoubleSide}),ry0=bh+h*.42,rh=1.5;
+    if(round)add(new THREE.CylinderGeometry(R+bd/2+.08,R+bd/2+.08,rh,72,1,true),rib,ry0).castShadow=false;
+    else for(let sd=0;sd<4;sd++){const p=new THREE.Mesh(new THREE.PlaneGeometry(2*R+bd+.2,rh),rib);const o=R+bd/2+.08;p.position.set(sd===1?o:sd===3?-o:0,ry0,sd===0?o:sd===2?-o:0);p.rotation.y=sd*Math.PI/2;grp.add(p)}
+    const bow=new THREE.Group(),bm=new THREE.MeshStandardMaterial({color:'#e2557f',roughness:.4});
+    for(const sx of [-1,1]){const l=new THREE.Mesh(new THREE.SphereGeometry(.9,16,12),bm);l.scale.set(1.3,.75,.45);l.position.x=sx*1.05;bow.add(l)}
+    bow.add(new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),bm));bow.position.set(0,ry0,(round?R+bd/2:R+bd/2)+.45);grp.add(bow);
+  }
   /* toys */
-  const tsc=Math.min(Math.max(r/8,.85),1.35),slots=S.msg&&S.place==='atas'?[[-.6,-.12],[.6,-.12],[.66,.56],[-.66,.56]]:[[-.6,-.12],[.6,-.12],[.42,.6],[-.42,.6]];
+  const tsc=Math.min(Math.max(r/8,.85),1.35),slots=S.msg&&(S.place==='atas'||S.place==='fondant')?[[-.6,-.12],[.6,-.12],[.66,.56],[-.66,.56]]:[[-.6,-.12],[.6,-.12],[.42,.6],[-.42,.6]];
   S.toys.forEach((id,i)=>{const g=new THREE.Group();TOY3D[id](g);g.scale.setScalar(tsc);g.position.set(slots[i][0]*r,top,slots[i][1]*r);g.rotation.y=-slots[i][0]*.5;grp.add(g)});
   if(S.msg){
     const mm=a=>new THREE.MeshBasicMaterial({map:textTex(S.msg,S.txt,a),transparent:true,depthWrite:false,side:THREE.DoubleSide});
     if(S.place==='atas'){const w=r*1.55,hh=w/3.2,o=add(new THREE.PlaneGeometry(w,hh),mm(3.2),top+.62);o.rotation.x=-Math.PI/2;o.position.z=r*.42;o.castShadow=false}
+    else if(S.place==='fondant'){const pw=Math.min(r*1.45,r*2-2.4),ph=pw/2.6,th=.45,rr=ph*.32,sh=new THREE.Shape(),X=pw/2,Y=ph/2;
+      sh.moveTo(-X+rr,-Y);sh.lineTo(X-rr,-Y);sh.quadraticCurveTo(X,-Y,X,-Y+rr);sh.lineTo(X,Y-rr);sh.quadraticCurveTo(X,Y,X-rr,Y);sh.lineTo(-X+rr,Y);sh.quadraticCurveTo(-X,Y,-X,Y-rr);sh.lineTo(-X,-Y+rr);sh.quadraticCurveTo(-X,-Y,-X+rr,-Y);
+      const pg=new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:true,bevelThickness:.12,bevelSize:.12,bevelSegments:3,curveSegments:16});
+      const pl=add(pg,new THREE.MeshStandardMaterial({color:'#fffaf3',roughness:.6}),top+.05);pl.rotation.x=-Math.PI/2;pl.position.z=r*.4;
+      const tx=add(new THREE.PlaneGeometry(pw*.9,pw*.9/3.2),mm(3.2),top+th+.3);tx.rotation.x=-Math.PI/2;tx.position.z=r*.4;tx.castShadow=false}
     else if(S.place==='dinding'){const hh=h*.42,y=bh+h*.42;if(round){const L=1.7,w=r*L;add(new THREE.CylinderGeometry(r+.06,r+.06,hh,48,1,true,-L/2,L),mm(w/hh),y).castShadow=false}else{const w=r*1.8;const o=add(new THREE.PlaneGeometry(w,hh),mm(w/hh),y);o.position.z=r+.06;o.castShadow=false}}
     else{const hh=3.2,w=r*1.9;const o=add(new THREE.PlaneGeometry(w,hh),mm(w/hh),bh+.02);o.rotation.x=-Math.PI/2;o.position.z=r+2;o.castShadow=false}
   }
   const th=THEMES.find(t=>t.id===S.theme);
   const tph=th.e?topperPhoto(th.id):null;
   if(tph){
-    const ar=tph.width/tph.height,tw=Math.min(Math.max(r*1.7,11),19)*(ar<1?Math.max(ar,.7):1),thh=tw/ar,z0=-r*.25;
-    const tp=add(new THREE.PlaneGeometry(tw,thh),new THREE.MeshBasicMaterial({map:canvasTex(tph),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),top+3+thh/2);tp.position.z=z0;tp.castShadow=false;
-    const stick=new THREE.MeshStandardMaterial({color:0xd8c9a8});for(const sx of [-tw*.2,0,tw*.2]){const s=add(new THREE.CylinderGeometry(.12,.12,4.5,8),stick,top+2.2);s.position.set(sx,top+2.2,z0);s.castShadow=false}
+    const stick=new THREE.MeshStandardMaterial({color:0xd8c9a8});
+    const pick=(cv,wd,x,z,lift,ry)=>{const front=z>r*.15;if(front)lift=.05;const ar=cv.width/cv.height,hh=wd/ar,y=top+lift+hh/2;
+      const m=add(new THREE.PlaneGeometry(wd,hh),new THREE.MeshBasicMaterial({map:canvasTex(cv),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),y);m.position.x=x;m.position.z=z;m.rotation.y=ry;m.castShadow=false;
+      if(front)return;const sk=add(new THREE.CylinderGeometry(wd>6?.12:.07,wd>6?.12:.07,lift+.6,6),stick,top+(lift+.6)/2-.4);sk.position.x=x;sk.position.z=z;sk.castShadow=false};
+    if(tph.length===1){const cv=tph[0],ar=cv.width/cv.height,tw=Math.min(Math.max(r*1.4,9),16)*(ar<1?Math.max(ar,.7):1);pick(cv,tw,0,-r*.3,3,0)}
+    else{
+      const main=tph[0],ar0=main.width/main.height;pick(main,Math.min(Math.max(r*1.05,7),12)*(ar0<1?Math.max(ar0,.75):1),0,-r*.12,3.4,0);
+      const rest=tph.slice(1),n=rest.length;
+      rest.forEach((cv,i)=>{const deg=n===1?180:105+150*i/(n-1),a=deg*Math.PI/180,rad=r*(i%2?.62:.76),x=Math.sin(a)*rad,z=Math.cos(a)*rad;
+        const ar=cv.width/cv.height,fs=Math.min(Math.max(r*.5,3.2),5.2)*(ar>1.4?1.25:1);pick(cv,fs,x,z,1.4+(i%3)*.8,(a-Math.PI)*.35)});
+    }
   }
   else if(th.e){
     const cv=document.createElement('canvas');cv.width=cv.height=512;drawTopper(cv,th);
     const ts=Math.min(Math.max(r*1.25,9),14);
-    const tp=add(new THREE.PlaneGeometry(ts,ts),new THREE.MeshBasicMaterial({map:canvasTex(cv),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),top+3+ts/2);tp.position.z=-r*.45;tp.castShadow=false;
-    const stick=new THREE.MeshStandardMaterial({color:0xd8c9a8});for(const sx of [-ts*.18,ts*.18]){const s=add(new THREE.CylinderGeometry(.12,.12,4.5,8),stick,top+2.2);s.position.set(sx,top+2.2,-r*.45);s.castShadow=false}
+    const tp=add(new THREE.PlaneGeometry(ts,ts),new THREE.MeshBasicMaterial({map:canvasTex(cv),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),top+3+ts/2);tp.position.z=-r*.2;tp.castShadow=false;
+    const stick=new THREE.MeshStandardMaterial({color:0xd8c9a8});for(const sx of [-ts*.18,ts*.18]){const s=add(new THREE.CylinderGeometry(.12,.12,4.5,8),stick,top+2.2);s.position.set(sx,top+2.2,-r*.2);s.castShadow=false}
     /* topper figure picks around the edge */
-    const angs=S.size<=16?[-130,-90,-50,50,90,130]:[-130,-90,-50,0,50,90,130],kinds=[th.e,'balloon',th.e,'gift',th.e,'mstar',th.e],fs=Math.min(Math.max(r*.42,2.8),4.2);
-    angs.forEach((deg,i)=>{const a=deg*Math.PI/180,rad=r*(deg===0?.86:.8),x=Math.sin(a)*rad,z=Math.cos(a)*rad,sh=2.6+(i%2)*.8;
+    const angs=S.size<=16?[110,140,165,195,220,250]:[105,130,155,180,205,230,255],kinds=[th.e,'balloon',th.e,'gift',th.e,'mstar',th.e],fs=Math.min(Math.max(r*.42,2.8),4.2);
+    angs.forEach((deg,i)=>{const a=deg*Math.PI/180,rad=r*(deg===0?.86:.8),x=Math.sin(a)*rad,z=Math.cos(a)*rad,front=z>r*.15,sh=front?.35:2.6+(i%2)*.8;
       const cvf=document.createElement('canvas');cvf.width=cvf.height=256;drawFig(cvf,th,kinds[i%kinds.length]);
-      const f=add(new THREE.PlaneGeometry(fs,fs),new THREE.MeshBasicMaterial({map:canvasTex(cvf),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),top+sh+fs/2-.3);f.position.x=x;f.position.z=z;f.rotation.y=a*.3;f.castShadow=false;
-      const st=add(new THREE.CylinderGeometry(.07,.07,sh,6),stick,top+sh/2-.4);st.position.x=x;st.position.z=z;st.castShadow=false});
+      const f=add(new THREE.PlaneGeometry(fs,fs),new THREE.MeshBasicMaterial({map:canvasTex(cvf),transparent:true,alphaTest:.1,side:THREE.DoubleSide}),top+sh+fs/2-.3);f.position.x=x;f.position.z=z;f.rotation.y=(a-Math.PI)*.3;f.castShadow=false;
+      if(front)return;const st=add(new THREE.CylinderGeometry(.07,.07,sh,6),stick,top+sh/2-.4);st.position.x=x;st.position.z=z;st.castShadow=false});
   }
   [...S.candles].forEach((d,i,ds)=>{
-    const ch=5.2,cw=ch*.67,x0=(i-(ds.length-1)/2)*cw*.95,z0=S.msg&&S.place==='atas'?-r*.05:r*.15;
+    const ch=5.2,cw=ch*.67,x0=(i-(ds.length-1)/2)*cw*.95,z0=S.msg&&(S.place==='atas'||S.place==='fondant')?-r*.05:r*.15;
     const c=add(new THREE.PlaneGeometry(cw,ch),new THREE.MeshStandardMaterial({map:digitTex(d),transparent:true,alphaTest:.3,side:THREE.DoubleSide,metalness:.3,roughness:.4}),top+ch/2);c.position.x=x0;c.position.z=z0;c.castShadow=false;
     const wk=add(new THREE.CylinderGeometry(.05,.05,.6,6),new THREE.MeshBasicMaterial({color:0x333333}),top+ch+.15);wk.position.set(x0,top+ch+.15,z0);wk.castShadow=false;
     const f=add(new THREE.SphereGeometry(.32,12,10),new THREE.MeshBasicMaterial({color:0xffb21e}),top+ch+.75);f.scale.set(1,1.8,1);f.position.set(x0,top+ch+.75,z0);f.castShadow=false;flames.push(f);
@@ -1161,6 +1211,7 @@ $('order').addEventListener('change',e=>{
   else if(n==='toy'){const v=e.target.value;if(e.target.checked){if(S.toys.length>=4){e.target.checked=false;toast('Maksimal 4 mainan');return}S.toys.push(v)}else S.toys=S.toys.filter(t=>t!==v)}
   else if(id==='ombre'){S.ombre=e.target.checked;renderParts()}
   else if(id==='drip'){S.drip=e.target.checked;renderParts()}
+  else if(id==='choco'){S.choco=e.target.checked}
   else return;
   redraw();
 });
@@ -1201,6 +1252,7 @@ $('order').addEventListener('submit',e=>{
     chosen>=0?`Desain dasar: ${PRESETS[chosen].n}`:'',`Bentuk: ${S.shape}`,`Ukuran: ${S.size} cm`,`Warna: ${colorDesc(S)}`,
     (S.ombre||S.drip||S.stripe!=='none')?`Gaya krim: ${[S.ombre&&S.stripe==='none'&&'ombre',S.drip&&'lelehan',S.stripe!=='none'&&'banyak warna'].filter(Boolean).join(' + ')}`:'',
     `Sprinkle: ${S.sprinkle==='none'?'-':SPR_COLORS.find(c=>c.id===S.sprC).n+' di '+SPR_PLACES.find(p=>p.id===S.sprinkle).n.toLowerCase()}`,
+    S.choco?'Hiasan samping: coklat batang keliling + pita':'',
     `Tema topper: ${THEMES.find(t=>t.id===S.theme).n}`,
     `Mainan: ${(()=>{const tm=TOY_MODES.find(m=>m.id===S.toyM),tn=S.toys.map(id=>TOYS.find(t=>t.id===id).n).join(', ');return tm.p?tm.n+' '+rp(tm.p)+(tn?' ('+tn+')':''):(tn||'-')})()}`,
     `Topper: ${THEMES.find(t=>t.id===S.theme).e?'Happy Birthday + topper figure':'-'}`,
@@ -1575,7 +1627,7 @@ $('login').classList.add('hide');$('app').classList.add('hide');$('owner').class
 function renderOwner(){
   const f=(lab,attr,v,ph='')=>`<label class="fl"><span>${lab}</span><input type="number" inputmode="numeric" min="0" step="1000" ${attr} value="${v==null?'':esc(v)}" placeholder="${ph}"></label>`;
   $('oSizes').innerHTML=[14,16,18,20,22,26,30].map(cm=>f(cm+' cm',`data-size="${cm}"`,num(OWN.sizes[cm]),'Tanya harga')).join('');
-  $('oExtra').innerHTML=f('Topper (set)','data-k="topper"',OWN.topper)+f('Lilin per angka','data-k="candle"',OWN.candle)+f('Mainan per pcs','data-k="toy"',OWN.toy)+f('Paket kecil','data-p="p50"',OWN.paket.p50)+f('Paket sedang','data-p="p75"',OWN.paket.p75)+f('Paket besar','data-p="p100"',OWN.paket.p100)+f('Sprinkle (0 = gratis)','data-k="sprinkle"',OWN.sprinkle||0)
+  $('oExtra').innerHTML=f('Topper (set)','data-k="topper"',OWN.topper)+f('Lilin per angka','data-k="candle"',OWN.candle)+f('Mainan per pcs','data-k="toy"',OWN.toy)+f('Paket kecil','data-p="p50"',OWN.paket.p50)+f('Paket sedang','data-p="p75"',OWN.paket.p75)+f('Paket besar','data-p="p100"',OWN.paket.p100)+f('Sprinkle (0 = gratis)','data-k="sprinkle"',OWN.sprinkle||0)+f('Coklat batang keliling (0 = tanya admin)','data-k="choco"',OWN.choco||0)+f('Alas fondant tulisan (0 = tanya admin)','data-k="fondant"',OWN.fondant||0)
     +`<label class="fl" style="grid-column:1/-1"><span>Server pesanan (URL Google Apps Script, akhiran /exec)</span><input id="oApi" inputmode="url" autocapitalize="off" spellcheck="false" value="${esc(OWN.api||'')}" placeholder="https://script.google.com/macros/s/…/exec"></label>`
     +`<label class="fl"><span>Nomor WhatsApp toko</span><input type="tel" inputmode="tel" id="oWa" value="${esc('0'+wa62(OWN.wa).slice(2))}"></label>`;
   Object.assign(OWN,cleanAdds(OWN));renderStock();
@@ -1687,7 +1739,7 @@ $('oPhotos').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i==null
 function collectOwner(){
   const o=clone(OWN);o.sizes={};
   for(const el of $('oSizes').querySelectorAll('input'))o.sizes[el.dataset.size]=num(el.value);
-  for(const el of $('oExtra').querySelectorAll('input[data-k]'))o[el.dataset.k]=el.dataset.k==='sprinkle'?(num(el.value)||0):num(el.value)||0;
+  for(const el of $('oExtra').querySelectorAll('input[data-k]'))o[el.dataset.k]=(el.dataset.k==='sprinkle'||el.dataset.k==='choco'||el.dataset.k==='fondant')?(num(el.value)||0):num(el.value)||0;
   for(const el of $('oExtra').querySelectorAll('input[data-p]'))o.paket[el.dataset.p]=num(el.value)||0;
   o.wa=wa62($('oWa').value);{const v=$('oApi').value.trim();o.api=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(v)?v:''}o.custom=$('oCustom').checked;
   o.ketentuan=$('oKet').value.trim().slice(0,1500);
@@ -1837,7 +1889,7 @@ const CHAT_HI='Halo kak! Aku asisten AI Choco Fun 13. Mau tanya harga, ukuran, t
 function storeInfo(){const L=[];const cab=(Array.isArray(CFG.cabang)?CFG.cabang:[]);
   L.push('Nama toko: Choco Fun 13 - Cake & Buket Makassar. Menjual kue ulang tahun custom, hampers, kue tema hari guru/ibu/wisuda dll. Pemesanan lewat aplikasi ini.');
   L.push('Ukuran & harga kue polos (tinggi 7-8 cm): '+SIZES.map(z=>z.cm+' cm '+(z.p?rp(z.p):'tanya harga')).join(', ')+'. Bentuk: bulat atau kotak.');
-  L.push(`Tambahan: topper tema ${rp(PRICE_TOPPER)}, lilin angka emas ${rp(PRICE_CANDLE)}/angka, mainan ${rp(PRICE_TOY)}/pcs, paket mainan ${TOY_MODES.filter(t=>t.p).map(t=>t.n+' '+rp(t.p)).join(', ')}, sprinkle ${PRICE_SPR?rp(PRICE_SPR):'gratis'}. Tulisan/ucapan di kue gratis (di atas kue, dinding, atau papan).`);
+  L.push(`Tambahan: topper tema ${rp(PRICE_TOPPER)}, lilin angka emas ${rp(PRICE_CANDLE)}/angka, mainan ${rp(PRICE_TOY)}/pcs, paket mainan ${TOY_MODES.filter(t=>t.p).map(t=>t.n+' '+rp(t.p)).join(', ')}, coklat batang keliling ${PRICE_CHOCO?rp(PRICE_CHOCO):'dikonfirmasi admin'}, alas fondant untuk tulisan ${PRICE_FOND?rp(PRICE_FOND):'dikonfirmasi admin'}, sprinkle ${PRICE_SPR?rp(PRICE_SPR):'gratis'}. Tulisan/ucapan di kue gratis (di atas kue, dinding, atau papan).`);
   L.push('Tema topper tersedia: '+THEMES.filter(t=>t.e&&!offT(t.id)).map(t=>t.n).join(', ')+'.');
   L.push('Mainan tersedia: '+TOYS.filter(t=>!offY(t.id)).map(t=>t.n).join(', ')+'.');
   L.push('Warna krim tersedia: '+COLORS.filter(c=>!offC(c[1])).map(c=>c[0]).join(', ')+'.');
