@@ -1079,7 +1079,7 @@ function textTex(text,color,aspect){
   lines.forEach((l,i)=>{const y=H/2+(i-(lines.length-1)/2)*sz*1.12;x.lineWidth=sz*.12;x.strokeStyle=light?'rgba(0,0,0,.25)':'rgba(255,255,255,.55)';x.strokeText(l,W/2,y);x.fillStyle=color;x.fillText(l,W/2,y)});
   return canvasTex(cv);
 }
-function wallTex(rep){
+function wallTex(rep,hh=7.5){
   const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const x=cv.getContext('2d');
   if(S.ombre){const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,S.col.wall);g.addColorStop(.25,S.col.wall);g.addColorStop(1,S.col.omb);x.fillStyle=g}else x.fillStyle=S.col.wall;
   x.fillRect(0,0,1024,512);
@@ -1093,7 +1093,7 @@ function wallTex(rep){
     /* lelehan lebih banyak, berjarak, ujung bawah membulat seperti tetesan */
     for(let i=0;i<n;i++){const L=95+((i*37)%7)*36,cx=i*w+w/2,bw=Math.max(10,w*.4),hw=bw/2,fl=w*.14;
       /* ujung bawah oval (bukan bola) */
-      x.beginPath();x.moveTo(cx-hw-fl,28);x.quadraticCurveTo(cx-hw,29,cx-hw,44);x.lineTo(cx-hw,L);x.ellipse(cx,L,hw,hw*1.35,0,Math.PI,0,true);x.lineTo(cx+hw,44);x.quadraticCurveTo(cx+hw,29,cx+hw+fl,28);x.closePath();x.fill()}}
+      x.beginPath();x.moveTo(cx-hw-fl,28);x.quadraticCurveTo(cx-hw,29,cx-hw,44);x.lineTo(cx-hw,L);x.ellipse(cx,L,hw,hw*Math.max(1,rep*7/(2*hh))*1.1,0,Math.PI,0,true);x.lineTo(cx+hw,44);x.quadraticCurveTo(cx+hw,29,cx+hw+fl,28);x.closePath();x.fill()}}
   return canvasTex(cv);
 }
 function digitTex(d){const cv=document.createElement('canvas');cv.width=128;cv.height=192;const x=cv.getContext('2d');const g=x.createLinearGradient(0,20,0,180);g.addColorStop(0,'#fff1b8');g.addColorStop(.45,'#d9a62f');g.addColorStop(.7,'#f6d77a');g.addColorStop(1,'#a8781a');x.font='700 190px Fredoka, sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=10;x.strokeStyle='#8a6210';x.strokeText(d,64,104);x.fillStyle=g;x.fillText(d,64,104);return canvasTex(cv)}
@@ -1117,10 +1117,10 @@ function rebuild(){
   const add=(g,m,y=0,part)=>{const o=new THREE.Mesh(g,m);o.position.y=y;o.castShadow=o.receiveShadow=true;if(part)o.userData.part=part;grp.add(o);return o};
   const B=r+4;
   add(new THREE.BoxGeometry(B*2,bh,B*2),new THREE.MeshStandardMaterial({color:C.board,roughness:.3,metalness:C.board==='#ffffff'?0:.45}),bh/2,'board');
-  const wm=new THREE.MeshStandardMaterial({map:wallTex(round?r*2*Math.PI/7:r*2/7),roughness:.55}),tm=new THREE.MeshStandardMaterial({color:C.top,roughness:.5});
+  const wm=new THREE.MeshStandardMaterial({map:wallTex(round?r*2*Math.PI/7:r*2/7,h),roughness:.55}),tm=new THREE.MeshStandardMaterial({color:C.top,roughness:.5});
   if(!round)wm.map.repeat.set(1,1);
   const cake=add(round?new THREE.CylinderGeometry(r,r,h,72):new THREE.BoxGeometry(r*2,h,r*2),round?[wm,tm,tm]:[wm,wm,tm,tm,wm,wm],bh+h/2,'cake');
-  if(!round){/* box: each side gets its own drips pattern */const t=wallTex(r*2/7);cake.material[0].map.dispose();cake.material.forEach((m,i)=>{if(i!==2&&i!==3)m.map=t})}
+  if(!round){/* box: each side gets its own drips pattern */const t=wallTex(r*2/7,h);cake.material[0].map.dispose();cake.material.forEach((m,i)=>{if(i!==2&&i!==3)m.map=t})}
   /* pearl piping */
   const top=bh+h,rnd=rng(7);
   const pts=[],step=.9;
