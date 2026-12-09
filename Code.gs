@@ -21,6 +21,7 @@ function izinkan() {
   DriveApp.getRootFolder();
   SpreadsheetApp.getActiveSpreadsheet();
   UrlFetchApp.fetch('https://www.google.com', { muteHttpExceptions: true });
+  ScriptApp.getProjectTriggers();
   return 'Izin sudah diberikan';
 }
 
@@ -93,7 +94,9 @@ const STATUSES = [
   'Pesanan selesai',
   'Pesanan batal'
 ];
-const COLS = ['kode', 'waktu', 'nama', 'hp', 'total', 'status', 'ambil', 'rincian', 'update', 'bayar', 'bukti'];
+const COLS = ['kode', 'waktu', 'nama', 'hp', 'total', 'status', 'ambil', 'rincian', 'update', 'bayar', 'bukti',
+  'tgl', 'voucher', 'diskon', 'hadiah', 'kredit', 'ref', 'hasil', 'rating', 'ulasan', 'tampil', 'ingat'];
+function col_(n) { return COLS.indexOf(n) + 1; }
 const CUST_SHEET = 'Pelanggan';
 const CUST_COLS = ['hp', 'nama', 'pertama', 'terakhir', 'login'];
 
@@ -174,7 +177,11 @@ function pub_(o) {
     kode: o.kode, waktu: t(o.waktu), nama: String(o.nama || ''), hp: o.hp,
     total: Number(o.total) || 0, status: String(o.status || ''), ambil: String(o.ambil || ''),
     rincian: String(o.rincian || ''), update: t(o.update),
-    bayar: String(o.bayar || ''), bukti: !!String(o.bukti || '')
+    bayar: String(o.bayar || ''), bukti: !!String(o.bukti || ''),
+    tgl: tglStr_(o.tgl), voucher: String(o.voucher || ''), diskon: Number(o.diskon) || 0,
+    hadiah: !!String(o.hadiah || ''), kredit: Number(o.kredit) || 0, ref: String(o.ref || ''),
+    hasil: String(o.hasil || ''), rating: Number(o.rating) || 0, ulasan: String(o.ulasan || ''),
+    tampil: String(o.tampil || '')
   };
 }
 
@@ -202,12 +209,137 @@ function handle_(p) {
         return out_({ ok: true, kode: kode, status: STATUSES[0] });
       }
       const now = new Date();
-      sheet_().appendRow([
-        kode, now, nama, "'" + hp, Number(p.total) || 0, STATUSES[0],
-        String(p.ambil || '').slice(0, 200), String(p.rincian || '').slice(0, 4000), now, '', ''
-      ]);
-      notifWa_({ kode: kode, nama: nama, hp: hp, total: Number(p.total) || 0, ambil: String(p.ambil || '') }, STATUSES[0]);
-      return out_({ ok: true, kode: kode, status: STATUSES[0] });
+      const c = readCfg_() || {}, list = rows_(), mi = member_(hp, list, c);
+      const sub = Math.max(0, Math.round(Number(p.sub != null ? p.sub : p.total) || 0));
+      let disc = 0, vcode = '', hadiah = '', kredit = 0, ref = '';
+      if (p.voucher) {
+        const v = voucherCek_(String(p.voucher), sub, hp, list, c);
+        if (!v.ok) return out_({ ok: false, err: 'voucher', msg: v.msg });
+        disc += v.disc; vcode = v.kode;
+      }
+      if (p.hadiah) {
+        if (mi.avail < 1) return out_({ ok: false, err: 'hadiah', msg: 'Hadiah member belum tersedia.' });
+        hadiah = 'Ya'; disc += Number((c.member || {}).nilai) || 0;
+      }
+      if (p.ref && mi.first && (c.ref || {}).on) {
+        const rc = String(p.ref).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+        if (rc && rc !== mi.code && refHp_(rc)) { ref = rc; disc += Number(c.ref.diskon) || 0; }
+      }
+      disc = Math.min(disc, sub);
+      if (p.kredit) kredit = Math.max(0, Math.min(mi.credit, Number(p.kredit) || 0, sub - disc));
+      const total = Math.max(0, sub - disc - kredit);
+      const tgl = /^\d{4}-\d{2}-\d{2}$/.test(String(p.tgl || '')) ? String(p.tgl) : '';
+      const row = [
+        kode, now, nama, "'" + hp, total, STATUSES[0],
+        String(p.ambil || '').slice(0, 200), String(p.rincian || '').slice(0, 4000), now, '', '',
+        tgl ? "'" + tgl : '', vcode, disc, hadiah, kredit, ref, '', '', '', '', ''
+      ];
+      sheet_().appendRow(row);
+      notifWa_({ kode: kode, nama: nama, hp: hp, total: total, ambil: String(p.ambil || '') }, STATUSES[0]);
+      return out_({ ok: true, kode: kode, status: STATUSES[0], total: total, diskon: disc, kredit: kredit });
+    }
+
+    if (a === 'member') {
+      const hp = cleanHp_(p.hp);
+      if (!/^08\d{8,12}$/.test(hp)) return out_({ ok: false, err: 'data' });
+      if (!limit_('mbr:' + hp, 60, 600)) return out_({ ok: false, err: 'batas' });
+      const c = readCfg_() || {}, mi = member_(hp, rows_(), c);
+      const m = c.member || {}, rf = c.ref || {};
+      return out_({ ok: true, member: !!m.on, n: mi.n, nilai: Number(m.nilai) || 0, teks: String(m.teks || ''),
+        progress: mi.progress, avail: mi.avail, selesai: mi.selesai, refOn: !!rf.on, code: mi.code, credit: mi.credit,
+        first: mi.first, refDiskon: Number(rf.diskon) || 0, refBonus: Number(rf.bonus) || 0 });
+    }
+
+    if (a === 'cekvoucher') {
+      const hp = cleanHp_(p.hp);
+      if (!limit_('vc:' + (hp || 'anon'), 30, 600)) return out_({ ok: false, err: 'batas' });
+      const v = voucherCek_(String(p.kode || ''), Math.max(0, Number(p.sub) || 0), hp, rows_(), readCfg_() || {});
+      return out_(v.ok ? { ok: true, kode: v.kode, disc: v.disc } : { ok: false, err: 'voucher', msg: v.msg });
+    }
+
+    if (a === 'cekref') {
+      const rc = String(p.ref || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+      if (!limit_('rf:menit', 120, 60)) return out_({ ok: false, err: 'batas' });
+      const h = rc ? refHp_(rc) : '';
+      return out_({ ok: !!h, nama: h ? refNama_(h) : '' });
+    }
+
+    if (a === 'galeri') {
+      const list = rows_();
+      const rated = list.filter(function (r) { return Number(r.rating) > 0; });
+      const avg = rated.length ? rated.reduce(function (t, r) { return t + Number(r.rating); }, 0) / rated.length : 0;
+      const items = list.filter(function (r) { return String(r.hasil || '') && String(r.tampil || 'ya') !== 'tidak'; })
+        .reverse().slice(0, 40).map(function (r) {
+          const w = r.update instanceof Date ? r.update : new Date(r.waktu);
+          return { id: String(r.hasil), rating: Number(r.rating) || 0, ulasan: String(r.ulasan || '').slice(0, 300),
+            nama: String(r.nama || '').split(' ')[0], waktu: isNaN(w) ? '' : w.toISOString() };
+        });
+      const ul = rated.filter(function (r) { return String(r.ulasan || '').trim() && String(r.tampil || 'ya') !== 'tidak'; }).reverse().slice(0, 20)
+        .map(function (r) { return { rating: Number(r.rating), ulasan: String(r.ulasan).slice(0, 300), nama: String(r.nama || '').split(' ')[0] }; });
+      return out_({ ok: true, items: items, ulasan: ul, avg: Math.round(avg * 10) / 10, n: rated.length });
+    }
+
+    if (a === 'ulas') {
+      const hp = cleanHp_(p.hp), kode = String(p.kode || '');
+      const r = rows_().filter(function (x) { return x.kode === kode && x.hp === hp; })[0];
+      if (!r) return out_({ ok: false, err: 'tidak ada' });
+      if (String(r.status) !== STATUSES[4]) return out_({ ok: false, err: 'belum' });
+      if (waOn_() && !vOk_(hp, p.vt)) return out_({ ok: false, err: 'verif' });
+      if (!limit_('ul:' + hp, 10, 3600)) return out_({ ok: false, err: 'batas' });
+      const n = Math.max(1, Math.min(5, Math.round(Number(p.rating) || 0)));
+      const s = sheet_();
+      s.getRange(r.row, col_('rating')).setValue(n);
+      s.getRange(r.row, col_('ulasan')).setValue(String(p.ulasan || '').trim().slice(0, 300));
+      return out_({ ok: true });
+    }
+
+    if (a === 'hasil') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      const r = rows_().filter(function (x) { return x.kode === String(p.kode || ''); })[0];
+      if (!r) return out_({ ok: false, err: 'tidak ada' });
+      const m = String(p.data || '').match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+\/=]+)$/);
+      if (!m || m[2].length > 4000000) return out_({ ok: false, err: 'data' });
+      const blob = Utilities.newBlob(Utilities.base64Decode(m[2]), 'image/' + m[1], 'hasil-' + r.kode + '.' + (m[1] === 'jpeg' ? 'jpg' : m[1]));
+      const file = fotoFolder_().createFile(blob);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      const s = sheet_();
+      s.getRange(r.row, col_('hasil')).setValue(file.getId());
+      s.getRange(r.row, col_('tampil')).setValue('ya');
+      return out_({ ok: true, id: file.getId() });
+    }
+
+    if (a === 'tampil') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      const r = rows_().filter(function (x) { return x.kode === String(p.kode || ''); })[0];
+      if (!r) return out_({ ok: false, err: 'tidak ada' });
+      const v = p.tampil === 'hapus' ? '' : (p.tampil ? 'ya' : 'tidak');
+      const s = sheet_();
+      if (p.tampil === 'hapus') s.getRange(r.row, col_('hasil')).setValue('');
+      s.getRange(r.row, col_('tampil')).setValue(v);
+      return out_({ ok: true });
+    }
+
+    if (a === 'ingatstat') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      return out_({ ok: true, on: ingatOn_(), hari: ingatHari_(), wa: waOn_() });
+    }
+
+    if (a === 'setingat') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      const props = PropertiesService.getScriptProperties();
+      const h = Math.max(1, Math.min(30, Math.round(Number(p.hari) || 7)));
+      props.setProperty('INGAT_HARI', String(h));
+      try {
+        ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'ingatUltah') ScriptApp.deleteTrigger(t); });
+        if (p.on) ScriptApp.newTrigger('ingatUltah').timeBased().everyDays(1).atHour(9).inTimezone('Asia/Makassar').create();
+      } catch (e) { return out_({ ok: false, err: 'izin', msg: String(e && e.message || e) }); }
+      if (p.on) props.setProperty('INGAT_ON', '1'); else props.deleteProperty('INGAT_ON');
+      return out_({ ok: true, on: ingatOn_(), hari: ingatHari_(), wa: waOn_() });
+    }
+
+    if (a === 'ingatjalan') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      return out_({ ok: true, hasil: ingatKirim_(!p.kirim) });
     }
 
     if (a === 'mine') {
@@ -680,3 +812,127 @@ function chat_(p) {
   return out_({ ok: false, err: 'ai', msg: String(last).slice(0, 200) });
 }
 
+
+/* ===================== Promo, member, ajak teman, pengingat ulang tahun ===================== */
+function tglStr_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Makassar', 'yyyy-MM-dd');
+  return String(v || '').replace(/^'/, '');
+}
+
+const BULAN_ = ['januari', 'februari', 'maret', 'april', 'mei', 'juni', 'juli', 'agustus', 'september', 'oktober', 'november', 'desember'];
+/** Tanggal ambil pesanan (yyyy-MM-dd): dari kolom tgl, atau dibaca dari teks "12 Desember 2026". */
+function tglOf_(r) {
+  const t = tglStr_(r.tgl);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  const m = String(r.ambil || '').toLowerCase().match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/);
+  if (!m) return '';
+  const b = BULAN_.indexOf(m[2]);
+  if (b < 0) return '';
+  return m[3] + '-' + String(b + 1).padStart(2, '0') + '-' + String(m[1]).padStart(2, '0');
+}
+
+function refCode_(hp) {
+  const d = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, 'chocofun13:' + hp);
+  return 'CF' + d.slice(0, 3).map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('').toUpperCase();
+}
+
+/** Cari nomor HP pelanggan pemilik kode ajak teman. */
+function refHp_(code) {
+  const c = CacheService.getScriptCache();
+  const hit = c.get('ref:' + code);
+  if (hit) return hit;
+  const v = custSheet_().getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) {
+    const hp = cleanHp_(v[i][0]);
+    if (hp && refCode_(hp) === code) { c.put('ref:' + code, hp, 21600); return hp; }
+  }
+  return '';
+}
+function refNama_(hp) {
+  const v = custSheet_().getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) if (cleanHp_(v[i][0]) === hp) return String(v[i][1] || '').split(' ')[0];
+  return '';
+}
+
+/** Status member (stempel), hadiah, dan saldo ajak teman untuk satu pelanggan. */
+function member_(hp, list, c) {
+  const m = c.member || {}, rf = c.ref || {};
+  const N = Math.max(2, Math.round(Number(m.n) || 5));
+  const mine = list.filter(function (r) { return r.hp === hp; });
+  const aktif = mine.filter(function (r) { return String(r.status) !== STATUSES[5]; });
+  const selesai = mine.filter(function (r) { return String(r.status) === STATUSES[4]; }).length;
+  const used = aktif.filter(function (r) { return String(r.hadiah || ''); }).length;
+  const avail = m.on ? Math.max(0, Math.floor(selesai / N) - used) : 0;
+  const code = refCode_(hp);
+  const earned = rf.on ? list.filter(function (r) { return String(r.ref || '') === code && String(r.status) === STATUSES[4]; }).length * (Number(rf.bonus) || 0) : 0;
+  const usedK = aktif.reduce(function (t, r) { return t + (Number(r.kredit) || 0); }, 0);
+  return { n: N, selesai: selesai, progress: selesai % N, avail: avail, code: code,
+    credit: Math.max(0, earned - usedK), first: aktif.length === 0 };
+}
+
+/** Periksa kode voucher. Voucher diatur pemilik di tab Promo (disimpan di pengaturan). */
+function voucherCek_(kode, sub, hp, list, c) {
+  kode = String(kode || '').trim().toUpperCase();
+  const vs = Array.isArray(c.vouchers) ? c.vouchers : [];
+  const v = vs.filter(function (x) { return x && String(x.k || '').toUpperCase() === kode; })[0];
+  if (!kode || !v || v.on === false) return { ok: false, msg: 'Kode voucher tidak ditemukan.' };
+  const today = Utilities.formatDate(new Date(), 'Asia/Makassar', 'yyyy-MM-dd');
+  if (v.exp && today > String(v.exp)) return { ok: false, msg: 'Voucher sudah kedaluwarsa.' };
+  if (Number(v.min) > 0 && sub < Number(v.min)) return { ok: false, msg: 'Voucher berlaku untuk belanja minimal ' + rpTxt_(v.min) + '.' };
+  const aktif = list.filter(function (r) { return String(r.status) !== STATUSES[5]; });
+  if (hp) {
+    if (v.first && aktif.some(function (r) { return r.hp === hp; })) return { ok: false, msg: 'Voucher ini khusus pesanan pertama.' };
+    if (aktif.some(function (r) { return r.hp === hp && String(r.voucher || '').toUpperCase() === kode; })) return { ok: false, msg: 'Voucher ini sudah pernah kamu pakai.' };
+  }
+  if (Number(v.kuota) > 0 && aktif.filter(function (r) { return String(r.voucher || '').toUpperCase() === kode; }).length >= Number(v.kuota)) return { ok: false, msg: 'Kuota voucher sudah habis.' };
+  let disc = v.t === '%' ? Math.round(sub * (Number(v.v) || 0) / 100) : (Number(v.v) || 0);
+  if (v.t === '%' && Number(v.maks) > 0) disc = Math.min(disc, Number(v.maks));
+  disc = Math.max(0, Math.min(disc, sub));
+  return { ok: true, kode: kode, disc: disc };
+}
+
+function ingatOn_() { return PropertiesService.getScriptProperties().getProperty('INGAT_ON') === '1'; }
+function ingatHari_() { return Number(PropertiesService.getScriptProperties().getProperty('INGAT_HARI')) || 7; }
+
+/** Dijalankan otomatis tiap hari pukul 09.00 (dipasang dari tab Promo). */
+function ingatUltah() {
+  if (!ingatOn_()) return;
+  const lock = LockService.getScriptLock();
+  try { lock.waitLock(30000); } catch (e) { return; }
+  try { ingatKirim_(false); } finally { lock.releaseLock(); }
+}
+
+/** Kirim WhatsApp pengingat ke pelanggan yang tanggal pesanannya tahun lalu jatuh H-n dari hari ini. */
+function ingatKirim_(cekSaja) {
+  if (!waOn_()) return { terkirim: 0, calon: 0, info: 'WhatsApp (Fonnte) belum aktif' };
+  const H = ingatHari_();
+  const tgt = new Date(Date.now() + H * 864e5);
+  const md = Utilities.formatDate(tgt, 'Asia/Makassar', 'MM-dd');
+  const yr = Number(Utilities.formatDate(tgt, 'Asia/Makassar', 'yyyy'));
+  const c = readCfg_() || {};
+  const list = rows_();
+  const baru = Date.now() - 45 * 864e5;
+  const sudah = {};
+  list.forEach(function (r) { if (String(r.ingat || '') === String(yr)) sudah[r.hp] = 1; });
+  let n = 0, calon = 0;
+  const s = sheet_();
+  for (let i = list.length - 1; i >= 0; i--) {
+    const r = list[i];
+    if (String(r.status) !== STATUSES[4] || sudah[r.hp] || r.hp === REVIEW_HP || !/^08\d{8,12}$/.test(r.hp)) continue;
+    const t = tglOf_(r);
+    if (!t || t.slice(5) !== md || Number(t.slice(0, 4)) >= yr) continue;
+    if (list.some(function (x) { return x.hp === r.hp && new Date(x.waktu).getTime() > baru; })) continue;
+    calon++; sudah[r.hp] = 1;
+    if (cekSaja) continue;
+    const tglTxt = Number(t.slice(8)) + ' ' + BULAN_[Number(t.slice(5, 7)) - 1].replace(/^./, function (x) { return x.toUpperCase(); });
+    const v = String(c.ingatVoucher || '').trim();
+    const msg = 'Halo Kak ' + String(r.nama || '').split(' ')[0] + ' 👋\n' +
+      'Tahun lalu tanggal ' + tglTxt + ', Kakak merayakan momen spesial bersama kue Chocofun13 🎂\n' +
+      'Sebentar lagi tanggal itu datang lagi! Yuk pesan lebih awal supaya dapat jadwal yang pas:\nhttps://orderchocofun13.com' +
+      (v ? '\n\nPakai kode voucher *' + v + '* untuk potongan khusus ya 🎁' : '') + '\n\n— Chocofun13';
+    const j = waSend_(r.hp, msg);
+    if (j.status) { n++; s.getRange(r.row, col_('ingat')).setValue(String(yr)); }
+    Utilities.sleep(1500);
+  }
+  return { terkirim: n, calon: calon, tanggal: md, hari: H };
+}
