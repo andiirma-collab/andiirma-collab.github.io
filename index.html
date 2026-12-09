@@ -394,6 +394,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="step" data-pane="pesanan">
       <h3>Pesanan masuk <span id="oNew" class="badge hide"></span></h3>
       <div id="oSoon" class="soon hide" role="status"></div>
+      <button type="button" class="btn hide" id="prBtn" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;min-height:56px;font-size:18px;box-shadow:0 10px 30px -8px #0006"></button>
       <p id="oOrdNote">Memuat pesanan…</p>
       <div class="mini" style="margin:0 0 10px"><button type="button" class="btn ghost" id="oRefresh">Muat ulang</button></div>
       <div class="ocari">
@@ -481,6 +482,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <h3>Printer struk</h3>
       <p>Struk bisa dicetak dari tombol 🖨️ di setiap pesanan. Pengaturan ini tersimpan di perangkat ini saja.</p>
       <div style="display:grid;gap:10px;max-width:560px">
+        <label class="fl"><span>Cara mencetak</span><select id="stMode"><option value="rawbt">Aplikasi RawBT (langsung ke printer, disarankan)</option><option value="dialog">Menu cetak Android</option></select></label>
         <label class="fl"><span>Lebar kertas</span><select id="stW"><option value="58">58 mm (printer kasir kecil)</option><option value="80">80 mm</option></select></label>
         <label style="display:flex;gap:8px;align-items:center;font-weight:800;min-height:44px"><input type="checkbox" id="stAuto" style="width:22px;height:22px"> Cetak struk otomatis saat pesanan baru masuk</label>
         <div class="mini"><button type="button" class="btn" id="stBle">🔵 Hubungkan printer Bluetooth</button><button type="button" class="btn ghost" id="stTest">Cetak struk contoh</button></div>
@@ -1906,17 +1908,17 @@ function soonCheck(){const now=Date.now(),list=oList.filter(o=>o.status!==BATAL&
 setInterval(()=>{if(!$('owner').classList.contains('hide')&&oList.length)soonCheck()},60000);
 $('oIngat2').addEventListener('click',()=>{ingat2On=!ingat2On;store.set('kue-ingat2',ingat2On);soundUI();if(ingat2On)sayText('Pengingat dua jam sebelum pengambilan aktif.')});
 /* ---------- struk: cetak manual, otomatis, printer Bluetooth ---------- */
-let STRUK=Object.assign({w:58,auto:false},store.get('kue-struk')||{}),BLE=null;
+let STRUK=Object.assign({w:58,auto:false,mode:'rawbt'},store.get('kue-struk')||{}),BLE=null;
 const strukSave=()=>store.set('kue-struk',STRUK);
-function strukLines(o){const W=STRUK.w==80?48:32,ln='-'.repeat(W),pad=(a,b)=>{a=String(a);b=String(b);const n=W-b.length;return (a.length>n-1?a.slice(0,n-1):a).padEnd(n)+b};
+function strukLines(o,dlg){const W=dlg?(STRUK.w==80?36:24):(STRUK.w==80?48:32),ln='-'.repeat(W),pad=(a,b)=>{a=String(a);b=String(b);const n=W-b.length;return (a.length>n-1?a.slice(0,n-1):a).padEnd(n)+b};
   const wrap=t=>{const out=[];for(const p of String(t).split('\n')){let x=p;while(x.length>W){let i=x.lastIndexOf(' ',W);if(i<W/2)i=W;out.push(x.slice(0,i));x=x.slice(i).trimStart()}out.push(x)}return out};
   const R=String(o.rincian||'').split('\n').map(x=>x.trim()),body=R.filter(x=>x&&!/^(Pesanan (Kue|Katalog)|Nama:|No HP:|TOTAL|Pembayaran|Mohon info)/.test(x)&&!/^- /.test(x)),items=R.filter(x=>/^- /.test(x)).map(x=>{const m=x.slice(2).match(/^(.*):\s*(-?Rp.*|dikonfirmasi)$/i);return m?pad(m[1],m[2].replace(/\s/g,'')):x.slice(2)});
   const w=new Date(o.waktu);
   return {head:['CHOCOFUN13','Cake & Buket Makassar'],lines:[ln,pad('No',o.kode),pad('Pesan',isNaN(w)?'-':w.toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})),pad('Nama',(o.nama||'-').slice(0,W-8)),pad('HP',o.hp||'-'),ln,...body.flatMap(wrap),ln,...items.flatMap(wrap),ln],
     total:pad('TOTAL',rp(+o.total||0).replace(/\s/g,'')),foot:[o.bayar?'Pembayaran: '+o.bayar:'Status: '+o.status,'','Terima kasih!','orderchocofun13.com']}}
 function strukPrintDialog(list){const fr=document.createElement('iframe');fr.setAttribute('aria-hidden','true');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
-  const mm=STRUK.w==80?72:48,html=list.map(o=>{const L=strukLines(o);return `<section><h1>${L.head[0]}</h1><p class="c">${L.head[1]}</p><pre>${esc(L.lines.join('\n'))}</pre><pre class="t">${esc(L.total)}</pre><pre class="c">${esc(L.foot.join('\n'))}</pre></section>`}).join('');
-  const d=fr.contentDocument;d.open();d.write(`<!doctype html><html><head><meta charset="utf-8"><title>Struk</title><style>@page{size:${STRUK.w}mm auto;margin:2mm}body{margin:0;width:${mm}mm;font:11px/1.35 'Courier New',monospace;color:#000}h1{font-size:16px;text-align:center;margin:0}.c{text-align:center;margin:0}pre{margin:0;white-space:pre-wrap;font:inherit}.t{font-weight:bold;font-size:13px}section{page-break-after:always;padding-bottom:6mm}</style></head><body>${html}</body></html>`);d.close();
+  const mm=STRUK.w==80?72:48,html=list.map(o=>{const L=strukLines(o,1);return `<section><h1>${L.head[0]}</h1><p class="c">${L.head[1]}</p><pre>${esc(L.lines.join('\n'))}</pre><pre class="t">${esc(L.total)}</pre><pre class="c">${esc(L.foot.join('\n'))}</pre></section>`}).join('');
+  const d=fr.contentDocument;d.open();d.write(`<!doctype html><html><head><meta charset="utf-8"><title>Struk</title><style>@page{size:${STRUK.w}mm auto;margin:0 1mm}*{color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;width:${mm}mm;font:700 ${(mm/(STRUK.w==80?36:24))*3.78*1.62}px/1.3 'Courier New',Courier,monospace;letter-spacing:0;text-rendering:geometricPrecision}h1{font:900 22px/1.2 Arial,Helvetica,sans-serif;text-align:center;margin:0}.c{text-align:center;margin:0}pre{margin:0;white-space:pre-wrap;font:inherit}.t{font-weight:900}section{page-break-after:always;padding-bottom:6mm}</style></head><body>${html}</body></html>`);d.close();
   setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){}setTimeout(()=>fr.remove(),60000)},250)}
 const BLE_SV=['000018f0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','0000ff00-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','0000fee7-0000-1000-8000-00805f9b34fb'];
 async function bleConnect(){const m=$('stMsg');if(!navigator.bluetooth){m.textContent='Perangkat/browser ini belum mendukung printer Bluetooth langsung. Pakai menu cetak Android.';return}
@@ -1926,16 +1928,25 @@ async function bleConnect(){const m=$('stMsg');if(!navigator.bluetooth){m.textCo
     BLE={dev,ch};dev.addEventListener('gattserverdisconnected',()=>{BLE=null;bleUI()});bleUI();m.textContent='Printer '+(dev.name||'')+' terhubung ✅'}
   catch(e){m.textContent=e&&e.name==='NotFoundError'?'Tidak ada printer yang dipilih.':'Gagal terhubung ke printer. Pastikan printer menyala dan Bluetooth aktif.'}}
 function bleUI(){$('stBle').textContent=BLE?'🔵 Printer terhubung: '+(BLE.dev.name||'Bluetooth'):'🔵 Hubungkan printer Bluetooth'}
-async function blePrint(list){const enc=t=>Array.from(String(t).normalize('NFKD').replace(/[^\x20-\x7E\n]/g,''),ch=>ch.charCodeAt(0));const E=[27,64],C=[27,97,1],Lf=[27,97,0],B1=[27,69,1],B0=[27,69,0],D2=[29,33,17],D0=[29,33,0];
+function escpos(list){const enc=t=>Array.from(String(t).normalize('NFKD').replace(/[^\x20-\x7E\n]/g,''),ch=>ch.charCodeAt(0));const E=[27,64],C=[27,97,1],Lf=[27,97,0],B1=[27,69,1],B0=[27,69,0],D2=[29,33,17],D0=[29,33,0];
   let b=[...E];for(const o of list){const L=strukLines(o);b.push(...C,...D2,...enc(L.head[0]+'\n'),...D0,...enc(L.head[1]+'\n'),...Lf,...enc(L.lines.join('\n')+'\n'),...B1,...enc(L.total+'\n'),...B0,...C,...enc(L.foot.join('\n')+'\n\n\n\n'),...Lf,29,86,66,0)}
-  const data=new Uint8Array(b),wr=BLE.ch.properties.writeWithoutResponse?(x=>BLE.ch.writeValueWithoutResponse(x)):(x=>BLE.ch.writeValue(x));
+  return new Uint8Array(b)}
+async function blePrint(list){const data=escpos(list),wr=BLE.ch.properties.writeWithoutResponse?(x=>BLE.ch.writeValueWithoutResponse(x)):(x=>BLE.ch.writeValue(x));
   for(let i=0;i<data.length;i+=100){await wr(data.slice(i,i+100));await new Promise(r=>setTimeout(r,25))}}
-async function printStruk(list){if(BLE){try{await blePrint(list);return}catch(e){BLE=null;bleUI();$('stMsg').textContent='Sambungan printer terputus. Struk dibuka lewat menu cetak.'}}strukPrintDialog(list)}
-function strukAuto(baru){printStruk(baru);notify(baru.length===1?'Struk pesanan baru dicetak':'Struk '+baru.length+' pesanan baru dicetak')}
+function rawbtPrint(list){const d=escpos(list);let bin='';for(let i=0;i<d.length;i++)bin+=String.fromCharCode(d[i]);
+  const u='intent:base64,'+btoa(bin)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';
+  const a=document.createElement('a');a.href=u;a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+async function printStruk(list,auto){if(BLE){try{await blePrint(list);return}catch(e){BLE=null;bleUI();$('stMsg').textContent='Sambungan printer terputus.'}}
+  if(STRUK.mode==='rawbt'){if(auto)prPending(list);else rawbtPrint(list);return}
+  strukPrintDialog(list)}
+let PR_Q=[],PR_T;function prPending(list){PR_Q=PR_Q.concat(list);const b=$('prBtn');try{rawbtPrint(list)}catch(e){}b.textContent=`🖨️ Struk belum keluar? Tekan untuk cetak (${PR_Q.length})`;b.classList.remove('hide');clearTimeout(PR_T);PR_T=setTimeout(()=>{PR_Q=[];b.classList.add('hide')},90000)}
+function strukAuto(baru){printStruk(baru,1);notify(baru.length===1?'Struk pesanan baru dicetak':'Struk '+baru.length+' pesanan baru dicetak')}
+$('stMode').value=STRUK.mode||'rawbt';$('stMode').addEventListener('change',e=>{STRUK.mode=e.target.value;strukSave();$('stMsg').textContent=STRUK.mode==='rawbt'?'Pasang aplikasi RawBT, sambungkan printer di sana, lalu tekan Cetak struk contoh.':''});
 $('stW').value=String(STRUK.w);$('stAuto').checked=!!STRUK.auto;
 $('stW').addEventListener('change',e=>{STRUK.w=+e.target.value;strukSave()});
 $('stAuto').addEventListener('change',e=>{STRUK.auto=e.target.checked;strukSave();$('stMsg').textContent=STRUK.auto?'Aktif. Biarkan aplikasi owner tetap terbuka (layar menyala) agar pesanan baru langsung dicetak.':''});
 $('stBle').addEventListener('click',bleConnect);
+$('prBtn').addEventListener('click',()=>{const l=PR_Q.length?PR_Q:[];PR_Q=[];$('prBtn').classList.add('hide');if(l.length)rawbtPrint(l)});
 $('stTest').addEventListener('click',()=>printStruk([{kode:'KUE-CONTOH-0001',waktu:new Date().toISOString(),nama:'Contoh Pelanggan',hp:'081234567890',status:STATUSES[0],bayar:'',total:165000,rincian:'Bentuk: bulat\nUkuran: 16 cm\nTema topper: Dinosaurus\nTulisan: Happy Birthday Raka\nTanggal: Sabtu, 12 Desember 2026, jam 10:00\nPengambilan: Ambil di cabang Borong\n- Kue bulat 16 cm: Rp 140.000\n- Topper: Rp 20.000\n- Lilin angka: Rp 5.000\nTOTAL: Rp 165.000'}]));
 $('oOrders').addEventListener('click',e=>{const b=e.target.closest('button[data-struk]');if(!b)return;const o=oList.find(x=>x.kode===b.dataset.struk);if(o)printStruk([o])});
 /* owner: report */
