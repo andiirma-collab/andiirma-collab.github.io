@@ -1435,11 +1435,11 @@ function sendOrder(code,txt,c,ex){ex=ex||{};
 $('copyBtn').addEventListener('click',()=>{navigator.clipboard.writeText($('doneTxt').textContent).then(()=>$('copyBtn').textContent='Tersalin',()=>$('copyBtn').textContent='Tekan lama teks di atas untuk menyalin')});
 $('closeDone').addEventListener('click',()=>$('done').classList.add('hide'));
 /* ---------- checkout: tambahan, ongkir zona, voucher, member, ajak teman ---------- */
-const ADDONS=(Array.isArray(CFG.addons)?CFG.addons:[]).filter(a=>a&&String(a.n||'').trim()&&a.on!==false).map((a,i)=>({id:String(a.id||'a'+i),n:String(a.n).trim().slice(0,40),p:num(a.p)||0}));
+const ADDONS=(Array.isArray(CFG.addons)?CFG.addons:[]).filter(a=>a&&String(a.n||'').trim()&&a.on!==false).map((a,i)=>({id:String(a.id||'a'+i),n:String(a.n).trim().slice(0,40),p:num(a.p)||0,ket:String(a.ket||'').trim().slice(0,60)}));
 const ZONES=(Array.isArray(CFG.ongkir)?CFG.ongkir:[]).filter(z=>z&&String(z.n||'').trim()).map(z=>({n:String(z.n).trim().slice(0,40),p:num(z.p)||0}));
 const VOUCH=(Array.isArray(CFG.vouchers)?CFG.vouchers:[]).filter(v=>v&&v.k&&v.on!==false);
 const BULAN=['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
-let MEM=null,REFOK=false,REFNAMA='',CX={add:new Set(),zona:'',v:null,hadiah:false,kredit:false};
+let MEM=null,REFOK=false,REFNAMA='',CX={add:new Set(),addTxt:{},zona:'',v:null,hadiah:false,kredit:false};
 const REF=(()=>{try{const q=new URLSearchParams(location.search).get('ref');if(q&&/^CF[0-9A-F]{6}$/i.test(q))store.set('kue-ref',q.toUpperCase())}catch(e){}return store.get('kue-ref')||''})();
 setTimeout(()=>{if(API&&REF)api({action:'cekref',ref:REF}).then(j=>{REFOK=true;REFNAMA=j.nama||''}).catch(()=>{})},0);
 function tglISO(t){const m=String(t).toLowerCase().match(/tanggal:[^\n]*?(\d{1,2})\s+([a-z]+)\s+(\d{4})/);if(!m)return '';const b=BULAN.indexOf(m[2]);return b<0?'':`${m[3]}-${String(b+1).padStart(2,'0')}-${m[1].padStart(2,'0')}`}
@@ -1453,10 +1453,10 @@ function cxCalc(c,ship){
   const disc=Math.min(sub,vd+hd+rd),kr=CX.kredit&&MEM?Math.max(0,Math.min(MEM.credit,sub-disc)):0;
   return {ad,z,antar,sub,vd,hd,rd,kr,total:Math.max(0,sub-disc-kr)}}
 const stampHtml=M=>`<span class="stamps" aria-label="${M.progress} dari ${M.n} stempel">${Array.from({length:M.n},(_,i)=>`<i class="${i<M.progress?'on':''}"></i>`).join('')}</span><small>${M.progress}/${M.n} pesanan selesai${M.avail>0?` · <b>${M.avail} hadiah siap dipakai 🎁</b>`:''}</small>`;
-function cxOpen(){CX={add:new Set(),zona:'',v:null,hadiah:false,kredit:false};cxRender();
+function cxOpen(){CX={add:new Set(),addTxt:{},zona:'',v:null,hadiah:false,kredit:false};cxRender();
   const u=store.get('kue-user')||{};if(API&&u.phone)api({action:'member',hp:u.phone}).then(j=>{MEM=j;cxRender()}).catch(()=>{})}
 function cxRender(){if(!pendingOrder)return;const {txt,c}=pendingOrder,k=cxCalc(c,shipOfTxt(txt));let h='';
-  if(ADDONS.length)h+=`<div class="sub">Tambahan untuk pesananmu</div><div class="cxadd">${ADDONS.map(a=>`<label class="ck"><input type="checkbox" data-add="${esc(a.id)}"${CX.add.has(a.id)?' checked':''}><span>${esc(a.n)}</span><b class="price">+${rp(a.p)}</b></label>`).join('')}</div>`;
+  if(ADDONS.length)h+=`<div class="sub">Tambahan untuk pesananmu</div><div class="cxadd">${ADDONS.map(a=>`<label class="ck"><input type="checkbox" data-add="${esc(a.id)}"${CX.add.has(a.id)?' checked':''}><span>${esc(a.n)}</span><b class="price">+${rp(a.p)}</b></label>${a.ket&&CX.add.has(a.id)?`<label class="fl addket"><span>${esc(a.ket)} <b style="color:#c0392b">*</b></span><input data-addtxt="${esc(a.id)}" maxlength="60" value="${esc((CX.addTxt||{})[a.id]||'')}" placeholder="Ketik di sini"></label>`:''}`).join('')}</div>`;
   if(k.antar&&ZONES.length)h+=`<label class="fl"><span>Zona antar (ongkir) <b style="color:#c0392b">*</b></span><select id="cxZona"><option value="">Pilih zona / kecamatan…</option>${ZONES.map(z=>`<option value="${esc(z.n)}"${z.n===CX.zona?' selected':''}>${esc(z.n)} – ${z.p?rp(z.p):'gratis'}</option>`).join('')}</select></label>`;
   if(VOUCH.length)h+=`<div class="sub">Kode voucher</div><div class="addrow"><input id="cxV" placeholder="Masukkan kode voucher" autocapitalize="characters" value="${esc(CX.v?CX.v.kode:'')}"${CX.v?' disabled':''}><button type="button" class="btn ghost" id="cxVBtn">${CX.v?'Hapus':'Pakai'}</button></div><small id="cxVMsg" class="cxmsg">${CX.v?'✅ Voucher '+esc(CX.v.kode)+' dipakai':''}</small>`;
   if(MEM&&MEM.member)h+=`<div class="cxmem"><b>⭐ Member Chocofun13</b>${stampHtml(MEM)}${MEM.avail>0?`<label class="ck"><input type="checkbox" id="cxHadiah"${CX.hadiah?' checked':''}><span>Pakai hadiah: ${esc(MEM.teks||'potongan member')} (−${rp(MEM.nilai)})</span></label>`:`<small>${MEM.n-MEM.progress} pesanan selesai lagi untuk dapat hadiah${MEM.teks?': '+esc(MEM.teks):''}.</small>`}</div>`;
@@ -1465,7 +1465,8 @@ function cxRender(){if(!pendingOrder)return;const {txt,c}=pendingOrder,k=cxCalc(
   const rows=[['Subtotal',c.total],...k.ad.map(a=>[a.n,a.p]),k.z?['Ongkir '+k.z.n,k.z.p]:null,k.vd?['Voucher '+CX.v.kode,-k.vd]:null,k.hd?['Hadiah member',-k.hd]:null,k.rd?['Diskon teman baru',-k.rd]:null,k.kr?['Saldo ajak teman',-k.kr]:null].filter(Boolean);
   if(rows.length>1||ADDONS.length||VOUCH.length||ZONES.length)h+=`<table class="cxsum">${rows.map(([n,p])=>`<tr><td>${esc(n)}</td><td class="price">${p<0?'−'+rp(-p):rp(p)}</td></tr>`).join('')}<tr class="grand"><td>Total bayar</td><td class="price">${rp(k.total)}${c.tbd?' +':''}</td></tr></table>`;
   h+='<p class="err" id="cxErr"></p>';$('cx').innerHTML=h}
-$('cx').addEventListener('change',e=>{const el=e.target;if(el.dataset.add){el.checked?CX.add.add(el.dataset.add):CX.add.delete(el.dataset.add)}else if(el.id==='cxZona')CX.zona=el.value;else if(el.id==='cxHadiah')CX.hadiah=el.checked;else if(el.id==='cxKredit')CX.kredit=el.checked;else return;cxRender()});
+$('cx').addEventListener('input',e=>{const el=e.target;if(el.dataset.addtxt!=null){CX.addTxt=CX.addTxt||{};CX.addTxt[el.dataset.addtxt]=el.value.trim()}});
+$('cx').addEventListener('change',e=>{const el=e.target;if(el.dataset.addtxt!=null)return;if(el.dataset.add){el.checked?CX.add.add(el.dataset.add):CX.add.delete(el.dataset.add)}else if(el.id==='cxZona')CX.zona=el.value;else if(el.id==='cxHadiah')CX.hadiah=el.checked;else if(el.id==='cxKredit')CX.kredit=el.checked;else return;cxRender()});
 $('cx').addEventListener('click',async e=>{if(e.target.id!=='cxVBtn')return;if(CX.v){CX.v=null;cxRender();return}
   const code=$('cxV').value.trim().toUpperCase(),m=$('cxVMsg');if(!code){m.textContent='Isi kode voucher.';return}
   const def=VOUCH.find(v=>String(v.k).toUpperCase()===code);if(!def){m.textContent='Kode voucher tidak ditemukan.';return}
@@ -1475,8 +1476,9 @@ $('cx').addEventListener('click',async e=>{if(e.target.id!=='cxVBtn')return;if(C
   if(API){m.textContent='Memeriksa voucher…';const u=store.get('kue-user')||{};try{await api({action:'cekvoucher',kode:code,sub,hp:u.phone||''})}catch(er){m.textContent=er&&er.msg?er.msg:'Voucher belum bisa dipakai. Coba lagi.';return}}
   CX.v={kode:code,def};cxRender()});
 function cxFinal(txt,c){const k=cxCalc(c,shipOfTxt(txt));
+  {const miss=k.ad.find(a=>a.ket&&!((CX.addTxt||{})[a.id]||'').trim());if(miss)return {err:`Isi "${miss.ket}" untuk ${miss.n}.`}}
   if(k.antar&&ZONES.length&&!k.z)return {err:'Pilih zona antar untuk menghitung ongkir.'};
-  const extra=[...k.ad.map(a=>`- Tambahan ${a.n}: ${rp(a.p)}`),k.z?`- Ongkir (${k.z.n}): ${rp(k.z.p)}`:'',k.vd?`- Voucher ${CX.v.kode}: -${rp(k.vd)}`:'',k.hd?`- Hadiah member${MEM.teks?' ('+MEM.teks+')':''}: -${rp(k.hd)}`:'',k.rd?`- Diskon teman baru (${REF}): -${rp(k.rd)}`:'',k.kr?`- Saldo ajak teman: -${rp(k.kr)}`:''].filter(Boolean);
+  const extra=[...k.ad.map(a=>`- Tambahan ${a.n}${a.ket&&(CX.addTxt||{})[a.id]?' ('+a.ket+': '+CX.addTxt[a.id]+')':''}: ${rp(a.p)}`),k.z?`- Ongkir (${k.z.n}): ${rp(k.z.p)}`:'',k.vd?`- Voucher ${CX.v.kode}: -${rp(k.vd)}`:'',k.hd?`- Hadiah member${MEM.teks?' ('+MEM.teks+')':''}: -${rp(k.hd)}`:'',k.rd?`- Diskon teman baru (${REF}): -${rp(k.rd)}`:'',k.kr?`- Saldo ajak teman: -${rp(k.kr)}`:''].filter(Boolean);
   const t2=txt.replace(/^TOTAL: .*$/m,()=>[...extra,`TOTAL: ${rp(k.total)}${c.tbd?' + item yang dikonfirmasi admin':''}`].join('\n'));
   return {txt:t2,c:Object.assign({},c,{total:k.total}),ex:{re:RE_PENDING,sub:k.sub,voucher:CX.v?CX.v.kode:'',hadiah:!!k.hd,kredit:k.kr,ref:REFOK?REF:'',tgl:tglISO(txt)}}}
 /* member & ajak teman di "Pesanan saya" */
@@ -1815,7 +1817,7 @@ function renderPromo(){promoInit();renderAnnOwn();const lf=(l,x)=>`<label class=
   const M=OWN.member,Rf=OWN.ref;
   $('pmM').innerHTML=`${ck('member',0,'on',M.on,'Aktifkan member')}<label class="fl"><span>Jumlah pesanan selesai untuk 1 hadiah</span><input type="number" min="2" max="20" data-o="member" data-f="n" value="${num(M.n)||5}"></label><label class="fl"><span>Nilai hadiah (potongan Rp)</span><input type="number" min="0" step="1000" data-o="member" data-f="nilai" value="${num(M.nilai)||0}"></label><label class="fl"><span>Nama hadiah (tampil ke pelanggan)</span><input data-o="member" data-f="teks" maxlength="40" value="${esc(M.teks||'')}" placeholder="Misalnya: Gratis topper"></label>`;
   $('pmR').innerHTML=`${ck('ref',0,'on',Rf.on,'Aktifkan ajak teman')}<label class="fl"><span>Potongan untuk teman baru (Rp)</span><input type="number" min="0" step="1000" data-o="ref" data-f="diskon" value="${num(Rf.diskon)||0}"></label><label class="fl"><span>Saldo untuk pengajak per teman (Rp)</span><input type="number" min="0" step="1000" data-o="ref" data-f="bonus" value="${num(Rf.bonus)||0}"></label>`;
-  $('pmA').innerHTML=OWN.addons.map((a,i)=>`<div class="prow pline">${inp('addons',i,'n',a.n,'Nama, misal: Balon foil angka')}${inp('addons',i,'p',a.p,'Harga Rp','number')}${ck('addons',i,'on',a.on!==false,'Aktif')}<button type="button" class="btn ghost" data-del="addons" data-i="${i}">Hapus</button></div>`).join('')||'<p class="empty" style="margin:0">Belum ada pilihan tambahan.</p>';
+  $('pmA').innerHTML=OWN.addons.map((a,i)=>`<div class="prow pline pline3">${inp('addons',i,'n',a.n,'Nama, misal: Balon foil angka')}${inp('addons',i,'p',a.p,'Harga Rp','number')}${inp('addons',i,'ket',a.ket,'Pertanyaan ke pelanggan (opsional), misal: Angka/huruf balon')}${ck('addons',i,'on',a.on!==false,'Aktif')}<button type="button" class="btn ghost" data-del="addons" data-i="${i}">Hapus</button></div>`).join('')||'<p class="empty" style="margin:0">Belum ada pilihan tambahan.</p>';
   $('pmZ').innerHTML=OWN.ongkir.map((z,i)=>`<div class="prow pline">${inp('ongkir',i,'n',z.n,'Zona / kecamatan, misal: Tamalanrea')}${inp('ongkir',i,'p',z.p,'Ongkir Rp','number')}<button type="button" class="btn ghost" data-del="ongkir" data-i="${i}">Hapus</button></div>`).join('')||'<p class="empty" style="margin:0">Belum ada zona. Ongkir dikonfirmasi manual.</p>';
   $('ingV').value=OWN.ingatVoucher||''}
 function promoSet(el){const d=el.dataset,v=el.type==='checkbox'?el.checked:el.type==='number'?num(el.value)||0:el.value;
@@ -1830,7 +1832,7 @@ document.querySelectorAll('#owner [data-pane="promo"]').forEach(p=>p.addEventLis
   else if(b.dataset.del){OWN[b.dataset.del].splice(+b.dataset.i,1);renderPromo()}}));
 function promoClean(o){promoInit();
   o.vouchers=OWN.vouchers.filter(v=>v.k).map(v=>({k:String(v.k).toUpperCase().slice(0,20),t:v.t==='%'?'%':'rp',v:Math.min(v.t==='%'?100:1e8,num(v.v)||0),maks:num(v.maks)||0,min:num(v.min)||0,kuota:num(v.kuota)||0,exp:/^\d{4}-\d{2}-\d{2}$/.test(v.exp||'')?v.exp:'',first:!!v.first,on:v.on!==false})).slice(0,40);
-  o.addons=OWN.addons.filter(a=>String(a.n||'').trim()).map((a,i)=>({id:String(a.id||'a'+i).slice(0,20),n:String(a.n).trim().slice(0,40),p:num(a.p)||0,on:a.on!==false})).slice(0,30);
+  o.addons=OWN.addons.filter(a=>String(a.n||'').trim()).map((a,i)=>({id:String(a.id||'a'+i).slice(0,20),n:String(a.n).trim().slice(0,40),p:num(a.p)||0,ket:String(a.ket||'').trim().slice(0,60),on:a.on!==false})).slice(0,30);
   o.ongkir=OWN.ongkir.filter(z=>String(z.n||'').trim()).map(z=>({n:String(z.n).trim().slice(0,40),p:num(z.p)||0})).slice(0,60);
   o.member={on:!!OWN.member.on,n:Math.max(2,Math.min(20,num(OWN.member.n)||5)),nilai:num(OWN.member.nilai)||0,teks:String(OWN.member.teks||'').slice(0,40)};
   o.ref={on:!!OWN.ref.on,diskon:num(OWN.ref.diskon)||0,bonus:num(OWN.ref.bonus)||0};
@@ -2518,7 +2520,7 @@ body.zfull{overflow:hidden}
 .prow{border:2px solid var(--line);border-radius:16px;padding:10px;display:grid;gap:8px}
 .pgrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));align-items:end}
 .prow input,.prow select,.pform input{min-height:44px;padding:8px 10px}
-.pline{grid-template-columns:2fr 1fr auto auto;align-items:center}@media(max-width:600px){.pline{grid-template-columns:1fr 1fr}}
+.pline{grid-template-columns:2fr 1fr auto auto;align-items:center}.pline3{grid-template-columns:2fr 1fr 2fr auto auto}#cx .addket{margin:-2px 0 4px 12px}@media(max-width:600px){.pline{grid-template-columns:1fr 1fr}}
 .rdy{display:block;margin:2px 8px 0;padding:3px 8px;border-radius:999px;background:#fff3cd;color:#8a5a00;font-weight:800;font-size:12px;text-align:center}
 .rdyrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;font-size:13px}.rdyrow b{grid-column:1/-1}.rdyrow input,.rdyrow select{min-height:40px;padding:6px 8px;font-size:14px}
 #galBox{margin:0 0 16px;padding:14px;border-radius:20px;background:var(--card);border:2px solid var(--line)}
