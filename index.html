@@ -1210,7 +1210,7 @@ function rebuild(){
   const add=(g,m,y=0,part)=>{const o=new THREE.Mesh(g,m);o.position.y=y;o.castShadow=o.receiveShadow=true;if(part)o.userData.part=part;grp.add(o);return o};
   const B=r+4;
   add(new THREE.BoxGeometry(B*2,bh,B*2),new THREE.MeshStandardMaterial({color:C.board,roughness:.3,metalness:C.board==='#ffffff'?0:.45}),bh/2,'board');
-  const wm=new THREE.MeshStandardMaterial({map:wallTex(round?r*2*Math.PI/7:r*2/7,h),roughness:.55}),tm=new THREE.MeshStandardMaterial({color:C.top,roughness:.5});
+  const wm=new THREE.MeshStandardMaterial({map:wallTex(round?r*2*Math.PI/7:r*2/7,h),roughness:.55}),tm=new THREE.MeshStandardMaterial({color:new THREE.Color(C.top).multiplyScalar(.8),roughness:.7});/* atas kue kena cahaya penuh: diredupkan agar warna muda tidak jadi putih */
   if(!round)wm.map.repeat.set(1,1);
   const cake=add(round?new THREE.CylinderGeometry(r,r,h,72):new THREE.BoxGeometry(r*2,h,r*2),round?[wm,tm,tm]:[wm,wm,tm,tm,wm,wm],bh+h/2,'cake');
   if(!round){/* box: each side gets its own drips pattern */const t=wallTex(r*2/7,h);cake.material[0].map.dispose();cake.material.forEach((m,i)=>{if(i!==2&&i!==3)m.map=t})}
