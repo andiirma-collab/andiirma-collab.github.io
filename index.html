@@ -205,6 +205,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 @media(max-width:480px){.row2{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.themes{grid-template-columns:repeat(3,minmax(0,1fr))}.parts{grid-template-columns:repeat(2,minmax(0,1fr))}.gal button{width:136px}}
 </style>
     <form class="panel" id="order" novalidate>
+      <div id="payBan" class="payban hide" role="region" aria-label="Info pembayaran pesanan terakhir">
+        <button type="button" class="pbx" id="pbX" aria-label="Tutup info pembayaran">✕</button>
+        <b>✅ Pesanan <span id="pbKode"></span> sudah dikirim</b>
+        <p style="margin:0">Transfer <b class="price" id="pbAmt"></b> ke salah satu rekening ini:</p>
+        <div class="banks" id="pbBanks"></div>
+        <div class="mini"><button type="button" class="btn" id="pbMine">📦 Lihat pesanan saya</button></div>
+        <small>Bukti transfer bisa diunggah di menu <b>Pesanan saya</b>.</small>
+      </div>
       <div class="step">
         <h3>Desain kue jadi</h3>
         <p>Ketuk salah satu desain untuk dipakai, lalu ubah warna dan isinya sesukamu. Atau mulai dari kue putih polos.</p>
@@ -831,6 +839,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <a class="btn hide" id="waBtn" href="#" target="_blank" rel="noopener">Kirim pesanan lewat WhatsApp</a>
       <p class="wa" id="waTxt"></p>
       <button class="btn" type="button" id="copyBtn">Salin rincian pesanan</button>
+      <button class="btn" type="button" id="doneMine">📦 Lihat pesanan saya</button>
       <button class="btn ghost" type="button" id="closeDone">Kembali ke desain</button>
     </div>
   </div>
@@ -913,7 +922,7 @@ const xToy=t=>({id:t.id,n:t.n,svg:GIFT_SVG,x:1}),xTheme=t=>({id:t.id,n:t.n,c:[t.
 const PRICE_TOPPER = num(CFG.topper)||0, PRICE_CANDLE = num(CFG.candle)||0, PRICE_TOY = num(CFG.toy)||0, PRICE_SPR = num(CFG.sprinkle)||0, PRICE_CHOCO = num(CFG.choco)||0, PRICE_FOND = num(CFG.fondant)||0;
 const TOY_MODES = [{id:'satuan',n:'Satuan',d:rp(PRICE_TOY)+'/pcs',p:null},...[['p50','Paket kecil'],['p75','Paket sedang'],['p100','Paket besar']].map(([id,n])=>({id,n,p:num(CFG.paket[id])||0,d:rp(num(CFG.paket[id])||0)}))];
 const WHITE = {top:'#ffffff',wall:'#ffffff',omb:'#f7a8c4',drip:'#6b3a22',g1:'#f7a8c4',g2:'#9fd3f2',g3:'#f7d84b',g4:'#a8e6cf',g5:'#c9a7eb',pT:'#ffffff',pB:'#ffffff',board:'#d9d4dc'};
-const BASE = {noPipe:false,topTxt:'',themeTxt:'',shape:'bulat',size:14,col:clone(WHITE),ombre:false,drip:false,choco:false,stripe:'none',gn:3,sprinkle:'none',sprC:'pelangi',toys:[],toyM:'satuan',theme:'none',msg:'',place:'atas',txt:'#5a2f17',candles:''};
+const BASE = {fresh:false,noPipe:false,topTxt:'',themeTxt:'',shape:'bulat',size:14,col:clone(WHITE),ombre:false,drip:false,choco:false,stripe:'none',gn:3,sprinkle:'none',sprC:'pelangi',toys:[],toyM:'satuan',theme:'none',msg:'',place:'atas',txt:'#5a2f17',candles:''};
 const mk = (n,o) => ({n,s:Object.assign(clone(BASE),o,{col:Object.assign(clone(WHITE),o.col||{})})});
 const PRESETS = [
   mk('Kue putih polos',{}),
@@ -1090,6 +1099,7 @@ function calcFor(s){
   return {rows,total:rows.reduce((a,r)=>a+(r[1]||0),0),tbd:rows.some(r=>r[1]===null),tbdList:rows.filter(r=>r[1]===null).map(r=>r[0].startsWith('Kue')?r[0]:r[0].split(/[: ]/)[0])};
 }
 function summary(){
+  if(S.fresh){$('sumRows').innerHTML='<tr><td colspan="2" style="color:var(--soft)">Belum ada pilihan. Pilih desain jadi atau mulai hias kuemu.</td></tr><tr class="grand"><td>Total</td><td class="price">Rp 0</td></tr>';$('totTop').textContent='Rp 0';return}
   const c=calcFor(S);
   $('sumRows').innerHTML=c.rows.map(([n,p])=>`<tr><td>${esc(n)}</td><td class="price">${p===null?'Dikonfirmasi':p?rp(p):n.startsWith('Sprinkle')?'Gratis':'–'}</td></tr>`).join('')+`<tr class="grand"><td>Total</td><td class="price">${rp(c.total)}${c.tbd?' +':''}</td></tr>`;
   $('totTop').textContent=rp(c.total)+(c.tbd?' +':'');
@@ -1314,7 +1324,7 @@ function snapAll(){
 function snapMine(){if(!R)return '';const ry=grp.rotation.y,zk=ZOOM;ZOOM=1;aim();grp.rotation.y=-.45;R.render(scene,cam);const u=R.domElement.toDataURL('image/png');grp.rotation.y=ry;ZOOM=zk;aim();return u}
 let tt;function toast(s){$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),1400)}
 function paint(part){S.col[part]=brush.hex;chosen=-1;toast(PARTS.find(p=>p[0]===part)[1]+' → '+brush.name);renderParts();summary();rebuild()}
-function tapPaint(e){
+function tapPaint(e){if(S.fresh){S.fresh=false;setTimeout(summary,0)}
   const b=R.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);
   ray.setFromCamera(v,cam);const hit=ray.intersectObjects(grp.children,false).find(h=>h.object.userData.part);if(!hit)return;
   let part=hit.object.userData.part;
@@ -1378,6 +1388,7 @@ $('logout').addEventListener('click',()=>{store.set('kue-sesi',null);const u=sto
 /* ---------- order ---------- */
 $('order').addEventListener('submit',e=>{
   e.preventDefault();const u=store.get('kue-user')||{name:$('who').textContent,phone:''};
+  if(S.fresh){$('ordErr').textContent='Pilih desain kue dulu, atau ubah warna/ukuran sesuai keinginanmu.';window.scrollTo({top:0,behavior:'smooth'});return}
   {const er=jamCheck('date','ship','jam','jamNote');if(er){$('ordErr').textContent=er;return}}
   if(S.theme==='lain'&&!(S.themeTxt||'').trim()){$('ordErr').textContent='Tulis tema topper yang diinginkan (langkah Topper).';$('themeTxt').focus();return}
   if(isAntar($('ship').value)&&!$('addr').value.trim()){$('ordErr').textContent='Isi alamat antar.';return}$('ordErr').textContent='';
@@ -1403,7 +1414,7 @@ const fmtTgl=v=>new Date(v+'T00:00').toLocaleDateString('id-ID',{weekday:'long',
 let pendingOrder=null;
 function doneMode(m){const r=m==='review';
   for(const id of ['orderGo','orderCancel','cx'])$(id).classList.toggle('hide',!r);
-  for(const id of ['copyBtn','closeDone','payBox','waBtn','waTxt'])$(id).classList.toggle('hide',r);
+  for(const id of ['copyBtn','closeDone','doneMine','payBox','waBtn','waTxt'])$(id).classList.toggle('hide',r);
   if(r)$('srvBox').classList.add('hide')}
 function showDone(code,txt,c,img,cap){
   $('doneTxt').textContent=txt;
@@ -1414,7 +1425,7 @@ function showDone(code,txt,c,img,cap){
   $('done').classList.remove('hide');const dd=$('done').firstElementChild;if(dd)dd.scrollTop=0;
 }
 $('orderCancel').addEventListener('click',()=>{pendingOrder=null;$('done').classList.add('hide')});
-$('orderGo').addEventListener('click',()=>{if(!pendingOrder)return;const {code,txt,c}=pendingOrder,fx=cxFinal(txt,c);if(fx.err){const e=$('cxErr');if(e)e.textContent=fx.err;return}$('orderGo').disabled=true;pendingOrder=null;$('doneTxt').textContent=fx.txt;doneMode('sent');sendOrder(code,fx.txt,fx.c,fx.ex)});
+$('orderGo').addEventListener('click',()=>{if(!pendingOrder)return;const {code,txt,c}=pendingOrder,fx=cxFinal(txt,c);if(fx.err){const e=$('cxErr');if(e)e.textContent=fx.err;return}$('orderGo').disabled=true;pendingOrder=null;$('doneTxt').textContent=fx.txt;doneMode('sent');LASTORD={kode:code,total:fx.c.total,tbd:!!fx.c.tbd,t:RE_PENDING?RE_PENDING.t:'hias'};store.set('kue-lastpay',Object.assign({at:Date.now()},LASTORD));sendOrder(code,fx.txt,fx.c,fx.ex)});
 function sendOrder(code,txt,c,ex){ex=ex||{};
   $('doneT').textContent='Pesanan dibuat';$('doneP').textContent='Selesaikan pembayaran, lalu kirim pesanan ke WhatsApp toko.';
   const hist=(store.get('kue-orders')||[]).filter(h=>h.code!==code);hist.unshift({code,txt,at:Date.now()});store.set('kue-orders',hist.slice(0,20));
@@ -1433,7 +1444,24 @@ function sendOrder(code,txt,c,ex){ex=ex||{};
       .catch(e=>{if(e&&e.code==='verif'){store.set(vtKey(u.phone||''),null);$('srvMsg').textContent='Nomor WhatsApp kamu perlu diverifikasi dulu sebelum pesanan dikirim.';otpOpen(u,()=>sendOrder(code,txt,c,ex));return}if(e&&(e.code==='voucher'||e.code==='hadiah')){$('srvMsg').textContent='Pesanan belum terkirim: '+(e.msg||'promo tidak berlaku')+' Tutup lalu pesan ulang tanpa promo itu.';return}$('srvMsg').textContent='Belum bisa terhubung ke server toko. Kirim pesanan lewat WhatsApp di bawah.';$('doneP').textContent='Selesaikan pembayaran, lalu kirim pesanan ke WhatsApp toko.'})}
 }
 $('copyBtn').addEventListener('click',()=>{navigator.clipboard.writeText($('doneTxt').textContent).then(()=>$('copyBtn').textContent='Tersalin',()=>$('copyBtn').textContent='Tekan lama teks di atas untuk menyalin')});
-$('closeDone').addEventListener('click',()=>$('done').classList.add('hide'));
+$('closeDone').addEventListener('click',()=>{$('done').classList.add('hide');afterOrder()});
+$('doneMine').addEventListener('click',()=>{$('done').classList.add('hide');afterOrder();openMine()});
+/* setelah pesan: desain kembali polos, info rekening tetap bisa disalin */
+let LASTORD=null;
+function afterOrder(){if(!LASTORD)return;if(LASTORD.t==='hias')resetDesign();payBanShow(LASTORD);LASTORD=null}
+function resetDesign(){Object.assign(S,clone(BASE));S.fresh=true;chosen=-1;try{syncUI()}catch(e){}try{renderGallery()}catch(e){}rebuild();summary();$('ordErr').textContent='';window.scrollTo({top:0,behavior:'smooth'})}
+function payBanShow(o){if(!o||!BANKS.length&&!o.kode)return;$('pbKode').textContent=o.kode;$('pbAmt').textContent=rp(+o.total||0)+(o.tbd?' + item yang dikonfirmasi':'');
+  $('pbBanks').innerHTML=BANKS.map((b,i)=>`<div class="bank"><small>Bank ${esc(b.b)}</small><b>${esc(b.no)}</b><span>a.n. ${esc(b.nm)}</span><button type="button" data-cp="${i}">Salin</button></div>`).join('')||'<p class="empty">Hubungi toko untuk info rekening.</p>';
+  $('payBan').classList.remove('hide')}
+$('pbBanks').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const no=BANKS[+b.dataset.cp].no.replace(/\D/g,'');
+  const ok=()=>{b.textContent='Tersalin ✓';setTimeout(()=>b.textContent='Salin',2000)};
+  if(navigator.clipboard)navigator.clipboard.writeText(no).then(ok,()=>{prompt('Salin nomor rekening:',no)});else prompt('Salin nomor rekening:',no)});
+$('pbX').addEventListener('click',()=>{$('payBan').classList.add('hide');store.set('kue-lastpay',null)});
+$('pbMine').addEventListener('click',()=>openMine());
+{const lp=store.get('kue-lastpay');if(lp&&Date.now()-(lp.at||0)<2*864e5)setTimeout(()=>payBanShow(lp),300)}
+/* kue polos: belum ada pilihan sampai pelanggan mengubah sesuatu */
+for(const ev of ['input','change','click'])$('order').addEventListener(ev,e=>{if(ev==='click'&&!e.target.closest('button,[role=button],label'))return;if(ev==='click'&&e.target.closest('button[type=submit]'))return;if(S.fresh&&!e.target.closest('#payBan')){S.fresh=false}},true);
+
 /* ---------- checkout: tambahan, ongkir zona, voucher, member, ajak teman ---------- */
 const ADDONS=(Array.isArray(CFG.addons)?CFG.addons:[]).filter(a=>a&&String(a.n||'').trim()&&a.on!==false).map((a,i)=>({id:String(a.id||'a'+i),n:String(a.n).trim().slice(0,40),p:num(a.p)||0,ket:String(a.ket||'').trim().slice(0,60)}));
 const ZONES=(Array.isArray(CFG.ongkir)?CFG.ongkir:[]).filter(z=>z&&String(z.n||'').trim()).map(z=>({n:String(z.n).trim().slice(0,40),p:num(z.p)||0}));
@@ -2552,6 +2580,11 @@ body.zfull{overflow:hidden}
 .soon{margin:0 0 12px;padding:12px 14px;border-radius:16px;background:#fff3cd;border:2px solid #f0c36d;display:grid;gap:8px}
 .soonrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}.soonrow .sj{font-size:22px;font-weight:900;color:#8a5a00}.soonrow small{display:block;color:var(--soft)}.soonrow em{font-style:normal;font-weight:800;color:#c0392b;white-space:nowrap}
 .reord{margin-top:8px;min-height:44px;width:100%}
+</style>
+<style id="payban-css">
+.payban{position:relative;display:grid;gap:8px;margin:0 0 14px;padding:14px 16px;border-radius:20px;background:#eef9f0;border:2px solid #9fd3a8}
+.payban .banks{margin:0}.payban .pbx{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-weight:800;color:#2e7d32;cursor:pointer}
+.payban .btn{min-height:46px}
 </style>
 </body>
 </html>
