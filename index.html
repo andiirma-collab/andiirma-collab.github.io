@@ -231,8 +231,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div class="step">
         <h3><i>3</i>Warnai kuemu sendiri</h3>
         <p>Pilih warna kuas, lalu ketuk bagian kue di gambar 3D, atau tekan nama bagiannya di bawah.</p>
-        <div class="sw" id="colorSw"></div>
-        <div class="brush" id="brushName"></div>
+        <button type="button" class="brushbtn" id="brushBtn" aria-expanded="false" aria-controls="colorSw"><i id="brushDot"></i><span id="brushName"></span><b>Ganti warna ▾</b></button>
+        <div class="sw swfold" id="colorSw"></div>
         <div class="sub">Gaya krim</div>
         <div class="tg">
           <label><input type="checkbox" id="ombre"> Ombre (gradasi dinding)</label>
@@ -769,6 +769,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="acts"><button type="button" class="btn" id="otpGo">Verifikasi</button><button type="button" class="lnk" id="otpRe" style="justify-self:center;font-size:14px">Kirim ulang kode</button><button type="button" class="lnk" id="otpBack" style="justify-self:center;font-size:14px">Ganti nomor</button></div>
   </div>
 </div>
+<div class="dlg hide" id="remDlg" role="dialog" aria-modal="true" aria-labelledby="remT">
+  <div style="max-width:420px;text-align:center;display:grid;gap:10px">
+    <div style="font-size:48px" aria-hidden="true">🧾</div>
+    <h3 id="remT" style="margin:0">Sudah transfer?</h3>
+    <p style="margin:0">Pesanan <b id="remKode"></b> belum ada bukti transfernya. Unggah bukti transfer <b class="price" id="remAmt"></b> supaya pesananmu segera diproses.</p>
+    <button type="button" class="btn" id="remGo">Unggah bukti transfer</button>
+    <button type="button" class="btn ghost" id="remLater">Nanti saja</button>
+  </div>
+</div>
 <div class="dlg hide" id="annDlg" role="dialog" aria-modal="true" aria-labelledby="annT">
   <div class="annbox">
     <button type="button" class="annx" id="annX" aria-label="Tutup pemberitahuan">✕</button>
@@ -1062,7 +1071,7 @@ $('pShip').addEventListener('change',()=>$('pAddrW').classList.toggle('hide',!is
 
 function renderBrush(){
   for(const b of $('colorSw').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.c.toLowerCase()===brush.hex.toLowerCase());
-  $('brushName').textContent='Warna kuas: '+brush.name;$('hintDot').style.background=brush.hex;
+  $('brushName').textContent='Warna kuas: '+brush.name;$('hintDot').style.background=brush.hex;if($('brushDot'))$('brushDot').style.background=brush.hex;
 }
 function renderParts(){
   $('parts').innerHTML=PARTS.filter(([k])=>(k!=='omb'||S.ombre)&&(k!=='drip'||S.drip)&&(k[0]!=='g'||(S.stripe!=='none'&&+k[1]<=S.gn))&&(k!=='wall'||S.stripe==='none')&&(k!=='omb'||S.stripe==='none')&&!(S.noPipe&&(k==='pT'||k==='pB'))).map(([k,n])=>`<button type="button" data-p="${k}"><i style="background:${S.col[k]}"></i><span>${n}<br><small style="color:var(--soft);font-weight:700">${esc(cname(S.col[k]))}</small></span></button>`).join('');
@@ -1099,6 +1108,7 @@ function calcFor(s){
   return {rows,total:rows.reduce((a,r)=>a+(r[1]||0),0),tbd:rows.some(r=>r[1]===null),tbdList:rows.filter(r=>r[1]===null).map(r=>r[0].startsWith('Kue')?r[0]:r[0].split(/[: ]/)[0])};
 }
 function summary(){
+  setTimeout(()=>{try{stepSums()}catch(e){}},0);
   if(S.fresh){$('sumRows').innerHTML='<tr><td colspan="2" style="color:var(--soft)">Belum ada pilihan. Pilih desain jadi atau mulai hias kuemu.</td></tr><tr class="grand"><td>Total</td><td class="price">Rp 0</td></tr>';$('totTop').textContent='Rp 0';return}
   const c=calcFor(S);
   $('sumRows').innerHTML=c.rows.map(([n,p])=>`<tr><td>${esc(n)}</td><td class="price">${p===null?'Dikonfirmasi':p?rp(p):n.startsWith('Sprinkle')?'Gratis':'–'}</td></tr>`).join('')+`<tr class="grand"><td>Total</td><td class="price">${rp(c.total)}${c.tbd?' +':''}</td></tr>`;
@@ -1357,7 +1367,9 @@ $('order').addEventListener('change',e=>{
   else return;
   redraw();
 });
-$('colorSw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;brush={hex:b.dataset.c,name:b.dataset.n};renderBrush()});
+$('colorSw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;brush={hex:b.dataset.c,name:b.dataset.n};renderBrush();swFold(true)});
+function swFold(c){$('colorSw').classList.toggle('open',!c);$('brushBtn').setAttribute('aria-expanded',String(!c));$('brushBtn').querySelector('b').textContent=c?'Ganti warna ▾':'Tutup ▴'}
+$('brushBtn').addEventListener('click',()=>swFold($('colorSw').classList.contains('open')));
 $('colorSw').addEventListener('input',e=>{if(e.target.id!=='anyColor')return;brush={hex:e.target.value,name:'Custom '+e.target.value.toUpperCase()};renderBrush()});
 $('parts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)paint(b.dataset.p)});
 $('paintAll').addEventListener('click',()=>{for(const k of ['top','wall','pT','pB'])S.col[k]=brush.hex;S.ombre=S.drip=false;toast('Semua krim → '+brush.name);syncUI();redraw()});
@@ -1446,6 +1458,35 @@ function sendOrder(code,txt,c,ex){ex=ex||{};
 $('copyBtn').addEventListener('click',()=>{navigator.clipboard.writeText($('doneTxt').textContent).then(()=>$('copyBtn').textContent='Tersalin',()=>$('copyBtn').textContent='Tekan lama teks di atas untuk menyalin')});
 $('closeDone').addEventListener('click',()=>{$('done').classList.add('hide');afterOrder()});
 $('doneMine').addEventListener('click',()=>{$('done').classList.add('hide');afterOrder();openMine()});
+
+/* ---------- tampilan ringkas: langkah bisa dibuka-tutup ---------- */
+const STEP_SUM=[()=>chosen>=0&&PRESETS[chosen]?PRESETS[chosen].n:'Pilih desain atau mulai polos',()=>S.shape==='bulat'?'Bulat':'Kotak',()=>S.size+' cm',
+  ()=>{const c=S.col||{};return [cname(c.top),S.stripe!=='none'?'dinding '+S.gn+' warna':cname(c.wall),S.drip?'lelehan':'',S.choco?'coklat batang':''].filter(Boolean).join(' · ')},
+  ()=>{const p=SPR_PLACES.find(x=>x.id===S.sprinkle);return p?p.n:'-'},()=>{const t=THEMES.find(x=>x.id===S.theme);return !t||t.id==='none'?'Tanpa topper':t.id==='lain'?(S.themeTxt||'Tema lain'):t.n},
+  ()=>S.toys&&S.toys.length?S.toys.length+' mainan':'Tanpa mainan',()=>S.msg?'"'+S.msg+'"':'Tanpa tulisan',()=>S.candles?'Angka '+S.candles:'Tanpa lilin',
+  ()=>{const d=$('date').value;return d?fmtTgl(d)+($('jam').value?', '+$('jam').value:''):'Pilih tanggal & cara ambil'}];
+const STEPS=[...document.querySelectorAll('#order > .step')];
+STEPS.forEach((st,i)=>{const h=st.querySelector('h3');if(!h)return;const body=document.createElement('div');body.className='stbody';
+  while(h.nextSibling)body.appendChild(h.nextSibling);st.appendChild(body);st.classList.add('acc');
+  const sum=document.createElement('small');sum.className='stsum';h.appendChild(sum);h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded','false');
+  const tg=()=>stepOpen(i,!st.classList.contains('open'));h.addEventListener('click',e=>{if(e.target.closest('input,select,label'))return;tg()});h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})});
+function stepOpen(i,on,noScroll){STEPS.forEach((st,j)=>{const o=j===i?on:false;st.classList.toggle('open',o);const h=st.querySelector('h3');if(h)h.setAttribute('aria-expanded',String(o))});
+  if(on&&!noScroll)setTimeout(()=>STEPS[i].scrollIntoView({behavior:'smooth',block:'start'}),60)}
+function stepSums(){STEPS.forEach((st,i)=>{const el=st.querySelector('.stsum');if(el){try{el.textContent=(STEP_SUM[i]||(()=>''))()}catch(e){el.textContent=''}}})}
+stepOpen(0,true,true);
+const stepOf=id=>STEPS.findIndex(st=>st.contains($(id)));
+new MutationObserver(()=>{const t=$('ordErr').textContent;if(!t)return;const i=/tema/i.test(t)?stepOf('themeTxt'):/desain/i.test(t)?0:stepOf('date');if(i>=0&&!STEPS[i].classList.contains('open'))stepOpen(i,true)}).observe($('ordErr'),{childList:true,characterData:true,subtree:true});
+for(const id of ['date','jam','ship'])$(id).addEventListener('change',()=>stepSums());
+/* ---------- pengingat unggah bukti transfer 10 menit setelah pesan ---------- */
+async function buktiCheck(){const lp=store.get('kue-lastpay'),u=store.get('kue-user');if(!lp||lp.remind||!u||!u.phone||!API)return;
+  if(Date.now()-(lp.at||0)<10*60e3)return;if(!$('done').classList.contains('hide')||!$('trk').classList.contains('hide'))return;
+  lp.remind=1;store.set('kue-lastpay',lp);
+  try{const j=await api({action:'mine',hp:u.phone,kodes:[lp.kode]}),o=(j.orders||[])[0];if(!o||o.bukti||/lunas/i.test(o.bayar||'')||o.status===BATAL)return}catch(e){return}
+  $('remKode').textContent=lp.kode;$('remAmt').textContent=rp(+lp.total||0);$('remDlg').classList.remove('hide');setTimeout(()=>$('remGo').focus(),50)}
+setInterval(buktiCheck,30000);setTimeout(buktiCheck,5000);
+$('remLater').addEventListener('click',()=>$('remDlg').classList.add('hide'));
+$('remGo').addEventListener('click',async()=>{$('remDlg').classList.add('hide');const k=$('remKode').textContent;openMine();
+  for(let t=0;t<20;t++){await new Promise(r=>setTimeout(r,300));const c=[...$('trkList').querySelectorAll('.ord')].find(x=>x.textContent.includes(k));if(c&&c.querySelector('input[type=file]')){c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),2500);break}}});
 /* setelah pesan: desain kembali polos, info rekening tetap bisa disalin */
 let LASTORD=null;
 function afterOrder(){if(!LASTORD)return;if(LASTORD.t==='hias')resetDesign();payBanShow(LASTORD);LASTORD=null}
@@ -1916,7 +1957,7 @@ $('annPrev').addEventListener('click',()=>annOpen(annCfg(OWN),(OWN.photos||[]).f
 let RE_PENDING=null;const RE_F=['pShape','pSize','pColor','pTheme','pTopper','pMsg','pPlace','pTxt','pCandle','pNote','pQty','pCard'];
 function reorder(re){if(!re)return;$('trk').classList.add('hide');
   if(re.t==='hias'){Object.assign(S,clone(re.s));setMode('hias');syncUI();rebuild();summary();$('date').value='';fillJam('date','ship','jam','jamNote');
-    setTimeout(()=>{$('date').scrollIntoView({behavior:'smooth',block:'center'});$('date').focus()},200);notify('Desain sebelumnya sudah dimuat. Pilih tanggal ambil, lalu tekan Pesan.');return}
+    setTimeout(()=>{stepOpen(stepOf('date'),true,true);$('date').scrollIntoView({behavior:'smooth',block:'center'});$('date').focus()},200);notify('Desain sebelumnya sudah dimuat. Pilih tanggal ambil, lalu tekan Pesan.');return}
   const i=PHOTOS.findIndex(p=>p.id===re.id);if(i<0){notify('Maaf, kue ini sudah tidak ada di katalog. Silakan pilih kue lain.');setMode('foto');return}
   setMode('foto');setTimeout(()=>{const b=$('fGrid').querySelector(`button[data-i="${i}"]`);if(!b)return;b.hidden=false;b.click();
     for(const k of RE_F){const el=$(k),v=(re.f||{})[k];if(!el||v==null)continue;if(el.type==='checkbox')el.checked=!!v;else el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}))}
@@ -2585,6 +2626,20 @@ body.zfull{overflow:hidden}
 .payban{position:relative;display:grid;gap:8px;margin:0 0 14px;padding:14px 16px;border-radius:20px;background:#eef9f0;border:2px solid #9fd3a8}
 .payban .banks{margin:0}.payban .pbx{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-weight:800;color:#2e7d32;cursor:pointer}
 .payban .btn{min-height:46px}
+</style>
+<style id="acc-css">
+#order .step.acc{padding-top:0;padding-bottom:0}
+#order .step.acc>h3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0;padding:16px 36px 16px 0;cursor:pointer;position:relative;min-height:56px}
+#order .step.acc>h3::after{content:'▾';position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--soft);transition:transform .2s}
+#order .step.acc.open>h3::after{transform:translateY(-50%) rotate(180deg)}
+#order .step.acc .stsum{flex-basis:100%;font-size:14px;font-weight:700;color:var(--berry2);padding-left:38px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#order .step.acc.open .stsum{display:none}
+#order .step.acc>.stbody{display:none;padding-bottom:16px}#order .step.acc.open>.stbody{display:block}
+.brushbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 14px;border:2px solid var(--line);border-radius:16px;background:var(--card);font:inherit;font-weight:800;color:var(--ink);cursor:pointer;margin:6px 0}
+.brushbtn i{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);flex:none}
+.brushbtn span{flex:1;text-align:left}.brushbtn b{font-size:14px;color:var(--berry2)}
+.swfold{display:none!important}.swfold.open{display:flex!important}
+.ord.flash{box-shadow:0 0 0 4px #f0c36d;transition:box-shadow .3s}
 </style>
 </body>
 </html>
