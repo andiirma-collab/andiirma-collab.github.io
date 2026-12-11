@@ -95,7 +95,7 @@ const STATUSES = [
   'Pesanan batal'
 ];
 const COLS = ['kode', 'waktu', 'nama', 'hp', 'total', 'status', 'ambil', 'rincian', 'update', 'bayar', 'bukti',
-  'tgl', 'voucher', 'diskon', 'hadiah', 'kredit', 'ref', 'hasil', 'rating', 'ulasan', 'tampil', 'ingat'];
+  'tgl', 'voucher', 'diskon', 'hadiah', 'kredit', 'ref', 'hasil', 'rating', 'ulasan', 'tampil', 'ingat', 'poin'];
 function col_(n) { return COLS.indexOf(n) + 1; }
 const CUST_SHEET = 'Pelanggan';
 const CUST_COLS = ['hp', 'nama', 'pertama', 'terakhir', 'login'];
@@ -181,7 +181,7 @@ function pub_(o) {
     tgl: tglStr_(o.tgl), voucher: String(o.voucher || ''), diskon: Number(o.diskon) || 0,
     hadiah: !!String(o.hadiah || ''), kredit: Number(o.kredit) || 0, ref: String(o.ref || ''),
     hasil: String(o.hasil || ''), rating: Number(o.rating) || 0, ulasan: String(o.ulasan || ''),
-    tampil: String(o.tampil || '')
+    tampil: String(o.tampil || ''), poin: Number(o.poin) || 0
   };
 }
 
@@ -227,16 +227,21 @@ function handle_(p) {
       }
       disc = Math.min(disc, sub);
       if (p.kredit) kredit = Math.max(0, Math.min(mi.credit, Number(p.kredit) || 0, sub - disc));
-      const total = Math.max(0, sub - disc - kredit);
+      let poin = 0;
+      if (p.poin && mi.poinOn) {
+        const nl = mi.poinNilai, sisa = Math.max(0, sub - disc - kredit);
+        poin = Math.max(0, Math.min(mi.poin, Math.floor(Number(p.poin) || 0), Math.floor(sisa / nl)));
+      }
+      const total = Math.max(0, sub - disc - kredit - poin * mi.poinNilai);
       const tgl = /^\d{4}-\d{2}-\d{2}$/.test(String(p.tgl || '')) ? String(p.tgl) : '';
       const row = [
         kode, now, nama, "'" + hp, total, STATUSES[0],
         String(p.ambil || '').slice(0, 200), String(p.rincian || '').slice(0, 4000), now, '', '',
-        tgl ? "'" + tgl : '', vcode, disc, hadiah, kredit, ref, '', '', '', '', ''
+        tgl ? "'" + tgl : '', vcode, disc, hadiah, kredit, ref, '', '', '', '', '', poin
       ];
       sheet_().appendRow(row);
       notifWa_({ kode: kode, nama: nama, hp: hp, total: total, ambil: String(p.ambil || '') }, STATUSES[0]);
-      return out_({ ok: true, kode: kode, status: STATUSES[0], total: total, diskon: disc, kredit: kredit });
+      return out_({ ok: true, kode: kode, status: STATUSES[0], total: total, diskon: disc, kredit: kredit, poin: poin });
     }
 
     if (a === 'member') {
@@ -247,7 +252,8 @@ function handle_(p) {
       const m = c.member || {}, rf = c.ref || {};
       return out_({ ok: true, member: !!m.on, n: mi.n, nilai: Number(m.nilai) || 0, teks: String(m.teks || ''),
         progress: mi.progress, avail: mi.avail, selesai: mi.selesai, refOn: !!rf.on, code: mi.code, credit: mi.credit,
-        first: mi.first, refDiskon: Number(rf.diskon) || 0, refBonus: Number(rf.bonus) || 0 });
+        first: mi.first, refDiskon: Number(rf.diskon) || 0, refBonus: Number(rf.bonus) || 0,
+        poinOn: mi.poinOn, poin: mi.poin, poinNilai: mi.poinNilai, poinPer: mi.poinPer });
     }
 
     if (a === 'cekvoucher') {
@@ -856,7 +862,8 @@ function refNama_(hp) {
 
 /** Status member (stempel), hadiah, dan saldo ajak teman untuk satu pelanggan. */
 function member_(hp, list, c) {
-  const m = c.member || {}, rf = c.ref || {};
+  const m = c.member || {}, rf = c.ref || {}, pq = c.poin || {};
+  const pc = { on: pq.on !== false, per: Math.max(1000, Number(pq.per) || 100000), nilai: Math.max(1, Number(pq.nilai) || 1000) };
   const N = Math.max(2, Math.round(Number(m.n) || 5));
   const mine = list.filter(function (r) { return r.hp === hp; });
   const aktif = mine.filter(function (r) { return String(r.status) !== STATUSES[5]; });
@@ -867,7 +874,11 @@ function member_(hp, list, c) {
   const earned = rf.on ? list.filter(function (r) { return String(r.ref || '') === code && String(r.status) === STATUSES[4]; }).length * (Number(rf.bonus) || 0) : 0;
   const usedK = aktif.reduce(function (t, r) { return t + (Number(r.kredit) || 0); }, 0);
   return { n: N, selesai: selesai, progress: selesai % N, avail: avail, code: code,
-    credit: Math.max(0, earned - usedK), first: aktif.length === 0 };
+    credit: Math.max(0, earned - usedK), first: aktif.length === 0,
+    poinOn: pc.on, poinPer: pc.per, poinNilai: pc.nilai,
+    poin: pc.on ? Math.max(0, mine.filter(function (r) { return String(r.status) === STATUSES[4]; })
+      .reduce(function (t, r) { return t + Math.floor((Number(r.total) || 0) / pc.per); }, 0)
+      - aktif.reduce(function (t, r) { return t + (Number(r.poin) || 0); }, 0)) : 0 };
 }
 
 /** Periksa kode voucher. Voucher diatur pemilik di tab Promo (disimpan di pengaturan). */
