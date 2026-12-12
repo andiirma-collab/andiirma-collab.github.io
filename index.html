@@ -400,7 +400,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .sum .btn{background:#fff;color:var(--on);width:100%;margin-top:14px}
 .sum .note{font-size:13px;opacity:.85;margin:8px 0 0}
 </style>
-      <button type="button" class="btn finbtn" id="finBtn">✓ Selesai mendekor, lihat rincian</button>
+      <button type="button" class="btn finbtn hide" id="finBtn">✓ Selesai mendekor? Lihat rincian</button>
       <div class="sum hide" id="sumBox">
         <h3>Ringkasan pesanan</h3>
         <p class="note hide" id="infoNote" style="margin:0 0 10px;white-space:pre-line;font-weight:700;opacity:1"></p>
@@ -1244,7 +1244,9 @@ function calcFor(s){
   if(s.msg)rows.push([`Tulisan "${s.msg}" di ${PLACES.find(p=>p.id===s.place).n.toLowerCase()}`,s.place==='fondant'?(PRICE_FOND||null):0]);
   return {rows,total:rows.reduce((a,r)=>a+(r[1]||0),0),tbd:rows.some(r=>r[1]===null),tbdList:rows.filter(r=>r[1]===null).map(r=>r[0].startsWith('Kue')?r[0]:r[0].split(/[: ]/)[0])};
 }
-function summary(){
+function finSync(){const sb=document.getElementById('sumBox'),fb=document.getElementById('finBtn');if(!sb||!fb)return;const on=!S.fresh;sb.classList.toggle('hide',!on);fb.classList.toggle('hide',!on||FIN_SEEN);const g=document.querySelector('#sumRows .grand td:last-child');fb.innerHTML=`✓ Lihat rincian${g?' · '+esc(g.textContent):''} ↓`}
+var FIN_SEEN=false;
+function summary(){setTimeout(finSync,0);
   setTimeout(()=>{try{stepSums()}catch(e){}},0);
   if(S.fresh){$('sumRows').innerHTML='<tr><td colspan="2" style="color:var(--soft)">Belum ada pilihan. Pilih desain jadi atau mulai hias kuemu.</td></tr><tr class="grand"><td>Total</td><td class="price">Rp 0</td></tr>';$('totTop').textContent='Rp 0';return}
   const c=calcFor(S);
@@ -1629,7 +1631,7 @@ $('remGo').addEventListener('click',async()=>{$('remDlg').classList.add('hide');
 /* setelah pesan: desain kembali polos, info rekening tetap bisa disalin */
 let LASTORD=null;
 function afterOrder(){if(!LASTORD)return;if(LASTORD.t==='hias')resetDesign();payBanShow(LASTORD);LASTORD=null}
-function resetDesign(){$('sumBox').classList.add('hide');$('finBtn').classList.remove('hide');Object.assign(S,clone(BASE));S.fresh=true;chosen=-1;try{syncUI()}catch(e){}try{renderGallery()}catch(e){}rebuild();summary();$('ordErr').textContent='';window.scrollTo({top:0,behavior:'smooth'})}
+function resetDesign(){$('sumBox').classList.add('hide');$('finBtn').classList.add('hide');Object.assign(S,clone(BASE));S.fresh=true;chosen=-1;try{syncUI()}catch(e){}try{renderGallery()}catch(e){}rebuild();summary();$('ordErr').textContent='';window.scrollTo({top:0,behavior:'smooth'})}
 function payBanShow(o){if(!o||!BANKS.length&&!o.kode)return;$('pbKode').textContent=o.kode;$('pbAmt').textContent=rp(+o.total||0)+(o.tbd?' + item yang dikonfirmasi':'');
   $('pbBanks').innerHTML=BANKS.map((b,i)=>`<div class="bank"><small>Bank ${esc(b.b)}</small><b>${esc(b.no)}</b><span>a.n. ${esc(b.nm)}</span><button type="button" data-cp="${i}">Salin</button></div>`).join('')||'<p class="empty">Hubungi toko untuk info rekening.</p>';
   $('payBan').classList.remove('hide')}
@@ -1778,7 +1780,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ochat]');i
 setInterval(()=>{if(OWNKEY&&!$('owner').classList.contains('hide'))ocList()},20000);
 /* ---------- bottom nav, voucher, akun ---------- */
 $('bnav').addEventListener('click',e=>{const b=e.target.closest('[data-bn]');if(!b)return;const g=b.dataset.bn;if(g==='mine'){openMine();return}setMode(g)});
-$('finBtn').addEventListener('click',()=>{summary();$('sumBox').classList.remove('hide');$('finBtn').classList.add('hide');setTimeout(()=>$('sumBox').scrollIntoView({behavior:'smooth',block:'start'}),50)});
+if('IntersectionObserver'in window)new IntersectionObserver(es=>{for(const e of es){FIN_SEEN=e.isIntersecting;finSync()}}).observe($('sumBox'));
+$('finBtn').addEventListener('click',()=>{summary();$('sumBox').classList.remove('hide');setTimeout(()=>$('sumBox').scrollIntoView({behavior:'smooth',block:'end'}),50)});
 function vchActive(){const t=ymd(new Date());return (Array.isArray(CFG.vouchers)?CFG.vouchers:[]).filter(v=>v&&v.k&&v.on!==false&&!(v.exp&&t>v.exp))}
 function vchDesc(v){const d=v.t==='%'?`Potongan ${num(v.v)}%${num(v.maks)?' (maks '+rp(num(v.maks))+')':''}`:`Potongan ${rp(num(v.v))}`;
   return [d,num(v.min)?'min. belanja '+rp(num(v.min)):'tanpa minimal belanja',v.first?'khusus pesanan pertama':'',v.exp?'berlaku s.d. '+fmtTgl(v.exp):''].filter(Boolean).join(' · ')}
@@ -3116,7 +3119,7 @@ body,#login{background:var(--bg)!important;background-image:none!important}
 .occ.new{border-color:#c4697d;background:#fdf5f6}
 .ocvh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .ochatbtn{min-height:34px!important;padding:4px 12px!important;font-size:13px!important}
-.finbtn{width:100%;min-height:54px;font-size:17px;margin-top:6px}
+.finbtn{position:sticky;bottom:78px;z-index:6;width:calc(100% - 72px);min-height:52px;font-size:16px;margin-top:10px;box-shadow:0 10px 24px -10px #8a3a5099!important}.finbtn u{text-underline-offset:3px}
 /* langkah hias: daftar biasa, bukan kartu bulat */
 #order .step{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:8px 2px!important;margin:0!important}
 #order{gap:0!important}
@@ -3125,7 +3128,7 @@ body,#login{background:var(--bg)!important;background-image:none!important}
 #hiasMode .opts label span,#hiasMode .chips button,#hiasMode .themes label,#hiasMode .parts label,#hiasMode .gal button,#hiasMode .swatches button{border-radius:10px!important}
 #hiasMode .gal button{box-shadow:0 0 0 1px var(--line)!important}
 #hiasMode .gal button[aria-pressed=true]{box-shadow:0 0 0 2px #c4697d!important}
-.sum{margin-top:12px}
+.sum{margin-top:12px;color:#fff7f8!important}.sum h3,.sum td,.sum .note,.sum b{color:#fff7f8!important}.sum td{border-bottom-color:#ffffff2e!important}.sum .grand td{color:#ffd9e0!important}.sum .err{color:#ffb3c0!important}
 </style>
 </body>
 </html>
