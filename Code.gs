@@ -348,6 +348,51 @@ function handle_(p) {
       return out_({ ok: true, hasil: ingatKirim_(!p.kirim) });
     }
 
+    /* ---------- chat pelanggan <-> toko (di dalam aplikasi) ---------- */
+    if (a === 'chatkirim' || a === 'chatambil') {
+      const hp = cleanHp_(p.hp);
+      if (!/^08\d{8,12}$/.test(hp)) return out_({ ok: false, err: 'data' });
+      if (waOn_() && !vOk_(hp, p.vt)) return out_({ ok: false, err: 'verif' });
+      if (a === 'chatkirim') {
+        const isi = String(p.isi || '').trim().slice(0, 1000);
+        if (!isi) return out_({ ok: false, err: 'data' });
+        if (!limit_('ch:' + hp, 40, 3600)) return out_({ ok: false, err: 'batas' });
+        chatSheet_().appendRow([new Date(), "'" + hp, String(p.nama || '').trim().slice(0, 60), 'c', isi, '']);
+      }
+      return out_({ ok: true, msgs: chatMsgs_(hp) });
+    }
+
+    if (a === 'chatlist') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      const v = chatRows_(), by = {};
+      v.forEach(function (r) {
+        const k = r.hp;
+        const c = by[k] || (by[k] = { hp: k, nama: '', last: '', isi: '', dari: '', baru: 0 });
+        if (r.nama && r.dari === 'c') c.nama = r.nama;
+        c.last = r.waktu; c.isi = r.isi; c.dari = r.dari;
+        if (r.dari === 'c' && !r.baca) c.baru++;
+      });
+      const list = Object.keys(by).map(function (k) { return by[k]; })
+        .sort(function (x, y) { return x.last < y.last ? 1 : -1; }).slice(0, 200);
+      return out_({ ok: true, chats: list });
+    }
+
+    if (a === 'chatbaca' || a === 'chatbalas') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      const hp = cleanHp_(p.hp);
+      if (!hp) return out_({ ok: false, err: 'data' });
+      if (a === 'chatbalas') {
+        const isi = String(p.isi || '').trim().slice(0, 1000);
+        if (!isi) return out_({ ok: false, err: 'data' });
+        chatSheet_().appendRow([new Date(), "'" + hp, 'Toko', 't', isi, 'x']);
+      }
+      const sh = chatSheet_(), v = sh.getDataRange().getValues();
+      for (let i = 1; i < v.length; i++) {
+        if (cleanHp_(v[i][1]) === hp && v[i][3] === 'c' && !v[i][5]) sh.getRange(i + 1, 6).setValue('x');
+      }
+      return out_({ ok: true, msgs: chatMsgs_(hp) });
+    }
+
     if (a === 'mine') {
       const hp = cleanHp_(p.hp);
       const kodes = (Array.isArray(p.kodes) ? p.kodes : []).map(String).slice(0, 30);
@@ -713,6 +758,26 @@ function revCode_() {
 
 function waOn_() {
   return !!PropertiesService.getScriptProperties().getProperty('FONNTE_TOKEN');
+}
+
+function chatSheet_() {
+  return sheetBy_('Chat', ['waktu', 'hp', 'nama', 'dari', 'isi', 'baca']);
+}
+
+function chatRows_() {
+  const v = chatSheet_().getDataRange().getValues();
+  const out = [];
+  for (let i = 1; i < v.length; i++) {
+    if (!v[i][0]) continue;
+    out.push({ waktu: v[i][0] instanceof Date ? v[i][0].toISOString() : String(v[i][0]), hp: cleanHp_(v[i][1]),
+      nama: String(v[i][2] || ''), dari: String(v[i][3] || ''), isi: String(v[i][4] || ''), baca: !!String(v[i][5] || '') });
+  }
+  return out;
+}
+
+function chatMsgs_(hp) {
+  return chatRows_().filter(function (r) { return r.hp === hp; }).slice(-150)
+    .map(function (r) { return { w: r.waktu, d: r.dari, t: r.isi }; });
 }
 
 function vSheet_() {

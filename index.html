@@ -151,7 +151,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div style="max-width:420px;display:grid;gap:10px;text-align:center">
       <h3 id="csT" style="margin:0">Customer service</h3>
       <p style="margin:0">Ada pertanyaan soal kue, harga, atau pesananmu? Pilih cara menghubungi kami.</p>
-      <a class="btn" id="csWa" target="_blank" rel="noopener">💬 Chat admin di WhatsApp</a>
+      <button type="button" class="btn" id="csApp">💬 Chat admin di aplikasi</button>
+      <a class="btn ghost" id="csWa" target="_blank" rel="noopener">📱 Customer service WhatsApp</a>
       <button type="button" class="btn ghost" id="csAi">🤖 Tanya AI (jawab langsung)</button>
       <button type="button" class="btn ghost" id="csX">Tutup</button>
     </div>
@@ -162,10 +163,17 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div id="merchList" class="mgrid"></div>
   </div></section>
   <section id="mineMode" class="hide"><div class="hwrap" id="mineWrap"></div></section>
+  <section id="chatMode" class="hide"><div class="hwrap">
+    <div class="cmhead"><div><h2 class="ptitle">💬 Chat Choco Fun 13</h2><p class="psub">Tanya apa saja soal kue &amp; pesananmu, admin membalas di sini.</p></div></div>
+    <div class="cmlist" id="cmList" aria-live="polite"></div>
+    <form class="cmform" id="cmForm"><textarea id="cmIn" rows="1" maxlength="1000" placeholder="Tulis pesan…" aria-label="Tulis pesan"></textarea><button class="btn" type="submit" id="cmSend">Kirim</button></form>
+    <p class="err" id="cmErr"></p>
+  </div></section>
   <section id="vchMode" class="hide"><div class="hwrap">
     <h2 class="ptitle">🎟️ Voucher untukmu</h2>
     <p class="psub">Salin kodenya, lalu masukkan saat memeriksa pesanan.</p>
     <div id="vchList" class="vlist"></div>
+    <div id="vchMem" class="vmem hide"></div>
   </div></section>
   <section id="akunMode" class="hide"><div class="hwrap">
     <div class="aprof" id="aProf"></div>
@@ -185,6 +193,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   <nav class="bnav" id="bnav" aria-label="Menu utama">
     <button type="button" data-bn="home" aria-current="page"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></i>Home</button>
     <button type="button" data-bn="voucher"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14 5v14" stroke-dasharray="2 2.5"/></svg></i>Voucher<span class="badge hide" id="bnV"></span></button>
+    <button type="button" data-bn="chat"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></i>Chat<span class="badge hide" id="bnC"></span></button>
     <button type="button" data-bn="mine"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></i>Pesanan<span class="badge hide" id="bnM"></span></button>
     <button type="button" data-bn="akun"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></i>Akun</button>
   </nav>
@@ -391,7 +400,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .sum .btn{background:#fff;color:var(--on);width:100%;margin-top:14px}
 .sum .note{font-size:13px;opacity:.85;margin:8px 0 0}
 </style>
-      <div class="sum">
+      <button type="button" class="btn finbtn" id="finBtn">✓ Selesai mendekor, lihat rincian</button>
+      <div class="sum hide" id="sumBox">
         <h3>Ringkasan pesanan</h3>
         <p class="note hide" id="infoNote" style="margin:0 0 10px;white-space:pre-line;font-weight:700;opacity:1"></p>
         <table><tbody id="sumRows"></tbody></table>
@@ -471,6 +481,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <button type="button" role="tab" data-tab="promo">Promo</button>
     <button type="button" role="tab" data-tab="stok">Stok</button>
     <button type="button" role="tab" data-tab="topper">Foto topper &amp; mainan</button>
+    <button type="button" role="tab" data-tab="chat">Chat<span class="badge hide" id="oTabChat"></span></button>
     <button type="button" role="tab" data-tab="pelanggan">Pelanggan</button>
     <button type="button" role="tab" data-tab="atur">Pengaturan</button>
   </nav>
@@ -743,6 +754,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="savebar off" id="oSaveBar">
       <button class="btn" type="button" id="oSave">Simpan semua perubahan</button>
       <p id="oStatus" role="status"></p>
+    </div>
+    <div class="step off" data-pane="chat">
+      <h3>Chat pelanggan</h3>
+      <p>Pertanyaan pelanggan dari menu Chat di aplikasi. Balas langsung di sini, tidak perlu WhatsApp.</p>
+      <div class="ochat"><div class="ocl" id="ocList"><p class="empty">Memuat…</p></div>
+      <div class="ocv hide" id="ocView"><div class="ocvh"><button type="button" class="btn ghost" id="ocBack">‹ Semua chat</button><b id="ocName"></b></div><div class="cmlist" id="ocMsgs"></div>
+      <form class="cmform" id="ocForm"><textarea id="ocIn" rows="1" maxlength="1000" placeholder="Tulis balasan…" aria-label="Tulis balasan"></textarea><button class="btn" type="submit">Kirim</button></form><p class="err" id="ocErr"></p></div></div>
     </div>
     <div class="step off" data-pane="pelanggan">
       <h3>Pelanggan</h3>
@@ -1561,7 +1579,8 @@ $('orderGo').addEventListener('click',()=>{if(!pendingOrder)return;const {code,t
 function sendOrder(code,txt,c,ex){ex=ex||{};
   $('doneT').textContent='Pesanan dibuat';$('doneP').textContent='Selesaikan pembayaran, lalu kirim pesanan ke WhatsApp toko.';
   const hist=(store.get('kue-orders')||[]).filter(h=>h.code!==code);hist.unshift({code,txt,at:Date.now()});store.set('kue-orders',hist.slice(0,20));
-  $('waBtn').href='https://wa.me/'+TOKO_WA+'?text='+encodeURIComponent(txt);$('waBtn').classList.remove('hide');
+  $('waBtn').href='https://wa.me/'+TOKO_WA+'?text='+encodeURIComponent(txt);$('waBtn').classList.toggle('hide',!!API);$('waTxt').classList.toggle('hide',!!API);
+  $('paySteps').children[2].innerHTML=API?'Unggah bukti transfer di menu <b>Pesanan saya</b>. Ada pertanyaan? Pakai menu <b>Chat</b> di aplikasi.':'Tekan <b>Kirim pesanan lewat WhatsApp</b> dan lampirkan bukti transfer serta gambar desain kue.';
   $('payAmt').textContent=c.tbd?rp(c.total)+' + menunggu konfirmasi':rp(c.total);
   $('paySteps').children[1].textContent=c.tbd?'Kirim pesanan dulu, lalu transfer setelah admin membalas dengan total akhir.':'Transfer tepat '+rp(c.total)+'.';
   renderBanks();
@@ -1610,7 +1629,7 @@ $('remGo').addEventListener('click',async()=>{$('remDlg').classList.add('hide');
 /* setelah pesan: desain kembali polos, info rekening tetap bisa disalin */
 let LASTORD=null;
 function afterOrder(){if(!LASTORD)return;if(LASTORD.t==='hias')resetDesign();payBanShow(LASTORD);LASTORD=null}
-function resetDesign(){Object.assign(S,clone(BASE));S.fresh=true;chosen=-1;try{syncUI()}catch(e){}try{renderGallery()}catch(e){}rebuild();summary();$('ordErr').textContent='';window.scrollTo({top:0,behavior:'smooth'})}
+function resetDesign(){$('sumBox').classList.add('hide');$('finBtn').classList.remove('hide');Object.assign(S,clone(BASE));S.fresh=true;chosen=-1;try{syncUI()}catch(e){}try{renderGallery()}catch(e){}rebuild();summary();$('ordErr').textContent='';window.scrollTo({top:0,behavior:'smooth'})}
 function payBanShow(o){if(!o||!BANKS.length&&!o.kode)return;$('pbKode').textContent=o.kode;$('pbAmt').textContent=rp(+o.total||0)+(o.tbd?' + item yang dikonfirmasi':'');
   $('pbBanks').innerHTML=BANKS.map((b,i)=>`<div class="bank"><small>Bank ${esc(b.b)}</small><b>${esc(b.no)}</b><span>a.n. ${esc(b.nm)}</span><button type="button" data-cp="${i}">Salin</button></div>`).join('')||'<p class="empty">Hubungi toko untuk info rekening.</p>';
   $('payBan').classList.remove('hide')}
@@ -1684,7 +1703,7 @@ let sIdx=0,sTimer=null;
 function slideImg(sl){return imgSrc(sl.img)||(()=>{const p=PHOTOS.find(p=>p.k===sl.kat);return p?imgSrc(p.id):''})()}
 function goKat(kat){setMode('foto');setTimeout(()=>{const b=[...$('fCats').querySelectorAll('button')].find(x=>x.dataset.k===kat||x.textContent.trim()===kat);
   if(b){$('q').value='';b.click();return true}if(kat){$('q').value=kat;$('q').dispatchEvent(new Event('input',{bubbles:true}));applySearch()}},60)}
-function homeRender(){const u=store.get('kue-user')||{},no=String(CFG.halal||'').trim();
+function homeRender(){const u=store.get('kue-user')||{},no=String(CFG.halal||'').trim();if(API&&u.phone)setTimeout(()=>cmLoad().catch(()=>{}),300);
   $('slides').innerHTML=SLIDES.map((sl,i)=>{const im=slideImg(sl);return `<div class="slide s${i%3}" role="group" aria-roledescription="slide" aria-label="${i+1} dari ${SLIDES.length}">${im?`<img src="${im}" alt="">`:''}<div class="stxt"><b>${esc(sl.judul||'')}</b><span>${esc(sl.sub||'')}</span><button type="button" class="btn" data-skat="${esc(sl.kat||'')}">Lihat</button></div></div>`}).join('');
   $('sDots').innerHTML=SLIDES.map((_,i)=>`<button type="button" aria-label="Promo ${i+1}" data-sd="${i}"></button>`).join('');
   $('hHello').innerHTML=`<div><span class="hh">Hay, <b>${esc(String(u.name||'').split(' ')[0]||'Kak')}</b> 👋</span><small>Mau pesan kue apa hari ini?</small></div><div class="hbadges"><button type="button" class="poinchip${MEM&&MEM.poinOn?'':' hide'}" id="hPoin"><i>⭐</i><b>${MEM&&MEM.poin||0}</b> poin<small>${MEM&&MEM.poin?' = '+rp(MEM.poin*(MEM.poinNilai||1000)):''}</small></button></div>`;
@@ -1718,11 +1737,48 @@ $('trkClose').addEventListener('click',()=>setMode('home'));
 const isMerch=p=>/merch|hampers|buket|souvenir/i.test(catOf(p)+' '+((p&&p.k)||''));
 function merchRender(){const L=PHOTOS.map((p,i)=>[p,i]).filter(([p])=>isMerch(p));
   $('merchList').innerHTML=L.length?L.map(([p,i])=>{const pr=num(p.p)||minPrice(p);return `<button type="button" class="mcard" data-mi="${i}"><img alt="${esc(p.n||'Merchandise')}" src="${imgSrc(p.id)||''}" loading="lazy"><b>${esc(p.n||'Merchandise')}</b>${p.d?`<small>${esc(p.d)}</small>`:''}<span class="mprice">${pr?(num(p.p)?'':'Mulai ')+rp(pr):'Tanya harga'}</span></button>`}).join('')
-  :`<div class="empty" style="display:grid;gap:10px;justify-items:center;text-align:center"><b>Merchandise segera hadir 🎁</b><span>Tanya produk yang tersedia lewat WhatsApp.</span><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${String(CFG.wa||'').replace(/\D/g,'')}?text=${encodeURIComponent('Halo Choco Fun 13, mau tanya merchandise yang tersedia')}">💬 Tanya admin</a></div>`;
+  :`<div class="empty" style="display:grid;gap:10px;justify-items:center;text-align:center"><b>Merchandise segera hadir 🎁</b><span>Tanya produk yang tersedia lewat chat.</span><button type="button" class="btn" data-gochat="1">💬 Tanya admin</button></div>`;
   for(const im of $('merchList').querySelectorAll('img'))im.addEventListener('error',()=>{im.removeAttribute('src')},{once:true})}
 $('merchList').addEventListener('click',e=>{const b=e.target.closest('[data-mi]');if(!b)return;const fb=$('fGrid').querySelector(`[data-i="${b.dataset.mi}"]`);if(fb)fb.click()});
+
+/* ---------- chat di aplikasi (pelanggan <-> toko) ---------- */
+const CMK=()=>'kue-chatseen-'+((store.get('kue-user')||{}).phone||'');
+let CM=[],cmTimer=null;
+const fmtJam=w=>{const d=new Date(w);return isNaN(d)?'':d.toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+function cmDraw(el,msgs,me){el.innerHTML=msgs.length?msgs.map(m=>`<div class="cmm ${m.d===me?'me':'them'}"><p>${esc(m.t)}</p><small>${esc(fmtJam(m.w))}</small></div>`).join(''):`<p class="empty">${me==='c'?'Belum ada pesan. Tulis pertanyaanmu, admin akan membalas di sini.':'Belum ada pesan.'}</p>`;el.scrollTop=el.scrollHeight}
+function cmBadge(){const seen=store.get(CMK())||'',n=CM.filter(m=>m.d==='t'&&m.w>seen).length;$('bnC').textContent=n;$('bnC').classList.toggle('hide',!n)}
+function cmErrTxt(e){const c=e&&e.code;return c==='aksi'?'Fitur chat belum aktif di server. Admin perlu memperbarui server (Code.gs).':c==='verif'?'Nomor WhatsApp kamu perlu diverifikasi ulang. Keluar lalu masuk lagi.':c==='batas'?'Pesan terlalu banyak. Coba lagi sebentar lagi.':'Belum bisa terhubung. Periksa internet lalu coba lagi.'}
+async function cmLoad(isi){const u=store.get('kue-user')||{};if(!API||!u.phone)return;
+  const j=await api({action:isi?'chatkirim':'chatambil',hp:u.phone,vt:store.get(vtKey(u.phone))||'',nama:u.name||'',isi:isi||''});CM=j.msgs||[];
+  const open=!$('chatMode').classList.contains('hide');if(open){cmDraw($('cmList'),CM,'c');const lt=CM.filter(m=>m.d==='t').pop();if(lt)store.set(CMK(),lt.w)}cmBadge()}
+function cmOpen(){$('cmErr').textContent='';if(!API){$('cmList').innerHTML='<p class="empty">Chat aktif di aplikasi yang terhubung ke server toko.</p>';return}
+  cmDraw($('cmList'),CM,'c');cmLoad().catch(e=>{$('cmErr').textContent=cmErrTxt(e)});clearInterval(cmTimer);cmTimer=setInterval(()=>{if($('chatMode').classList.contains('hide')){clearInterval(cmTimer);return}cmLoad().catch(()=>{})},12000)}
+$('cmForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('cmIn').value.trim();if(!t)return;$('cmSend').disabled=true;$('cmErr').textContent='';
+  const u=store.get('kue-user')||{};CM=CM.concat([{w:new Date().toISOString(),d:'c',t}]);cmDraw($('cmList'),CM,'c');$('cmIn').value='';
+  try{await cmLoad(t)}catch(er){$('cmErr').textContent=cmErrTxt(er);$('cmIn').value=t}finally{$('cmSend').disabled=false}});
+$('cmIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(min-width:700px)').matches){e.preventDefault();$('cmForm').requestSubmit()}});
+setTimeout(()=>{if(API&&(store.get('kue-user')||{}).phone)cmLoad().catch(()=>{})},2500);
+setInterval(()=>{if(API&&!$('app').classList.contains('hide')&&$('chatMode').classList.contains('hide'))cmLoad().catch(()=>{})},60000);
+document.addEventListener('click',e=>{if(e.target.closest('[data-gochat]')){$('csDlg').classList.add('hide');setMode('chat')}});
+$('csApp').addEventListener('click',()=>{$('csDlg').classList.add('hide');setMode('chat')});
+/* owner */
+let OC=[],ocHp='',ocSeen=-1,ocTimer=null;
+async function ocList(){if(!API||!OWNKEY)return;try{const j=await api({action:'chatlist',key:OWNKEY});OC=j.chats||[];
+  const n=OC.reduce((a,c)=>a+(c.baru||0),0);$('oTabChat').textContent=n;$('oTabChat').classList.toggle('hide',!n);
+  if(ocSeen>=0&&n>ocSeen){try{chime()}catch(e){}try{speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance('Ada chat baru dari pelanggan'),{lang:'id-ID'}))}catch(e){}}ocSeen=n;
+  $('ocList').innerHTML=OC.length?OC.map(c=>`<button type="button" class="occ${c.baru?' new':''}" data-och="${esc(c.hp)}" data-ocn="${esc(c.nama||'')}"><div><b>${esc(c.nama||c.hp)}</b><small>${c.dari==='t'?'Kamu: ':''}${esc(String(c.isi).slice(0,70))}</small></div><span>${esc(fmtJam(c.last))}${c.baru?`<em>${c.baru}</em>`:''}</span></button>`).join(''):'<p class="empty">Belum ada chat dari pelanggan.</p>';
+  if(ocHp&&!$('ocView').classList.contains('hide'))ocOpen(ocHp,null,true)}catch(e){$('ocList').innerHTML=`<p class="empty">${e&&e.code==='aksi'?'Fitur chat belum aktif. Perbarui Code.gs lalu terapkan versi baru.':'Belum bisa memuat chat.'}</p>`}}
+async function ocOpen(hp,nama,quiet){ocHp=hp;if(nama!=null)$('ocName').textContent=(nama||hp)+' · '+hp;$('ocList').classList.add('hide');$('ocView').classList.remove('hide');if(!quiet)$('ocErr').textContent='';
+  try{const j=await api({action:'chatbaca',key:OWNKEY,hp});cmDraw($('ocMsgs'),j.msgs||[],'t')}catch(e){$('ocErr').textContent='Gagal memuat percakapan.'}}
+$('ocList').addEventListener('click',e=>{const b=e.target.closest('[data-och]');if(b)ocOpen(b.dataset.och,b.dataset.ocn).then(ocList)});
+$('ocBack').addEventListener('click',()=>{ocHp='';$('ocView').classList.add('hide');$('ocList').classList.remove('hide');ocList()});
+$('ocForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('ocIn').value.trim();if(!t||!ocHp)return;$('ocErr').textContent='';
+  try{const j=await api({action:'chatbalas',key:OWNKEY,hp:ocHp,isi:t});$('ocIn').value='';cmDraw($('ocMsgs'),j.msgs||[],'t')}catch(er){$('ocErr').textContent='Gagal mengirim. Coba lagi.'}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ochat]');if(!b)return;showTab('chat');ocOpen(b.dataset.ochat,b.dataset.onama)});
+setInterval(()=>{if(OWNKEY&&!$('owner').classList.contains('hide'))ocList()},20000);
 /* ---------- bottom nav, voucher, akun ---------- */
 $('bnav').addEventListener('click',e=>{const b=e.target.closest('[data-bn]');if(!b)return;const g=b.dataset.bn;if(g==='mine'){openMine();return}setMode(g)});
+$('finBtn').addEventListener('click',()=>{summary();$('sumBox').classList.remove('hide');$('finBtn').classList.add('hide');setTimeout(()=>$('sumBox').scrollIntoView({behavior:'smooth',block:'start'}),50)});
 function vchActive(){const t=ymd(new Date());return (Array.isArray(CFG.vouchers)?CFG.vouchers:[]).filter(v=>v&&v.k&&v.on!==false&&!(v.exp&&t>v.exp))}
 function vchDesc(v){const d=v.t==='%'?`Potongan ${num(v.v)}%${num(v.maks)?' (maks '+rp(num(v.maks))+')':''}`:`Potongan ${rp(num(v.v))}`;
   return [d,num(v.min)?'min. belanja '+rp(num(v.min)):'tanpa minimal belanja',v.first?'khusus pesanan pertama':'',v.exp?'berlaku s.d. '+fmtTgl(v.exp):''].filter(Boolean).join(' · ')}
@@ -1745,7 +1801,7 @@ function akPanel(k){const B=$('aBody'),u=store.get('kue-user')||{};let h='';
   else if(k==='alamat'){const L=almGet();h=`<h3>📍 Alamat tersimpan</h3>${L.map((a,i)=>`<div class="arow"><div><b>${esc(a.label||'Alamat '+(i+1))}</b><small>${esc(a.alamat)}</small></div><button type="button" class="btn ghost" data-adel="${i}">Hapus</button></div>`).join('')||'<p class="empty">Belum ada alamat tersimpan.</p>'}
     <div class="aform"><label class="fl"><span>Nama alamat</span><input id="aLbl" maxlength="30" placeholder="Rumah, Kantor, Rumah nenek"></label><label class="fl"><span>Alamat lengkap &amp; patokan</span><textarea id="aTxt" rows="3" maxlength="300"></textarea></label><button type="button" class="btn" id="aAdd">Simpan alamat</button><p class="err" id="aErr"></p></div>`}
   else if(k==='bayar')h=`<h3>💳 Pembayaran</h3><p>Pembayaran dengan transfer bank ke rekening resmi berikut, sesuai total pesanan:</p><div class="banks" id="aBanks">${BANKS.map((b,i)=>`<div class="bank"><small>Bank ${esc(b.b)}</small><b>${esc(b.no)}</b><span>a.n. ${esc(b.nm)}</span><button type="button" data-cp="${i}">Salin</button></div>`).join('')||'<p class="empty">Hubungi toko untuk info rekening.</p>'}</div><p class="bwarn">Rekening selain di atas <b>bukan milik Choco Fun 13</b>. Setelah transfer, unggah bukti di menu Pesanan saya.</p>`;
-  else if(k==='bantuan')h=`<h3>❓ Pusat bantuan</h3>${[FAQ_POIN(),...FAQ].map(([q,a])=>`<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}<div class="mini" style="margin-top:12px"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${String(CFG.wa||'').replace(/\D/g,'')}?text=${encodeURIComponent('Halo Choco Fun 13, saya butuh bantuan')}">💬 Chat admin</a>${SRVCFG?'<button type="button" class="btn ghost" id="aAi">🤖 Tanya AI</button>':''}</div>`;
+  else if(k==='bantuan')h=`<h3>❓ Pusat bantuan</h3>${[FAQ_POIN(),...FAQ].map(([q,a])=>`<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}<div class="mini" style="margin-top:12px"><button type="button" class="btn" data-gochat="1">💬 Chat admin</button>${SRVCFG?'<button type="button" class="btn ghost" id="aAi">🤖 Tanya AI</button>':''}</div>`;
   else if(k==='atur'){const on=!!store.get(PINK());h=`<h3>⚙️ Pengaturan</h3><div class="aform"><b>PIN bayar</b><p style="margin:0">PIN diminta setiap kali kamu menekan Pesan, supaya tidak ada pesanan terkirim tanpa sengaja. PIN hanya tersimpan di HP ini.</p><p style="margin:0;font-weight:800">Status: ${on?'aktif ✅':'belum aktif'}</p>
     <label class="fl"><span>${on?'PIN baru':'Buat PIN'} (4–6 angka)</span><input id="aPin1" type="password" inputmode="numeric" maxlength="6"></label><label class="fl"><span>Ulangi PIN</span><input id="aPin2" type="password" inputmode="numeric" maxlength="6"></label>
     <div class="mini"><button type="button" class="btn" id="aPinSave">${on?'Ganti PIN':'Aktifkan PIN'}</button>${on?'<button type="button" class="btn ghost" id="aPinOff">Matikan PIN</button>':''}</div><p class="err" id="aPinMsg"></p></div>`}
@@ -1778,11 +1834,11 @@ async function poinLoad(){const u=store.get('kue-user')||{};if(!API||!u.phone)re
 $('poinChip').addEventListener('click',()=>{const M=MEM||{};notify(`⭐ Kamu punya ${M.poin||0} poin. Setiap belanja ${rp(M.poinPer||100000)} (pesanan selesai) dapat 1 poin. 1 poin = ${rp(M.poinNilai||1000)}, bisa ditukar saat memeriksa pesanan.`)});
 /* member & ajak teman di "Pesanan saya" */
 async function memRender(){const u=store.get('kue-user')||{},box=$('trkMem');if(!API||!u.phone){box.classList.add('hide');return}
-  try{const M=await api({action:'member',hp:u.phone});MEM=M;if(!M.member&&!M.refOn&&!M.poinOn){box.classList.add('hide');return}
+  try{const M=await api({action:'member',hp:u.phone});MEM=M;if(!M.member&&!M.refOn&&!M.poinOn){box.classList.add('hide');$('vchMem').classList.add('hide');return}
     const link=APP_URL+'?ref='+M.code;
-    box.innerHTML=(M.poinOn?`<div class="cxmem"><b>⭐ Poin kamu: ${M.poin||0} poin</b><small>Setiap belanja ${rp(M.poinPer||100000)} dapat 1 poin (dihitung setelah pesanan selesai). 1 poin = ${rp(M.poinNilai||1000)}, bisa ditukar saat memeriksa pesanan.</small></div>`:'')+(M.member?`<div class="cxmem"><b>⭐ Member Chocofun13</b>${stampHtml(M)}<small>Setiap ${M.n} pesanan selesai dapat hadiah${M.teks?': <b>'+esc(M.teks)+'</b>':''} (senilai ${rp(M.nilai)}). Hadiah bisa dipakai saat memesan.</small></div>`:'')+
-      (M.refOn?`<div class="cxmem refbox"><b>🤝 Ajak teman</b><small>Bagikan link kamu. Teman baru dapat potongan ${rp(M.refDiskon)}, dan kamu dapat saldo ${rp(M.refBonus)} setiap pesanan teman selesai.</small><small>Kode kamu: <b>${esc(M.code)}</b>${M.credit?` · Saldo: <b>${rp(M.credit)}</b>`:''}</small><button type="button" class="btn ghost" id="refShare">Bagikan link ajak teman</button></div>`:'');
-    box.classList.remove('hide');
+    const vb=$('vchMem');vb.innerHTML=(M.poinOn?`<div class="cxmem"><b>⭐ Poin kamu: ${M.poin||0} poin</b><small>Setiap belanja ${rp(M.poinPer||100000)} dapat 1 poin (dihitung setelah pesanan selesai). 1 poin = ${rp(M.poinNilai||1000)}, bisa ditukar saat memeriksa pesanan.</small></div>`:'')+(M.refOn?`<div class="cxmem refbox"><b>🤝 Ajak teman</b><small>Bagikan link kamu. Teman baru dapat potongan ${rp(M.refDiskon)}, dan kamu dapat saldo ${rp(M.refBonus)} setiap pesanan teman selesai.</small><small>Kode kamu: <b>${esc(M.code)}</b>${M.credit?` · Saldo: <b>${rp(M.credit)}</b>`:''}</small><button type="button" class="btn ghost" id="refShare">Bagikan link ajak teman</button></div>`:'');vb.classList.toggle('hide',!vb.innerHTML);
+    box.innerHTML=(M.member?`<div class="cxmem"><b>⭐ Member Chocofun13</b>${stampHtml(M)}<small>Setiap ${M.n} pesanan selesai dapat hadiah${M.teks?': <b>'+esc(M.teks)+'</b>':''} (senilai ${rp(M.nilai)}). Hadiah bisa dipakai saat memesan.</small></div>`:'');
+    box.classList.toggle('hide',!box.innerHTML);
     $('refShare')&&$('refShare').addEventListener('click',async()=>{const t=`Pesan kue custom di Chocofun13 lewat link aku, dapat potongan ${rp(M.refDiskon)} untuk pesanan pertama 🎂`;
       if(navigator.share){try{await navigator.share({title:'Chocofun13',text:t,url:link});return}catch(e){if(e&&e.name==='AbortError')return}}
       window.open('https://wa.me/?text='+encodeURIComponent(t+' '+link),'_blank')});
@@ -1806,9 +1862,9 @@ $('trkList').addEventListener('click',async e=>{const b=e.target.closest('button
 
 /* ---------- photo mode ---------- */
 let pSel=-1;
-function setMode(m){const PG={home:'homeMode',voucher:'vchMode',akun:'akunMode',merch:'merchMode',mine:'mineMode'},h=m in PG;$('backBar').classList.toggle('hide',m==='home'||m==='voucher'||m==='akun'||m==='mine');$('backT').textContent={hias:'Hias kue sendiri',foto:'Katalog',merch:'Merchandise'}[m]||'';for(const k in PG)$(PG[k]).classList.toggle('hide',k!==m);$('hey').classList.toggle('hide',true);document.querySelector('nav.modes').classList.toggle('hide',h);$('mHome').setAttribute('aria-pressed',m==='home');
+function setMode(m){const PG={home:'homeMode',voucher:'vchMode',akun:'akunMode',merch:'merchMode',mine:'mineMode',chat:'chatMode'},h=m in PG;$('backBar').classList.toggle('hide',m==='home'||m==='voucher'||m==='akun'||m==='mine'||m==='chat');$('backT').textContent={hias:'Hias kue sendiri',foto:'Katalog',merch:'Merchandise'}[m]||'';for(const k in PG)$(PG[k]).classList.toggle('hide',k!==m);$('hey').classList.toggle('hide',true);document.querySelector('nav.modes').classList.toggle('hide',h);$('mHome').setAttribute('aria-pressed',m==='home');
   [...$('bnav').children].forEach(b=>b.toggleAttribute('aria-current',b.dataset.bn===(PG[m]&&m!=='merch'?m:'home')));
-  if(h){$('fotoMode').classList.add('hide');$('hiasMode').classList.add('hide');$('srchBox').classList.add('hide');if(m==='home')homeRender();else if(m==='voucher')vchRender();else if(m==='akun')akunRender();else if(m==='merch')merchRender();window.scrollTo(0,0);return}
+  if(h){$('fotoMode').classList.add('hide');$('hiasMode').classList.add('hide');$('srchBox').classList.add('hide');if(m==='home')homeRender();else if(m==='voucher')vchRender();else if(m==='akun')akunRender();else if(m==='merch')merchRender();else if(m==='chat')cmOpen();if(m==='voucher')memRender();window.scrollTo(0,0);return}
   const f=m==='foto';if(f)loadGaleri();$('srchBox').classList.toggle('hide',!f);if(!f&&$('q').value){$('q').value='';$('q').dispatchEvent(new Event('input'))}$('mFoto').setAttribute('aria-pressed',f);$('mHias').setAttribute('aria-pressed',!f);$('fotoMode').classList.toggle('hide',!f);$('hiasMode').classList.toggle('hide',f);if(!f)fit()}
 function renderPhotos(){
   $('fGrid').innerHTML=PHOTOS.length?PHOTOS.map((p,i)=>`<button type="button" data-i="${i}"><img alt="${esc(p.n||'Kue pesanan '+(i+1))}" src="${imgSrc(p.id)}" loading="lazy"><span>${esc(p.n||'Kue #'+(i+1))}</span>${isReady(p)?`<small class="rdy">⚡ Ready hari ini${p.ready.cab?' · '+esc(p.ready.cab):''}</small>`:''}${p.d?`<small class="pdesc">${esc(p.d)}</small>`:''}<small class="price">${minPrice(p)?'Mulai '+rp(minPrice(p)):'Tanya harga'}</small></button>`).join(''):'<p class="empty">Foto kue belum tersedia. Silakan hias sendiri dulu.</p>';
@@ -1970,7 +2026,7 @@ function renderOwnerOrders(){
   const aktif=!!(q||tg);$('oCariX').classList.toggle('hide',!aktif);$('oCariN').classList.toggle('hide',!aktif);
   if(aktif)$('oCariN').textContent=`Ditemukan ${l.length} pesanan${tg?` · ${tj==='pesan'?'dipesan':'diambil'} ${fmtTgl(tg)}`:''}${q?` · "${q}"`:''}`;
   $('oOrders').innerHTML=l.map(o=>`<article class="ord"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(o.nama||'-')}</b><span class="st${o.status===BATAL?' batal':''}">${esc(o.status)}</span></div>
-    <a href="https://wa.me/${esc(wa62(o.hp))}" target="_blank" rel="noopener" style="color:var(--berry2);font-weight:800;text-decoration:none">${esc(o.hp)}</a>
+    <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:var(--berry2)">${esc(o.hp)}</b><button type="button" class="btn ghost ochatbtn" data-ochat="${esc(o.hp)}" data-onama="${esc(o.nama||'')}">💬 Chat</button></span>
     <small>${esc(o.kode)} · masuk ${esc(fmtW(o.waktu))}${o.ambil?' · '+esc(o.ambil):''}</small><small>Total ${rp(+o.total||0)}${o.voucher?' · voucher '+esc(o.voucher):''}${o.hadiah?' · hadiah member':''}${o.ref?' · diajak '+esc(o.ref):''}${o.kredit?' · saldo '+rp(+o.kredit):''}</small>
     ${o.status!==BATAL?`<div class="obayar"><span class="bst ${o.bayar==='Lunas'?'ok':o.bayar==='Ditolak'?'no':(o.bayar||o.bukti)?'wait':''}">${esc(o.bayar==='Lunas'?'Lunas ✅':o.bayar==='Ditolak'?'Bukti ditolak':(o.bayar||o.bukti)?'Bukti transfer baru — cek':'Belum bayar')}</span>${o.bukti?`<button type="button" data-lihat="${esc(o.kode)}">Lihat bukti</button>`:''}${o.bayar!=='Lunas'?`<button type="button" data-lunas="${esc(o.kode)}">Tandai lunas</button>`:`<button type="button" data-batallunas="${esc(o.kode)}">Batalkan lunas</button>`}${o.bukti&&o.bayar!=='Lunas'&&o.bayar!=='Ditolak'?`<button type="button" data-tolak="${esc(o.kode)}">Tolak</button>`:''}</div><div class="obukti" data-bk="${esc(o.kode)}"></div>`:''}
     <div class="mini" style="margin:4px 0"><button type="button" class="btn ghost" data-struk="${esc(o.kode)}">🖨️ Cetak struk</button></div>${ownHasil(o)}<details><summary style="font-weight:800;min-height:36px;cursor:pointer">Rincian pesanan</summary><pre style="white-space:pre-wrap;font:13px/1.45 Nunito,sans-serif;background:var(--stage);padding:10px;border-radius:10px">${esc(o.rincian||'')}</pre></details>
@@ -3040,6 +3096,36 @@ body,#login{background:var(--bg)!important;background-image:none!important}
 #hiasMode .step p{font-size:14px;margin-top:0}
 #hiasMode .opts,#hiasMode .themes,#hiasMode .parts{gap:8px}
 .hint{font-size:12px!important}
+</style>
+<style id="v13-css">
+.bnav{grid-template-columns:repeat(5,1fr)}
+#chatMode .hwrap{max-width:760px;margin:0 auto;padding:12px 16px 84px;display:grid;gap:10px;grid-template-rows:auto 1fr auto auto;height:calc(100dvh - 140px)}
+.cmlist{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:10px;border-radius:16px;background:#fff;border:1px solid var(--line);min-height:240px}
+#ocMsgs{max-height:55vh}
+.cmm{max-width:82%;padding:8px 12px;border-radius:14px;display:grid;gap:2px}
+.cmm p{margin:0;white-space:pre-wrap;word-break:break-word;font-size:15px}.cmm small{font-size:11px;opacity:.7;justify-self:end}
+.cmm.me{align-self:flex-end;background:#c4697d;color:#fff;border-bottom-right-radius:4px}
+.cmm.them{align-self:flex-start;background:#f6ecee;color:var(--ink);border-bottom-left-radius:4px}
+.cmform{display:flex;gap:8px;align-items:flex-end}.cmform textarea{flex:1;min-height:48px;max-height:120px;resize:vertical;padding:10px 12px;font:inherit;border:1px solid var(--line);border-radius:14px}
+.cmform .btn{min-height:48px}
+.vmem{display:grid;gap:10px}
+.ochat{display:grid;gap:10px}.ocl{display:grid;gap:6px}
+.occ{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:#fff;font:inherit;color:var(--ink);cursor:pointer;min-height:56px}
+.occ div{display:grid;min-width:0}.occ small{color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.occ span{display:grid;justify-items:end;font-size:12px;color:var(--soft);gap:4px}
+.occ em{font-style:normal;background:#c4697d;color:#fff;border-radius:999px;padding:1px 8px;font-weight:800}
+.occ.new{border-color:#c4697d;background:#fdf5f6}
+.ocvh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.ochatbtn{min-height:34px!important;padding:4px 12px!important;font-size:13px!important}
+.finbtn{width:100%;min-height:54px;font-size:17px;margin-top:6px}
+/* langkah hias: daftar biasa, bukan kartu bulat */
+#order .step{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:8px 2px!important;margin:0!important}
+#order{gap:0!important}
+#order .step h3{font-size:16px}
+#order .step h3 i{width:26px;height:26px;font-size:13px;border-radius:8px}
+#hiasMode .opts label span,#hiasMode .chips button,#hiasMode .themes label,#hiasMode .parts label,#hiasMode .gal button,#hiasMode .swatches button{border-radius:10px!important}
+#hiasMode .gal button{box-shadow:0 0 0 1px var(--line)!important}
+#hiasMode .gal button[aria-pressed=true]{box-shadow:0 0 0 2px #c4697d!important}
+.sum{margin-top:12px}
 </style>
 </body>
 </html>
