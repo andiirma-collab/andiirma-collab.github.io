@@ -164,7 +164,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   </div></section>
   <section id="mineMode" class="hide"><div class="hwrap" id="mineWrap"></div></section>
   <section id="chatMode" class="hide"><div class="hwrap">
-    <div class="cmhead"><div><h2 class="ptitle">💬 Chat Choco Fun 13</h2><p class="psub">Tanya apa saja soal kue &amp; pesananmu, admin membalas di sini.</p></div></div>
+    <div class="cmhead"><div><h2 class="ptitle">💬 Chat Choco Fun 13</h2><p class="psub">Tanya apa saja soal kue &amp; pesananmu, admin membalas di sini.</p></div><button type="button" class="btn ghost ocdel" id="cmClr">🗑️ Bersihkan chat</button></div>
     <div class="cmlist" id="cmList" aria-live="polite"></div>
     <form class="cmform" id="cmForm"><textarea id="cmIn" rows="1" maxlength="1000" placeholder="Tulis pesan…" aria-label="Tulis pesan"></textarea><button class="btn" type="submit" id="cmSend">Kirim</button></form>
     <p class="err" id="cmErr"></p>
@@ -1789,7 +1789,7 @@ $('merchList').addEventListener('click',e=>{const b=e.target.closest('[data-mi]'
 const CMK=()=>'kue-chatseen-'+((store.get('kue-user')||{}).phone||'');
 let CM=[],cmTimer=null;
 const fmtJam=w=>{const d=new Date(w);return isNaN(d)?'':d.toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
-function cmDraw(el,msgs,me){el.innerHTML=msgs.length?msgs.map(m=>`<div class="cmm ${m.d===me?'me':'them'}"><p>${esc(m.t)}</p><small>${esc(fmtJam(m.w))}</small></div>`).join(''):`<p class="empty">${me==='c'?'Belum ada pesan. Tulis pertanyaanmu, admin akan membalas di sini.':'Belum ada pesan.'}</p>`;el.scrollTop=el.scrollHeight}
+function cmDraw(el,msgs,me){if(me==='c'){const clr=store.get('kue-chatclr-'+((store.get('kue-user')||{}).phone||''))||'';if(clr)msgs=msgs.filter(m=>m.w>clr)}el.innerHTML=msgs.length?msgs.map(m=>`<div class="cmm ${m.d===me?'me':'them'}"><p>${esc(m.t)}</p><small>${esc(fmtJam(m.w))}</small></div>`).join(''):`<p class="empty">${me==='c'?'Belum ada pesan. Tulis pertanyaanmu, admin akan membalas di sini.':'Belum ada pesan.'}</p>`;el.scrollTop=el.scrollHeight}
 function cmBadge(){const seen=store.get(CMK())||'',n=CM.filter(m=>m.d==='t'&&m.w>seen).length;$('bnC').textContent=n;$('bnC').classList.toggle('hide',!n)}
 function cmErrTxt(e){const c=e&&e.code;return c==='aksi'?'Fitur chat belum aktif di server. Admin perlu memperbarui server (Code.gs).':c==='verif'?'Nomor WhatsApp kamu perlu diverifikasi ulang. Keluar lalu masuk lagi.':c==='batas'?'Pesan terlalu banyak. Coba lagi sebentar lagi.':'Belum bisa terhubung. Periksa internet lalu coba lagi.'}
 async function cmLoad(isi){const u=store.get('kue-user')||{};if(!API||!u.phone)return;
@@ -1800,6 +1800,7 @@ function cmOpen(){$('cmErr').textContent='';if(!API){$('cmList').innerHTML='<p c
 $('cmForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('cmIn').value.trim();if(!t)return;$('cmSend').disabled=true;$('cmErr').textContent='';
   const u=store.get('kue-user')||{};CM=CM.concat([{w:new Date().toISOString(),d:'c',t}]);cmDraw($('cmList'),CM,'c');$('cmIn').value='';
   try{await cmLoad(t)}catch(er){$('cmErr').textContent=cmErrTxt(er);$('cmIn').value=t}finally{$('cmSend').disabled=false}});
+$('cmClr').addEventListener('click',()=>{if(!confirm('Bersihkan semua chat dari layar ini?'))return;const u=store.get('kue-user')||{};store.set('kue-chatclr-'+(u.phone||''),new Date().toISOString());cmDraw($('cmList'),CM,'c');notify('Chat dibersihkan')});
 $('cmIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(min-width:700px)').matches){e.preventDefault();$('cmForm').requestSubmit()}});
 setTimeout(()=>{if(API&&(store.get('kue-user')||{}).phone)cmLoad().catch(()=>{})},2500);
 setInterval(()=>{if(API&&!$('app').classList.contains('hide')&&$('chatMode').classList.contains('hide'))cmLoad().catch(()=>{})},60000);
@@ -3291,6 +3292,7 @@ body,#login{background:var(--bg)!important;background-image:none!important}
 .bdf input[data-bf=ket],.bdf .mini{grid-column:1/-1}.bdf .mini{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bdf .mini .btn{min-height:40px;padding:4px 14px}
 @media(max-width:600px){.bdrow{grid-template-columns:72px 1fr}.bdimg img{width:72px;height:72px}.bdf{grid-template-columns:1fr}}
 </style>
+<style>.cmhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}</style>
 <style id="hdr-css">
 /* header sama ukurannya di HP, tablet, dan web */
 .top{min-height:68px;box-sizing:border-box;gap:10px!important}
