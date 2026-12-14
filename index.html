@@ -797,8 +797,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="step off" data-pane="chat">
       <h3>Chat pelanggan</h3>
       <p>Pertanyaan pelanggan dari menu Chat di aplikasi. Balas langsung di sini, tidak perlu WhatsApp.</p>
+      <div class="mini" style="justify-content:flex-end"><button type="button" class="btn ghost ocdel" id="ocDelAll">🗑️ Hapus semua chat</button></div>
       <div class="ochat"><div class="ocl" id="ocList"><p class="empty">Memuat…</p></div>
-      <div class="ocv hide" id="ocView"><div class="ocvh"><button type="button" class="btn ghost" id="ocBack">‹ Semua chat</button><b id="ocName"></b></div><div class="cmlist" id="ocMsgs"></div>
+      <div class="ocv hide" id="ocView"><div class="ocvh"><button type="button" class="btn ghost" id="ocBack">‹ Semua chat</button><b id="ocName"></b><button type="button" class="btn ghost ocdel" id="ocDel">🗑️ Hapus percakapan</button></div><div class="cmlist" id="ocMsgs"></div>
       <form class="cmform" id="ocForm"><textarea id="ocIn" rows="1" maxlength="1000" placeholder="Tulis balasan…" aria-label="Tulis balasan"></textarea><button class="btn" type="submit">Kirim</button></form><p class="err" id="ocErr"></p></div></div>
     </div>
     <div class="step off" data-pane="pelanggan">
@@ -1651,7 +1652,7 @@ const STEPS=[...document.querySelectorAll('#order > .step')];
 STEPS.forEach((st,i)=>{const h=st.querySelector('h3');if(!h)return;const body=document.createElement('div');body.className='stbody';
   while(h.nextSibling)body.appendChild(h.nextSibling);st.appendChild(body);st.classList.add('acc');
   const sum=document.createElement('small');sum.className='stsum';h.appendChild(sum);h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded','false');
-  const tg=()=>stepOpen(i,!st.classList.contains('open'));h.addEventListener('click',e=>{if(e.target.closest('input,select,label'))return;tg()});h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})});
+  const tg=()=>{const y0=h.getBoundingClientRect().top;stepOpen(i,!st.classList.contains('open'),true);const dy=h.getBoundingClientRect().top-y0;if(Math.abs(dy)>1)window.scrollBy({top:dy,behavior:'instant'})};h.addEventListener('click',e=>{if(e.target.closest('input,select,label'))return;tg()});h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})});
 function stepOpen(i,on,noScroll){STEPS.forEach((st,j)=>{const o=j===i?on:false;st.classList.toggle('open',o);const h=st.querySelector('h3');if(h)h.setAttribute('aria-expanded',String(o))});
   if(on&&!noScroll)setTimeout(()=>STEPS[i].scrollIntoView({behavior:'smooth',block:'start'}),60)}
 function stepSums(){STEPS.forEach((st,i)=>{const el=st.querySelector('.stsum');if(el){try{el.textContent=(STEP_SUM[i]||(()=>''))()}catch(e){el.textContent=''}}})}
@@ -1817,6 +1818,11 @@ $('ocList').addEventListener('click',e=>{const b=e.target.closest('[data-och]');
 $('ocBack').addEventListener('click',()=>{ocHp='';$('ocView').classList.add('hide');$('ocList').classList.remove('hide');ocList()});
 $('ocForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('ocIn').value.trim();if(!t||!ocHp)return;$('ocErr').textContent='';
   try{const j=await api({action:'chatbalas',key:OWNKEY,hp:ocHp,isi:t});$('ocIn').value='';cmDraw($('ocMsgs'),j.msgs||[],'t')}catch(er){$('ocErr').textContent='Gagal mengirim. Coba lagi.'}});
+
+async function ocHapus(all){const msg=all?'Hapus SEMUA percakapan dengan semua pelanggan? Tidak bisa dikembalikan.':'Hapus percakapan dengan pelanggan ini? Tidak bisa dikembalikan.';if(!confirm(msg))return;
+  try{const j=await api(all?{action:'chathapus',key:OWNKEY,semua:true}:{action:'chathapus',key:OWNKEY,hp:ocHp});notify(`${j.dihapus||0} pesan dihapus`);ocHp='';$('ocView').classList.add('hide');$('ocList').classList.remove('hide');ocList()}
+  catch(er){notify(er&&er.code==='aksi'?'Perbarui Code.gs dulu agar bisa menghapus chat':'Gagal menghapus. Coba lagi.')}}
+$('ocDel').addEventListener('click',()=>ocHapus(false));$('ocDelAll').addEventListener('click',()=>ocHapus(true));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ochat]');if(!b)return;showTab('chat');ocOpen(b.dataset.ochat,b.dataset.onama)});
 setInterval(()=>{if(OWNKEY&&!$('owner').classList.contains('hide'))ocList()},20000);
 
@@ -3206,7 +3212,7 @@ body,#login{background:var(--bg)!important;background-image:none!important}
 .occ div{display:grid;min-width:0}.occ small{color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.occ span{display:grid;justify-items:end;font-size:12px;color:var(--soft);gap:4px}
 .occ em{font-style:normal;background:#c4697d;color:#fff;border-radius:999px;padding:1px 8px;font-weight:800}
 .occ.new{border-color:#c4697d;background:#fdf5f6}
-.ocvh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.ocvh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.ocvh #ocDel{margin-left:auto}.ocdel{color:#c0392b!important;border-color:#f0c8c3!important;min-height:38px;padding:4px 14px}
 .ochatbtn{min-height:34px!important;padding:4px 12px!important;font-size:13px!important}
 .finbtn{position:sticky;bottom:78px;z-index:6;width:calc(100% - 72px);min-height:52px;font-size:16px;margin-top:10px;box-shadow:0 10px 24px -10px #8a3a5099!important}.finbtn u{text-underline-offset:3px}
 /* langkah hias: daftar biasa, bukan kartu bulat */
