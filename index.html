@@ -135,7 +135,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <button type="button" class="snav prev" id="sPrev" aria-label="Promo sebelumnya">‹</button><button type="button" class="snav next" id="sNext" aria-label="Promo berikutnya">›</button>
         <div class="sdots" id="sDots"></div>
       </div>
-      <div class="hhalal" id="hHalal"></div>
+      <div class="hhalal" id="hHalal" role="button" tabindex="0" aria-label="Lihat sertifikasi halal"></div>
       <div class="hhello" id="hHello"></div>
       <div class="tiles">
         <button type="button" class="tile" data-go="hias"><i>🎂</i><b>Hias kue</b><small>Desain sendiri dalam 3D</small></button>
@@ -184,12 +184,33 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <button type="button" data-ak="bantuan"><i>❓</i><span>Pusat bantuan<small>Pertanyaan umum &amp; hubungi kami</small></span><b>›</b></button>
       <button type="button" data-ak="atur"><i>⚙️</i><span>Pengaturan<small>PIN bayar</small></span><b>›</b></button>
       <button type="button" data-ak="privasi"><i>🔒</i><span>Kebijakan privasi<small>Data yang kami simpan &amp; hapus akun</small></span><b>›</b></button>
-      <button type="button" data-ak="sosmed"><i>📱</i><span>Media sosial<small>Ikuti Choco Fun 13</small></span><b>›</b></button>
       <button type="button" data-ak="logout" class="alog"><i>🚪</i><span>Keluar</span><b></b></button>
     </div>
+    <div class="sosbox" id="aSos"></div>
     <p class="appver" style="text-align:center"></p>
     <div class="apanel hide" id="aPanel"><button type="button" class="aback" id="aBack">‹ Kembali ke Akun</button><div id="aBody"></div></div>
   </div></section>
+  <div class="dlg sheet hide" id="halDlg" role="dialog" aria-modal="true" aria-labelledby="halT">
+    <div class="shbox">
+      <span class="shgrip" aria-hidden="true"></span>
+      <h3 id="halT">Sertifikasi Halal</h3>
+      <p class="halsub">Choco Fun 13 sudah tersertifikasi halal</p>
+      <div class="halcard"><span class="halmk" aria-hidden="true"><i>✓</i><b>HALAL</b></span><div><small id="halBy"></small><b id="halNo"></b></div></div>
+      <ul class="hallist"><li>Bebas dari bahan-bahan yang dilarang syariat Islam</li><li>Diproses dan disajikan sesuai dengan standar Islami</li></ul>
+      <button type="button" class="btn" id="halOk">Saya Mengerti</button>
+    </div>
+  </div>
+  <div class="dlg sheet hide" id="rdyDlg" role="dialog" aria-modal="true" aria-labelledby="rdyT">
+    <div class="shbox">
+      <span class="shgrip" aria-hidden="true"></span>
+      <h3 id="rdyT">Pesan cake ready stok sekarang?</h3>
+      <div class="rdyg">
+        <button type="button" class="rdyc pick" data-rdy="pick"><b>Pick Up</b><span>Ambil di outlet tanpa antri</span><i aria-hidden="true">🛍️</i></button>
+        <button type="button" class="rdyc deliv" data-rdy="deliv"><b>Delivery</b><span>Diantar langsung ke alamatmu</span><i aria-hidden="true">🛵</i></button>
+      </div>
+      <button type="button" class="btn ghost" id="rdyX">Batal</button>
+    </div>
+  </div>
   <nav class="bnav" id="bnav" aria-label="Menu utama">
     <button type="button" data-bn="home" aria-current="page"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></i>Home</button>
     <button type="button" data-bn="voucher"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14 5v14" stroke-dasharray="2 2.5"/></svg></i>Voucher<span class="badge hide" id="bnV"></span></button>
@@ -670,6 +691,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="step off" data-pane="atur">
       <h3>Sertifikat halal</h3>
       <p>Isi nomor sertifikat halal dari BPJPH (Halal Indonesia) sesuai yang tertera di sertifikat toko. Label halal hanya tampil ke pelanggan kalau nomor ini diisi.</p>
+      <label class="fl"><span>Lembaga penerbit sertifikat halal</span><input id="oHalalBy" maxlength="80" placeholder="BPJPH Kementerian Agama RI"></label>
       <label class="fl"><span>Nomor sertifikat / ID Halal</span><input id="oHalal" maxlength="60" placeholder="Contoh: ID73110000000000000"></label>
     </div>
     <div class="step off" data-pane="atur">
@@ -1709,7 +1731,7 @@ function homeRender(){const u=store.get('kue-user')||{},no=String(CFG.halal||'')
   $('slides').innerHTML=SLIDES.map((sl,i)=>{const im=slideImg(sl);if(im)return `<div class="slide s${i%3} simg" role="button" tabindex="0" data-skat="${esc(sl.kat||'')}" aria-roledescription="slide" aria-label="${esc(sl.judul||'Promo')} (${i+1} dari ${SLIDES.length})"><img src="${im}" alt=""></div>`;return `<div class="slide s${i%3}" role="group" aria-roledescription="slide" aria-label="${i+1} dari ${SLIDES.length}"><div class="stxt"><b>${esc(sl.judul||'')}</b><span>${esc(sl.sub||'')}</span><button type="button" class="btn" data-skat="${esc(sl.kat||'')}">Lihat</button></div></div>`}).join('');
   $('sDots').innerHTML=SLIDES.map((_,i)=>`<button type="button" aria-label="Promo ${i+1}" data-sd="${i}"></button>`).join('');
   $('hHello').innerHTML=`<div><span class="hh">Hay, <b>${esc(String(u.name||'').split(' ')[0]||'Kak')}</b> 👋</span><small>Mau pesan kue apa hari ini?</small></div><div class="hbadges"><button type="button" class="poinchip${MEM&&MEM.poinOn?'':' hide'}" id="hPoin"><i>⭐</i><b>${MEM&&MEM.poin||0}</b> poin<small>${MEM&&MEM.poin?' = '+rp(MEM.poin*(MEM.poinNilai||1000)):''}</small></button></div>`;
-  $('hHalal').innerHTML=`<i>✓</i><div><b>Bersertifikat Halal</b><small>${no?'No. '+esc(no)+' · ':''}Semua produk Choco Fun 13 halal</small></div>`;
+  $('hHalal').innerHTML=`<i>✓</i><div><b>Bersertifikat Halal</b>${no?`<small>No. ${esc(no)}</small>`:''}</div><span class="hhgo">›</span>`;
   $('hPoin').addEventListener('click',()=>$('poinChip').click());
   const nr=PHOTOS.filter(isReady).length;$('tReady').textContent=nr?nr+' kue siap diambil hari ini':'Bisa diambil hari ini';
   const mb=$('myBadge');$('tMineB').textContent=mb.textContent;$('tMineB').classList.toggle('hide',mb.classList.contains('hide'));
@@ -1722,7 +1744,7 @@ $('slides').addEventListener('click',e=>{const b=e.target.closest('[data-skat]')
 document.querySelector('#homeMode .tiles').addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;const g=t.dataset.go;
   if(g==='hias'){setMode('hias');applySearch()}
   else if(g==='katalog'){setMode('foto');setTimeout(()=>{const b=$('fCats').querySelector('button');if(b)b.click()},60)}
-  else if(g==='ready'){if(!readyOpen()){notify(`Toko sudah tutup. Cake ready stok bisa dipesan pukul ${fHM(RJ.o)}–${fHM(RJ.t)}.`);return}if(!PHOTOS.some(isReady)){notify('Belum ada kue ready stok hari ini. Coba pesan dari katalog ya.');return}goKat('⚡ Ready hari ini')}
+  else if(g==='ready'){if(!readyOpen()){notify(`Toko sudah tutup. Cake ready stok bisa dipesan pukul ${fHM(RJ.o)}–${fHM(RJ.t)}.`);return}if(!PHOTOS.some(isReady)){notify('Belum ada kue ready stok hari ini. Coba pesan dari katalog ya.');return}$('rdyDlg').classList.remove('hide')}
   else if(g==='mine')openMine();
   else if(g==='merch')setMode('merch');
   else if(g==='cs'){$('csWa').href='https://wa.me/'+String(CFG.wa||'').replace(/\D/g,'')+'?text='+encodeURIComponent('Halo Choco Fun 13, saya mau tanya');$('csAi').classList.toggle('hide',!SRVCFG);$('csDlg').classList.remove('hide')}});
@@ -1778,6 +1800,22 @@ $('ocForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('oc
   try{const j=await api({action:'chatbalas',key:OWNKEY,hp:ocHp,isi:t});$('ocIn').value='';cmDraw($('ocMsgs'),j.msgs||[],'t')}catch(er){$('ocErr').textContent='Gagal mengirim. Coba lagi.'}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ochat]');if(!b)return;showTab('chat');ocOpen(b.dataset.ochat,b.dataset.onama)});
 setInterval(()=>{if(OWNKEY&&!$('owner').classList.contains('hide'))ocList()},20000);
+
+/* ---------- sertifikat halal & media sosial ---------- */
+function halOpen(){const no=String(CFG.halal||'').trim();$('halBy').textContent=CFG.halalBy||'BPJPH Kementerian Agama RI';$('halNo').textContent=no||'Nomor sertifikat menyusul';$('halDlg').classList.remove('hide');setTimeout(()=>$('halOk').focus(),50)}
+$('hHalal').addEventListener('click',halOpen);$('hHalal').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();halOpen()}});
+$('halOk').addEventListener('click',()=>$('halDlg').classList.add('hide'));
+$('halDlg').addEventListener('click',e=>{if(e.target.id==='halDlg')$('halDlg').classList.add('hide')});
+document.addEventListener('click',e=>{if(e.target.closest('#aProf .halal'))halOpen()});
+const SOSI={ig:['Instagram','linear-gradient(45deg,#f9a03f,#e1306c 50%,#833ab4)','<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".6" fill="currentColor"/>'],fb:['Facebook','#1877f2','<path d="M13.5 20v-7h2.4l.4-2.8h-2.8V8.5c0-.8.3-1.4 1.4-1.4h1.5V4.6c-.3 0-1.2-.1-2.2-.1-2.2 0-3.6 1.3-3.6 3.7v2h-2.4V13h2.4v7z" fill="currentColor" stroke="none"/>'],tt:['TikTok','#111','<path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 4c.4 2.4 2 4 4.5 4.2"/>'],wa:['WhatsApp','#25d366','<path d="M5 19l1.2-3.6A7.5 7.5 0 1 1 9 18.3z"/><path d="M9.5 9.2c.2 1.9 1.9 3.9 4.2 4.6l1-1 1.3.7-.4 1.3c-2.9.3-6.4-2.6-6.9-5.8l1.3-.6.8 1.2z" fill="currentColor" stroke="none"/>']};
+function sosLinks(){const s0=CFG.sosmed||{},sm={ig:s0.ig||'chocofun13',tt:s0.tt||'chocofun13',fb:s0.fb||'Chocofun13 Makassar'},lk=(v,base)=>/^https?:/i.test(v)?v:base+String(v).replace(/^@/,'');
+  return [['ig',lk(sm.ig,'https://instagram.com/')],['fb',/^https?:/i.test(sm.fb)?sm.fb:'https://www.facebook.com/search/top?q='+encodeURIComponent(sm.fb)],['tt',lk(sm.tt,'https://www.tiktok.com/@')],['wa','https://wa.me/'+String(CFG.wa||'').replace(/\D/g,'')]]}
+function sosRender(){$('aSos').innerHTML=`<h3>Media Sosial</h3><div class="sosrow"><span>Choco Fun 13</span><div class="sosic">${sosLinks().map(([k,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${SOSI[k][0]} Choco Fun 13" title="${SOSI[k][0]}" style="background:${SOSI[k][1]}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SOSI[k][2]}</svg></a>`).join('')}</div></div>`}
+
+/* ---------- cake ready stok: pilih Pick Up / Delivery dulu ---------- */
+var READY_MODE='';
+$('rdyDlg').addEventListener('click',e=>{const b=e.target.closest('[data-rdy]');if(e.target.id==='rdyDlg'||e.target.id==='rdyX'){$('rdyDlg').classList.add('hide');return}if(!b)return;
+  READY_MODE=b.dataset.rdy;if(READY_MODE==='deliv'&&!DELV){notify('Maaf, delivery belum tersedia.');return}$('rdyDlg').classList.add('hide');goKat('⚡ Ready hari ini');notify(READY_MODE==='deliv'?'Delivery: pilih kue ready, nanti diantar ke alamatmu':'Pick Up: pilih kue ready, lalu ambil di outlet')});
 /* ---------- bottom nav, voucher, akun ---------- */
 $('bnav').addEventListener('click',e=>{const b=e.target.closest('[data-bn]');if(!b)return;const g=b.dataset.bn;if(g==='mine'){openMine();return}setMode(g)});
 if('IntersectionObserver'in window)new IntersectionObserver(es=>{for(const e of es){FIN_SEEN=e.isIntersecting;finSync()}}).observe($('sumBox'));
@@ -1794,7 +1832,7 @@ const ALM=()=>'kue-alamat-'+((store.get('kue-user')||{}).phone||'');
 const almGet=()=>store.get(ALM())||[],almSet=l=>{store.set(ALM(),l);almChips()};
 function almChips(){const L=almGet();document.querySelectorAll('.achips').forEach(c=>{c.innerHTML=L.length?'<small>Alamat tersimpan:</small>'+L.map((a,i)=>`<button type="button" data-ai="${i}">📍 ${esc(a.label||'Alamat '+(i+1))}</button>`).join(''):''})}
 document.addEventListener('click',e=>{const b=e.target.closest('.achips [data-ai]');if(!b)return;const a=almGet()[+b.dataset.ai],t=$(b.closest('.achips').dataset.for);if(a&&t){t.value=a.alamat;t.dispatchEvent(new Event('input',{bubbles:true}))}});
-function akunRender(){const u=store.get('kue-user')||{},M=MEM||{},no=String(CFG.halal||'').trim();
+function akunRender(){setTimeout(sosRender,0);const u=store.get('kue-user')||{},M=MEM||{},no=String(CFG.halal||'').trim();
   $('aProf').innerHTML=`<div class="av">${esc((u.name||'?').trim().charAt(0).toUpperCase())}</div><div><b>${esc(u.name||'-')}</b><small>${esc(u.phone||'')}</small>${no?'<span class="halal" style="margin-top:6px;white-space:nowrap"><i>✓</i>Halal</span>':''}</div>${M.poinOn?`<button type="button" class="poinchip" onclick="document.getElementById('poinChip').click()"><i>⭐</i><b>${M.poin||0}</b> poin</button>`:''}`;
   $('aPanel').classList.add('hide');$('aMenu').classList.remove('hide');almChips()}
 const FAQ_POIN=()=>{const M=MEM||{},per=M.poinPer||((CFG.poin||{}).per)||100000,nl=M.poinNilai||((CFG.poin||{}).nilai)||1000;return ['Bagaimana cara mendapatkan poin?',`Setiap belanja ${rp(per)} kamu dapat 1 poin. Poin masuk setelah pesanan berstatus selesai. 1 poin bernilai ${rp(nl)}. Cara memakai: di layar periksa pesanan, centang "Tukar poin" sebelum menekan Pesan. Jumlah poinmu terlihat di Home dan menu Akun.`]};
@@ -1915,7 +1953,7 @@ $('fGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   {const keep=$('pSize').value;$('pSize').innerHTML=SIZES.map(z=>{const v=itemPrice(p,z.cm);return `<option value="${z.cm}">${z.cm} cm — ${v?rp(v):'Tanya harga'}</option>`}).join('');if(keep)$('pSize').value=keep}
   const pr=isProd();$('pCake').classList.toggle('hide',pr);$('pProd').classList.toggle('hide',!pr);$('pT').textContent=pr?'Pesan produk':'Pesan kue seperti foto';$('pQty').value=1;if(pr)$('pUnit').textContent=rp(num(p.p));
   if(!$('pDate').value)$('pDate').value=$('date').value;$('pShip').value=$('ship').value;fillJam('pDate','pShip','pJam','pJamNote');
-  $('pAddrW').classList.toggle('hide',!isAntar($('pShip').value));shipUI('pShip');readyWarn();pCalc();$('pdlg').classList.remove('hide');$('pdlg').firstElementChild.scrollTop=0});
+  $('pAddrW').classList.toggle('hide',!isAntar($('pShip').value));if(READY_NOW&&READY_MODE){const sel=$('pShip'),want=READY_MODE==='deliv'?DELV:(/^Diantar/.test(sel.value)?(CABV.find(isOpen)||CABV[0]):sel.value);if(want&&sel.value!==want){sel.value=want;sel.dispatchEvent(new Event('change',{bubbles:true}))}}shipUI('pShip');readyWarn();pCalc();$('pdlg').classList.remove('hide');$('pdlg').firstElementChild.scrollTop=0});
 $('pClose').addEventListener('click',()=>{$('pdlg').classList.add('hide');READY_NOW=false;fillJam('date','ship','jam','jamNote')});
 $('pForm').addEventListener('submit',e=>{
   e.preventDefault();const u=store.get('kue-user')||{name:$('who').textContent,phone:''},p=PHOTOS[pSel];if(!p)return;
@@ -2414,7 +2452,7 @@ function renderOwner(){
     +`<label class="fl"><span>Nomor WhatsApp toko</span><input type="tel" inputmode="tel" id="oWa" value="${esc('0'+wa62(OWN.wa).slice(2))}"></label>`;
   Object.assign(OWN,cleanAdds(OWN));renderStock();
   $('oCustom').checked=OWN.custom!==false;$('oStatus').textContent='';
-  $('oCabang').value=(OWN.cabang||[]).join(', ');$('oHalal').value=OWN.halal||'';{const sm=OWN.sosmed||{};$('oIg').value=sm.ig||'';$('oTt').value=sm.tt||'';$('oFb').value=sm.fb||''}$('oKet').value=typeof OWN.ketentuan==='string'?OWN.ketentuan:KET_DEF;$('oInfo').value=typeof OWN.infoKue==='string'?OWN.infoKue:INFO_DEF;OWN.kategori=Array.isArray(OWN.kategori)?OWN.kategori.slice(0,20):[];renderKats();renderOwnPhotos();renderOwnImgs();renderOwnJam();renderOwnBank();
+  $('oCabang').value=(OWN.cabang||[]).join(', ');$('oHalal').value=OWN.halal||'';$('oHalalBy').value=OWN.halalBy||'';{const sm=OWN.sosmed||{};$('oIg').value=sm.ig||'';$('oTt').value=sm.tt||'';$('oFb').value=sm.fb||''}$('oKet').value=typeof OWN.ketentuan==='string'?OWN.ketentuan:KET_DEF;$('oInfo').value=typeof OWN.infoKue==='string'?OWN.infoKue:INFO_DEF;OWN.kategori=Array.isArray(OWN.kategori)?OWN.kategori.slice(0,20):[];renderKats();renderOwnPhotos();renderOwnImgs();renderOwnJam();renderOwnBank();
 }
 const ownColors=()=>[...COLORS0.map(c=>[c[0],c[1],0]),...OWN.addColors.map(c=>[c[0],c[1],1])];
 const ownToys=()=>[...TOYS0,...OWN.addToys.map(xToy)],ownThemes=()=>[...THEMES0,...OWN.addThemes.map(xTheme)];
@@ -2538,7 +2576,7 @@ function collectOwner(){
   for(const el of $('oExtra').querySelectorAll('input[data-p]'))o.paket[el.dataset.p]=num(el.value)||0;
   o.wa=wa62($('oWa').value);{const v=$('oApi').value.trim();o.api=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(v)?v:''}o.custom=$('oCustom').checked;
   promoClean(o);
-  o.ketentuan=$('oKet').value.trim().slice(0,1500);o.infoKue=$('oInfo').value.trim().slice(0,500);o.halal=$('oHalal').value.trim().slice(0,60);o.sosmed={ig:$('oIg').value.trim().slice(0,120),tt:$('oTt').value.trim().slice(0,120),fb:$('oFb').value.trim().slice(0,200)};
+  o.ketentuan=$('oKet').value.trim().slice(0,1500);o.infoKue=$('oInfo').value.trim().slice(0,500);o.halal=$('oHalal').value.trim().slice(0,60);o.halalBy=$('oHalalBy').value.trim().slice(0,80);o.sosmed={ig:$('oIg').value.trim().slice(0,120),tt:$('oTt').value.trim().slice(0,120),fb:$('oFb').value.trim().slice(0,200)};
   o.cabang=$('oCabang').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,12);
   syncJam();syncBank();o.jamPesan={mulai:$('oJpM').value||'07:00',batas:$('oJpB').value||'14:00'};
   o.jamCabang=Object.fromEntries(ownCabs().map(k=>[k,OWN.jamCabang[k]||{buka:'08:00',tutup:'17:00'}]));
@@ -3125,6 +3163,46 @@ body,#login{background:var(--bg)!important;background-image:none!important}
 #hiasMode .gal button{box-shadow:0 0 0 1px var(--line)!important}
 #hiasMode .gal button[aria-pressed=true]{box-shadow:0 0 0 2px #c4697d!important}
 .sum{margin-top:12px;color:#fff7f8!important}.sum h3,.sum td,.sum .note,.sum b{color:#fff7f8!important}.sum td{border-bottom-color:#ffffff2e!important}.sum .grand td{color:#ffd9e0!important}.sum .err{color:#ffb3c0!important}
+</style>
+<style id="v14-css">
+/* layar penuh di tablet & HP */
+#homeMode .hwrap,#vchMode .hwrap,#akunMode .hwrap,#merchMode .hwrap,#mineMode .hwrap,#chatMode .hwrap{max-width:none!important;width:100%;box-sizing:border-box;padding-left:max(2vw,14px)!important;padding-right:max(2vw,14px)!important}
+.wrap{max-width:none!important}#fotoMode .fwrap,.fwrap{max-width:none!important}
+.hhalal{cursor:pointer}.hhgo{margin-left:auto;font-size:26px;color:#3f7a44}
+/* lembar halal */
+.dlg.sheet{align-items:flex-end;padding:0}
+.shbox{width:100%;max-width:640px;margin:0 auto;background:#fff;border-radius:26px 26px 0 0;padding:10px 22px calc(22px + env(safe-area-inset-bottom));display:grid;gap:14px;text-align:center}
+.shgrip{justify-self:center;width:48px;height:5px;border-radius:9px;background:#ddd}
+.shbox h3{margin:4px 0 0;font-size:20px}.halsub{margin:0;font-weight:800;font-size:16px}
+.halcard{display:flex;align-items:center;gap:16px;text-align:left;padding:14px;border:1.5px solid #1f6b4a;border-radius:16px;background:#eef6f2}
+.halmk{display:grid;justify-items:center;gap:2px;width:84px;height:84px;align-content:center;border-radius:14px;background:#fff;color:#1f6b4a;flex:none}
+.halmk i{font-style:normal;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#1f6b4a;color:#fff;font-size:22px;font-weight:900}.halmk b{font-size:13px;letter-spacing:2px}
+.halcard div{display:grid;gap:2px}.halcard small{font-weight:700;font-size:14px}.halcard b#halNo{font-size:clamp(15px,4.4vw,24px);letter-spacing:.3px;overflow-wrap:anywhere}
+#akunMode .hwrap{padding-bottom:150px!important}
+.hallist{margin:0;padding:0;list-style:none;text-align:left}.hallist li{padding:12px 0 12px 18px;border-bottom:1px dashed #ddd;position:relative}.hallist li::before{content:'•';position:absolute;left:2px}
+#halOk{background:#1f6b4a;color:#fff;min-height:54px;border-radius:999px;box-shadow:none}
+/* media sosial */
+.sosbox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 18px}.sosbox h3{margin:0 0 6px;font-size:18px}
+.sosrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:56px}.sosrow span{font-weight:700;font-size:16px}
+.sosic{display:flex;gap:10px}.sosic a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#fff}
+/* chat melebar */
+#chatMode .cmm{max-width:min(82%,720px)}
+/* langkah hias lebih rapat */
+#order .step{padding:4px 2px!important}
+#order .step h3{font-size:15.5px;margin:0!important;min-height:40px}
+#order .step.acc .stsum{flex-basis:auto!important;flex:1 1 0;min-width:0;margin:0 0 0 auto!important;padding-left:8px!important;text-align:right;font-size:13px}
+#order .step.acc>.stbody{padding-bottom:10px!important}
+#order .stbody{padding-top:6px}
+#order .step .stbody>p:first-child{margin:0 0 6px}
+</style>
+<style id="v15-css">
+.rdyg{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
+.rdyc{position:relative;display:grid;align-content:start;gap:6px;min-height:150px;padding:18px 16px;border-radius:20px;font:inherit;cursor:pointer;overflow:hidden;text-align:left}
+.rdyc b{font-size:clamp(22px,5.5vw,30px);font-weight:900}.rdyc span{font-size:14.5px;font-weight:600;max-width:70%;line-height:1.3}
+.rdyc i{position:absolute;right:12px;bottom:12px;font-style:normal;font-size:30px;display:grid;place-items:center;width:62px;height:62px;border-radius:50%}
+.rdyc.pick{background:linear-gradient(160deg,#fffdf3,#f6f3da);border:1.5px solid #9aa66a;color:#4f5a26}.rdyc.pick i{background:#e9eccb}
+.rdyc.deliv{background:linear-gradient(160deg,#fff8f5,#fde6df);border:1.5px solid #d9826b;color:#a5442b}.rdyc.deliv i{background:#f9d6cc}
+.rdyc:active{transform:scale(.98)}
 </style>
 </body>
 </html>
