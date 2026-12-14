@@ -174,6 +174,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <p class="psub">Salin kodenya, lalu masukkan saat memeriksa pesanan.</p>
     <div id="vchList" class="vlist"></div>
     <div id="vchMem" class="vmem hide"></div>
+    <div id="vchTukar" class="tpbox hide"></div>
   </div></section>
   <section id="akunMode" class="hide"><div class="hwrap">
     <div class="aprof" id="aProf"></div>
@@ -588,6 +589,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <h3>Poin belanja</h3>
       <p>Pelanggan dapat poin dari setiap pesanan yang sudah selesai, dan bisa menukarnya sebagai potongan saat memesan. Jumlah poin tampil di layar depan pelanggan.</p>
       <div id="pmP" class="pform"></div>
+    </div>
+    <div class="step off" data-pane="promo">
+      <h3>Hadiah tukar poin</h3>
+      <p>Pelanggan menukar poin dengan hadiah di halaman Voucher. Mereka mendapat kode penukaran (TP…), lalu menunjukkannya saat ambil pesanan. Tandai "Sudah diberikan" setelah hadiah diserahkan.</p>
+      <div id="pmT" style="display:grid;gap:8px"></div>
+      <button type="button" class="btn ghost" id="pmTAdd" style="margin-top:10px">+ Tambah hadiah</button>
+      <h4 style="margin:18px 0 6px">Riwayat penukaran</h4>
+      <div class="mini"><button type="button" class="btn ghost" id="pmTLoad">Muat penukaran</button></div>
+      <div id="pmTR" style="display:grid;gap:8px;margin-top:8px"></div>
     </div>
     <div class="step off" data-pane="promo">
       <h3>Ajak teman</h3>
@@ -1816,6 +1826,28 @@ function sosRender(){$('aSos').innerHTML=`<h3>Media Sosial</h3><div class="sosro
 var READY_MODE='';
 $('rdyDlg').addEventListener('click',e=>{const b=e.target.closest('[data-rdy]');if(e.target.id==='rdyDlg'||e.target.id==='rdyX'){$('rdyDlg').classList.add('hide');return}if(!b)return;
   READY_MODE=b.dataset.rdy;if(READY_MODE==='deliv'&&!DELV){notify('Maaf, delivery belum tersedia.');return}$('rdyDlg').classList.add('hide');goKat('⚡ Ready hari ini');notify(READY_MODE==='deliv'?'Delivery: pilih kue ready, nanti diantar ke alamatmu':'Pick Up: pilih kue ready, lalu ambil di outlet')});
+
+/* ---------- tukar poin dengan hadiah ---------- */
+const TP_DEF=[{id:'t1',n:'Lilin angka',p:5,ket:'1 lilin angka pilihan',on:true},{id:'t2',n:'Topper nama custom',p:15,ket:'Topper akrilik nama untuk pesanan berikutnya',on:true},{id:'t3',n:'Kue mini 10 cm',p:60,ket:'1 kue mini rasa coklat',on:true}];
+function tpStat(st){return st==='diberikan'?'✅ Sudah diberikan':st==='batal'?'✖️ Dibatalkan, poin kembali':'⏳ Tunjukkan kode ini ke kasir'}
+function tpRender(M){const box=$('vchTukar'),H=(M&&M.hadiahPoin)||[],K=(M&&M.tukarku)||[];if(!M||!M.poinOn||(!H.length&&!K.length)){box.classList.add('hide');return}
+  box.innerHTML=`<h3>🎁 Tukar poin dengan hadiah</h3><p class="psub" style="margin:0">Poin kamu: <b>${M.poin||0}</b></p><div class="tplist">${H.map(h=>{const kur=h.p-(M.poin||0);return `<div class="tpc"><div><b>${esc(h.n)}</b>${h.ket?`<small>${esc(h.ket)}</small>`:''}<span class="tpp">⭐ ${h.p} poin</span></div><button type="button" class="btn${kur>0?' ghost':''}" data-tp="${esc(h.id)}" data-tpn="${esc(h.n)}" data-tpp="${h.p}" ${kur>0?'disabled':''}>${kur>0?'Kurang '+kur+' poin':'Tukar'}</button></div>`}).join('')||'<p class="empty">Belum ada hadiah.</p>'}</div>
+  ${K.length?`<h4 style="margin:14px 0 6px">Hadiah saya</h4><div class="tplist">${K.map(k=>`<div class="tpc mine ${esc(k.status)}"><div><b>${esc(k.nama)}</b><small>${esc(tpStat(k.status))} · ${esc(fmtJam(k.waktu))}</small></div><code>${esc(k.kode)}</code></div>`).join('')}</div>`:''}<p class="err" id="tpErr"></p>`;
+  box.classList.remove('hide')}
+$('vchTukar').addEventListener('click',async e=>{const b=e.target.closest('[data-tp]');if(!b||b.disabled)return;const u=store.get('kue-user')||{};
+  if(!confirm(`Tukar ${b.dataset.tpp} poin dengan "${b.dataset.tpn}"?`))return;b.disabled=true;$('tpErr').textContent='';
+  try{const j=await api({action:'tukarpoin',hp:u.phone,vt:store.get(vtKey(u.phone))||'',nama:u.name||'',id:b.dataset.tp});alert(`Berhasil! Kode penukaran: ${j.kode}\n\nTunjukkan kode ini ke kasir saat ambil pesanan, atau sebutkan di chat saat memesan.`);await memRender();try{poinLoad()}catch(er){}}
+  catch(er){b.disabled=false;$('tpErr').textContent=er&&er.code==='aksi'?'Fitur tukar poin belum aktif di server. Admin perlu memperbarui Code.gs.':er&&er.msg?er.msg:er&&er.code==='verif'?'Nomor perlu diverifikasi ulang. Keluar lalu masuk lagi.':'Belum bisa menukar poin. Coba lagi.'}});
+function tpOwnRender(){if(!OWN.tukar)OWN.tukar=clone(TP_DEF);$('pmT').innerHTML=OWN.tukar.map((t,i)=>`<div class="tprow"><input data-tk="${i}" data-tf="n" maxlength="60" placeholder="Nama hadiah" value="${esc(t.n||'')}" aria-label="Nama hadiah"><input data-tk="${i}" data-tf="p" type="number" min="1" step="1" placeholder="Poin" value="${num(t.p)||''}" aria-label="Jumlah poin"><input data-tk="${i}" data-tf="ket" maxlength="120" placeholder="Keterangan (opsional)" value="${esc(t.ket||'')}" aria-label="Keterangan"><label class="tpon"><input type="checkbox" data-tk="${i}" data-tf="on" ${t.on!==false?'checked':''}> Aktif</label><button type="button" class="btn ghost" data-tkdel="${i}" aria-label="Hapus hadiah">✕</button></div>`).join('')||'<p class="empty">Belum ada hadiah.</p>'}
+$('pmT').addEventListener('input',e=>{const d=e.target.dataset;if(d.tk==null)return;const t=OWN.tukar[+d.tk];if(d.tf==='on')t.on=e.target.checked;else if(d.tf==='p')t.p=num(e.target.value);else t[d.tf]=e.target.value});
+$('pmT').addEventListener('change',e=>{const d=e.target.dataset;if(d.tf==='on')OWN.tukar[+d.tk].on=e.target.checked});
+$('pmT').addEventListener('click',e=>{const b=e.target.closest('[data-tkdel]');if(!b)return;OWN.tukar.splice(+b.dataset.tkdel,1);tpOwnRender()});
+$('pmTAdd').addEventListener('click',()=>{if(!OWN.tukar)OWN.tukar=[];if(OWN.tukar.length>=12){notify('Maksimal 12 hadiah');return}OWN.tukar.push({id:'t'+Date.now().toString(36),n:'',p:10,ket:'',on:true});tpOwnRender()});
+async function tpOwnList(st,kode){$('pmTR').innerHTML='<p class="empty">Memuat…</p>';try{const j=await api(st?{action:'tukarset',key:OWNKEY,kode,status:st}:{action:'tukarlist',key:OWNKEY});const L=j.list||[];
+  $('pmTR').innerHTML=L.length?L.map(r=>`<div class="tpc own ${esc(r.status)}"><div><b>${esc(r.kode)} · ${esc(r.nama)}</b><small>${esc(r.pelanggan||'')} ${esc(r.hp)} · ${r.poin} poin · ${esc(fmtJam(r.waktu))}</small><small>${esc(tpStat(r.status).replace('Tunjukkan kode ini ke kasir','Belum diberikan'))}</small></div><div class="mini">${r.status==='baru'?`<button type="button" class="btn" data-tks="diberikan" data-tkk="${esc(r.kode)}">Sudah diberikan</button><button type="button" class="btn ghost" data-tks="batal" data-tkk="${esc(r.kode)}">Batalkan</button>`:''}</div></div>`).join(''):'<p class="empty">Belum ada penukaran.</p>'}
+  catch(er){$('pmTR').innerHTML=`<p class="empty">${er&&er.code==='aksi'?'Perbarui Code.gs lalu terapkan versi baru agar fitur ini aktif.':'Gagal memuat.'}</p>`}}
+$('pmTLoad').addEventListener('click',()=>tpOwnList());
+$('pmTR').addEventListener('click',e=>{const b=e.target.closest('[data-tks]');if(!b)return;if(b.dataset.tks==='batal'&&!confirm('Batalkan penukaran ini? Poin pelanggan akan kembali.'))return;tpOwnList(b.dataset.tks,b.dataset.tkk)});
 /* ---------- bottom nav, voucher, akun ---------- */
 $('bnav').addEventListener('click',e=>{const b=e.target.closest('[data-bn]');if(!b)return;const g=b.dataset.bn;if(g==='mine'){openMine();return}setMode(g)});
 if('IntersectionObserver'in window)new IntersectionObserver(es=>{for(const e of es){FIN_SEEN=e.isIntersecting;finSync()}}).observe($('sumBox'));
@@ -1877,7 +1909,7 @@ $('poinChip').addEventListener('click',()=>{const M=MEM||{};notify(`⭐ Kamu pun
 async function memRender(){const u=store.get('kue-user')||{},box=$('trkMem');if(!API||!u.phone){box.classList.add('hide');return}
   try{const M=await api({action:'member',hp:u.phone});MEM=M;if(!M.member&&!M.refOn&&!M.poinOn){box.classList.add('hide');$('vchMem').classList.add('hide');return}
     const link=APP_URL+'?ref='+M.code;
-    const vb=$('vchMem');vb.innerHTML=(M.poinOn?`<div class="cxmem"><b>⭐ Poin kamu: ${M.poin||0} poin</b><small>Setiap belanja ${rp(M.poinPer||100000)} dapat 1 poin (dihitung setelah pesanan selesai). 1 poin = ${rp(M.poinNilai||1000)}, bisa ditukar saat memeriksa pesanan.</small></div>`:'')+(M.refOn?`<div class="cxmem refbox"><b>🤝 Ajak teman</b><small>Bagikan link kamu. Teman baru dapat potongan ${rp(M.refDiskon)}, dan kamu dapat saldo ${rp(M.refBonus)} setiap pesanan teman selesai.</small><small>Kode kamu: <b>${esc(M.code)}</b>${M.credit?` · Saldo: <b>${rp(M.credit)}</b>`:''}</small><button type="button" class="btn ghost" id="refShare">Bagikan link ajak teman</button></div>`:'');vb.classList.toggle('hide',!vb.innerHTML);
+    tpRender(M);const vb=$('vchMem');vb.innerHTML=(M.poinOn?`<div class="cxmem"><b>⭐ Poin kamu: ${M.poin||0} poin</b><small>Setiap belanja ${rp(M.poinPer||100000)} dapat 1 poin (dihitung setelah pesanan selesai). 1 poin = ${rp(M.poinNilai||1000)}, bisa ditukar jadi potongan saat memeriksa pesanan, atau ditukar hadiah di bawah.</small></div>`:'')+(M.refOn?`<div class="cxmem refbox"><b>🤝 Ajak teman</b><small>Bagikan link kamu. Teman baru dapat potongan ${rp(M.refDiskon)}, dan kamu dapat saldo ${rp(M.refBonus)} setiap pesanan teman selesai.</small><small>Kode kamu: <b>${esc(M.code)}</b>${M.credit?` · Saldo: <b>${rp(M.credit)}</b>`:''}</small><button type="button" class="btn ghost" id="refShare">Bagikan link ajak teman</button></div>`:'');vb.classList.toggle('hide',!vb.innerHTML);
     box.innerHTML=(M.member?`<div class="cxmem"><b>⭐ Member Chocofun13</b>${stampHtml(M)}<small>Setiap ${M.n} pesanan selesai dapat hadiah${M.teks?': <b>'+esc(M.teks)+'</b>':''} (senilai ${rp(M.nilai)}). Hadiah bisa dipakai saat memesan.</small></div>`:'');
     box.classList.toggle('hide',!box.innerHTML);
     $('refShare')&&$('refShare').addEventListener('click',async()=>{const t=`Pesan kue custom di Chocofun13 lewat link aku, dapat potongan ${rp(M.refDiskon)} untuk pesanan pertama 🎂`;
@@ -2211,6 +2243,7 @@ function renderPromo(){promoInit();renderAnnOwn();renderSlidesOwn();const lf=(l,
   const ck=(l,i,fld,v,lab)=>`<label class="ck" style="border-radius:12px"><input type="checkbox" data-l="${l}" data-i="${i}" data-f="${fld}"${v?' checked':''}> ${lab}</label>`;
   $('pmV').innerHTML=OWN.vouchers.map((v,i)=>`<div class="prow"><div class="pgrid">${lf('Kode voucher',inp('vouchers',i,'k',v.k,'Misal: HEMAT10'))}${lf('Jenis potongan',`<select data-l="vouchers" data-i="${i}" data-f="t"><option value="rp"${v.t!=='%'?' selected':''}>Potongan Rp</option><option value="%"${v.t==='%'?' selected':''}>Potongan %</option></select>`)}${lf(v.t==='%'?'Besar potongan (%)':'Besar potongan (Rp)',inp('vouchers',i,'v',v.v,v.t==='%'?'Misal 10':'Misal 15000','number'))}${v.t==='%'?lf('Maks. potongan Rp (0 = tanpa batas)',inp('vouchers',i,'maks',v.maks,'0','number')):''}${lf('Min. belanja Rp (0 = bebas)',inp('vouchers',i,'min',v.min,'0','number'))}${lf('Kuota pemakaian (0 = tak terbatas)',inp('vouchers',i,'kuota',v.kuota,'0','number'))}<label class="fl"><span>Berlaku sampai (kosong = selamanya)</span><input type="date" data-l="vouchers" data-i="${i}" data-f="exp" value="${esc(v.exp||'')}"></label></div><div class="mini">${ck('vouchers',i,'on',v.on!==false,'Aktif')}${ck('vouchers',i,'first',v.first,'Khusus pesanan pertama')}<button type="button" class="btn ghost" data-del="vouchers" data-i="${i}">Hapus</button></div></div>`).join('')||'<p class="empty" style="margin:0">Belum ada voucher.</p>';
   const M=OWN.member,Rf=OWN.ref,Pn=OWN.poin;
+  tpOwnRender();
   $('pmP').innerHTML=`${ck('poin',0,'on',Pn.on!==false,'Aktifkan poin')}<label class="fl"><span>Belanja (Rp) untuk dapat 1 poin</span><input type="number" min="1000" step="1000" data-o="poin" data-f="per" value="${num(Pn.per)||100000}"></label><label class="fl"><span>Nilai 1 poin saat ditukar (Rp)</span><input type="number" min="1" step="100" data-o="poin" data-f="nilai" value="${num(Pn.nilai)||1000}"></label>`;
   $('pmM').innerHTML=`${ck('member',0,'on',M.on,'Aktifkan member')}<label class="fl"><span>Jumlah pesanan selesai untuk 1 hadiah</span><input type="number" min="2" max="20" data-o="member" data-f="n" value="${num(M.n)||5}"></label><label class="fl"><span>Nilai hadiah (potongan Rp)</span><input type="number" min="0" step="1000" data-o="member" data-f="nilai" value="${num(M.nilai)||0}"></label><label class="fl"><span>Nama hadiah (tampil ke pelanggan)</span><input data-o="member" data-f="teks" maxlength="40" value="${esc(M.teks||'')}" placeholder="Misalnya: Gratis topper"></label>`;
   $('pmR').innerHTML=`${ck('ref',0,'on',Rf.on,'Aktifkan ajak teman')}<label class="fl"><span>Potongan untuk teman baru (Rp)</span><input type="number" min="0" step="1000" data-o="ref" data-f="diskon" value="${num(Rf.diskon)||0}"></label><label class="fl"><span>Saldo untuk pengajak per teman (Rp)</span><input type="number" min="0" step="1000" data-o="ref" data-f="bonus" value="${num(Rf.bonus)||0}"></label>`;
@@ -2245,6 +2278,7 @@ function promoClean(o){promoInit();
   o.addons=OWN.addons.filter(a=>String(a.n||'').trim()).map((a,i)=>({id:String(a.id||'a'+i).slice(0,20),n:String(a.n).trim().slice(0,40),p:num(a.p)||0,ket:String(a.ket||'').trim().slice(0,60),on:a.on!==false})).slice(0,30);
   o.ongkir=OWN.ongkir.filter(z=>String(z.n||'').trim()).map(z=>({n:String(z.n).trim().slice(0,40),p:num(z.p)||0})).slice(0,60);
   o.member={on:!!OWN.member.on,n:Math.max(2,Math.min(20,num(OWN.member.n)||5)),nilai:num(OWN.member.nilai)||0,teks:String(OWN.member.teks||'').slice(0,40)};
+  o.tukar=(OWN.tukar||[]).filter(t=>t&&String(t.n||'').trim()&&num(t.p)>0).slice(0,12).map(t=>({id:String(t.id||'t'+Math.random().toString(36).slice(2,8)).slice(0,20),n:String(t.n).trim().slice(0,60),p:Math.round(num(t.p)),ket:String(t.ket||'').trim().slice(0,120),on:t.on!==false}));
   o.poin={on:OWN.poin.on!==false,per:Math.max(1000,num(OWN.poin.per)||100000),nilai:Math.max(1,num(OWN.poin.nilai)||1000)};
   o.ref={on:!!OWN.ref.on,diskon:num(OWN.ref.diskon)||0,bonus:num(OWN.ref.bonus)||0};
   o.ingatVoucher=String(OWN.ingatVoucher||'').slice(0,20);
@@ -3203,6 +3237,23 @@ body,#login{background:var(--bg)!important;background-image:none!important}
 .rdyc.pick{background:linear-gradient(160deg,#fffdf3,#f6f3da);border:1.5px solid #9aa66a;color:#4f5a26}.rdyc.pick i{background:#e9eccb}
 .rdyc.deliv{background:linear-gradient(160deg,#fff8f5,#fde6df);border:1.5px solid #d9826b;color:#a5442b}.rdyc.deliv i{background:#f9d6cc}
 .rdyc:active{transform:scale(.98)}
+</style>
+<style id="v16-css">
+.tpbox{display:grid;gap:8px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}.tpbox h3{margin:0}
+.tplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.tpc{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fffafa}
+.tpc>div:first-child{display:grid;gap:2px;min-width:0}.tpc small{color:var(--soft);font-size:13px}.tpp{font-weight:900;color:#a8761a;font-size:14px}
+.tpc .btn{min-height:42px;padding:6px 16px;flex:none}.tpc .btn[disabled]{opacity:.6;cursor:not-allowed}
+.tpc code{font-size:17px;font-weight:900;letter-spacing:1.5px;color:var(--berry2);background:#fdf1f3;padding:6px 10px;border-radius:10px}
+.tpc.diberikan,.tpc.batal{opacity:.7}
+.tprow{display:grid;grid-template-columns:2fr 90px 3fr auto auto;gap:8px;align-items:center}
+.tprow input:not([type=checkbox]){min-height:42px;padding:6px 10px;font:inherit;border:1px solid var(--line);border-radius:10px}
+.tpon{display:flex;gap:6px;align-items:center;font-weight:700;font-size:14px;white-space:nowrap}
+.tpon input{width:22px!important;height:22px!important;min-height:0!important;margin:0;flex:none}
+.tprow [data-tkdel]{min-height:40px;padding:4px 14px}
+.tpc{flex-wrap:wrap}.tpc.mine>div:first-child{flex:1 1 180px}
+.tprow{padding-bottom:8px;border-bottom:1px dashed var(--line)}
+@media(max-width:700px){.tprow{grid-template-columns:1fr 80px}.tprow input[data-tf=ket]{grid-column:1/-1}}
 </style>
 </body>
 </html>
