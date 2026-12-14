@@ -253,7 +253,9 @@ function handle_(p) {
       return out_({ ok: true, member: !!m.on, n: mi.n, nilai: Number(m.nilai) || 0, teks: String(m.teks || ''),
         progress: mi.progress, avail: mi.avail, selesai: mi.selesai, refOn: !!rf.on, code: mi.code, credit: mi.credit,
         first: mi.first, refDiskon: Number(rf.diskon) || 0, refBonus: Number(rf.bonus) || 0,
-        poinOn: mi.poinOn, poin: mi.poin, poinNilai: mi.poinNilai, poinPer: mi.poinPer });
+        poinOn: mi.poinOn, poin: mi.poin, poinNilai: mi.poinNilai, poinPer: mi.poinPer,
+        hadiahPoin: tukarItems_(c), tukarku: tukarRows_().filter(function (r) { return r.hp === hp; }).slice(-30).reverse()
+          .map(function (r) { return { kode: r.kode, nama: r.nama, poin: r.poin, waktu: r.waktu, status: r.status }; }) });
     }
 
     if (a === 'cekvoucher') {
@@ -391,6 +393,33 @@ function handle_(p) {
         if (cleanHp_(v[i][1]) === hp && v[i][3] === 'c' && !v[i][5]) sh.getRange(i + 1, 6).setValue('x');
       }
       return out_({ ok: true, msgs: chatMsgs_(hp) });
+    }
+
+    /* ---------- tukar poin dengan hadiah ---------- */
+    if (a === 'tukarpoin') {
+      const hp = cleanHp_(p.hp);
+      if (!/^08\d{8,12}$/.test(hp)) return out_({ ok: false, err: 'data' });
+      if (waOn_() && !vOk_(hp, p.vt)) return out_({ ok: false, err: 'verif' });
+      if (!limit_('tp:' + hp, 10, 3600)) return out_({ ok: false, err: 'batas' });
+      const c = readCfg_() || {}, it = tukarItems_(c).filter(function (x) { return x.id === String(p.id || ''); })[0];
+      if (!it) return out_({ ok: false, err: 'data', msg: 'Hadiah tidak ditemukan.' });
+      const mi = member_(hp, rows_(), c);
+      if (!mi.poinOn) return out_({ ok: false, err: 'data', msg: 'Program poin sedang tidak aktif.' });
+      if (mi.poin < it.p) return out_({ ok: false, err: 'poin', msg: 'Poin kamu belum cukup.' });
+      const kode = 'TP' + Utilities.getUuid().replace(/-/g, '').slice(0, 6).toUpperCase();
+      tukarSheet_().appendRow([new Date(), "'" + hp, String(p.nama || '').trim().slice(0, 60), it.id, it.n, it.p, kode, 'baru']);
+      return out_({ ok: true, kode: kode, nama: it.n, poin: mi.poin - it.p });
+    }
+
+    if (a === 'tukarlist' || a === 'tukarset') {
+      if (!isOwner_(p.key)) return out_({ ok: false, err: 'auth' });
+      if (a === 'tukarset') {
+        const st = String(p.status || '');
+        if (['baru', 'diberikan', 'batal'].indexOf(st) < 0) return out_({ ok: false, err: 'data' });
+        const sh = tukarSheet_(), v = sh.getDataRange().getValues();
+        for (let i = 1; i < v.length; i++) if (String(v[i][6]) === String(p.kode)) { sh.getRange(i + 1, 8).setValue(st); break; }
+      }
+      return out_({ ok: true, list: tukarRows_().slice(-300).reverse() });
     }
 
     if (a === 'mine') {
@@ -760,6 +789,30 @@ function waOn_() {
   return !!PropertiesService.getScriptProperties().getProperty('FONNTE_TOKEN');
 }
 
+function tukarSheet_() {
+  return sheetBy_('Tukar', ['waktu', 'hp', 'nama', 'id', 'hadiah', 'poin', 'kode', 'status']);
+}
+
+function tukarRows_() {
+  const v = tukarSheet_().getDataRange().getValues(), out = [];
+  for (let i = 1; i < v.length; i++) {
+    if (!v[i][6]) continue;
+    out.push({ waktu: v[i][0] instanceof Date ? v[i][0].toISOString() : String(v[i][0]), hp: cleanHp_(v[i][1]), pelanggan: String(v[i][2] || ''),
+      id: String(v[i][3] || ''), nama: String(v[i][4] || ''), poin: Number(v[i][5]) || 0, kode: String(v[i][6]), status: String(v[i][7] || 'baru') });
+  }
+  return out;
+}
+
+function tukarPakai_(hp) {
+  return tukarRows_().filter(function (r) { return r.hp === hp && r.status !== 'batal'; })
+    .reduce(function (t, r) { return t + r.poin; }, 0);
+}
+
+function tukarItems_(c) {
+  return (Array.isArray(c.tukar) ? c.tukar : []).filter(function (x) { return x && x.on !== false && x.id && x.n && Number(x.p) > 0; })
+    .map(function (x) { return { id: String(x.id), n: String(x.n).slice(0, 60), p: Math.round(Number(x.p)), ket: String(x.ket || '').slice(0, 120) }; });
+}
+
 function chatSheet_() {
   return sheetBy_('Chat', ['waktu', 'hp', 'nama', 'dari', 'isi', 'baca']);
 }
@@ -943,7 +996,7 @@ function member_(hp, list, c) {
     poinOn: pc.on, poinPer: pc.per, poinNilai: pc.nilai,
     poin: pc.on ? Math.max(0, mine.filter(function (r) { return String(r.status) === STATUSES[4]; })
       .reduce(function (t, r) { return t + Math.floor((Number(r.total) || 0) / pc.per); }, 0)
-      - aktif.reduce(function (t, r) { return t + (Number(r.poin) || 0); }, 0)) : 0 };
+      - aktif.reduce(function (t, r) { return t + (Number(r.poin) || 0); }, 0) - tukarPakai_(hp)) : 0 };
 }
 
 /** Periksa kode voucher. Voucher diatur pemilik di tab Promo (disimpan di pengaturan). */
