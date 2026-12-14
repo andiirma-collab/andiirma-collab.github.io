@@ -143,7 +143,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <button type="button" class="tile" data-go="ready"><i>⚡</i><b>Cake ready stok</b><small id="tReady">Bisa diambil hari ini</small></button>
         <button type="button" class="tile" data-go="mine"><i>📦</i><b>Pesanan saya</b><small>Status &amp; bukti transfer</small><span class="badge hide" id="tMineB"></span></button>
         <button type="button" class="tile" data-go="merch"><i>🎁</i><b>Merchandise</b><small>Hampers, buket &amp; lainnya</small></button>
-        <button type="button" class="tile" data-go="cs"><i>💬</i><b>Customer service</b><small>Chat admin atau Tanya AI</small></button>
+        <button type="button" class="tile" data-go="cs"><i>💬</i><b>Customer service</b><small>Chat admin atau WhatsApp</small></button>
       </div>
     </div>
   </section>
@@ -153,7 +153,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <p style="margin:0">Ada pertanyaan soal kue, harga, atau pesananmu? Pilih cara menghubungi kami.</p>
       <button type="button" class="btn" id="csApp">💬 Chat admin di aplikasi</button>
       <a class="btn ghost" id="csWa" target="_blank" rel="noopener">📱 Customer service WhatsApp</a>
-      <button type="button" class="btn ghost" id="csAi">🤖 Tanya AI (jawab langsung)</button>
+      <button type="button" class="hide" id="csAi" tabindex="-1" aria-hidden="true"></button>
       <button type="button" class="btn ghost" id="csX">Tutup</button>
     </div>
   </div>
@@ -732,7 +732,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div id="oBank" style="display:grid;gap:10px"></div>
       <div class="mini"><button type="button" class="btn ghost" id="oBankAdd">+ Tambah rekening</button></div>
     </div>
-    <div class="step off srvonly" data-pane="atur">
+    <div class="step off srvonly aioff" data-pane="atur">
       <h3>Asisten AI (tanya produk)</h3>
       <p>Pelanggan bisa bertanya lewat tombol <b>Tanya AI</b>, dan AI menjawab memakai info toko (harga, cabang, jam, rekening). Isi kunci Gemini API dari <b>aistudio.google.com/apikey</b>. Kosongkan lalu simpan untuk mematikan.</p>
       <p id="oAiStat" style="font-weight:800"></p>
@@ -1831,7 +1831,8 @@ $('rdyDlg').addEventListener('click',e=>{const b=e.target.closest('[data-rdy]');
 /* ---------- tukar poin dengan hadiah ---------- */
 const TP_DEF=[{id:'t1',n:'Lilin angka',p:5,ket:'1 lilin angka pilihan',on:true},{id:'t2',n:'Topper nama custom',p:15,ket:'Topper akrilik nama untuk pesanan berikutnya',on:true},{id:'t3',n:'Kue mini 10 cm',p:60,ket:'1 kue mini rasa coklat',on:true}];
 function tpStat(st){return st==='diberikan'?'✅ Sudah diberikan':st==='batal'?'✖️ Dibatalkan, poin kembali':'⏳ Tunjukkan kode ini ke kasir'}
-function tpRender(M){const box=$('vchTukar'),H=(M&&M.hadiahPoin)||[],K=(M&&M.tukarku)||[];if(!M||!M.poinOn||(!H.length&&!K.length)){box.classList.add('hide');return}
+function tpLocal(){return (Array.isArray(CFG.tukar)?CFG.tukar:TP_DEF).filter(x=>x&&x.on!==false&&x.n&&num(x.p)>0).map(x=>({id:String(x.id),n:x.n,p:num(x.p),ket:x.ket||''}))}
+function tpRender(M){const box=$('vchTukar'),H=(M&&M.hadiahPoin&&M.hadiahPoin.length)?M.hadiahPoin:tpLocal(),K=(M&&M.tukarku)||[];if(!M||!M.poinOn||(!H.length&&!K.length)){box.classList.add('hide');return}
   box.innerHTML=`<h3>🎁 Tukar poin dengan hadiah</h3><p class="psub" style="margin:0">Poin kamu: <b>${M.poin||0}</b></p><div class="tplist">${H.map(h=>{const kur=h.p-(M.poin||0);return `<div class="tpc"><div><b>${esc(h.n)}</b>${h.ket?`<small>${esc(h.ket)}</small>`:''}<span class="tpp">⭐ ${h.p} poin</span></div><button type="button" class="btn${kur>0?' ghost':''}" data-tp="${esc(h.id)}" data-tpn="${esc(h.n)}" data-tpp="${h.p}" ${kur>0?'disabled':''}>${kur>0?'Kurang '+kur+' poin':'Tukar'}</button></div>`}).join('')||'<p class="empty">Belum ada hadiah.</p>'}</div>
   ${K.length?`<h4 style="margin:14px 0 6px">Hadiah saya</h4><div class="tplist">${K.map(k=>`<div class="tpc mine ${esc(k.status)}"><div><b>${esc(k.nama)}</b><small>${esc(tpStat(k.status))} · ${esc(fmtJam(k.waktu))}</small></div><code>${esc(k.kode)}</code></div>`).join('')}</div>`:''}<p class="err" id="tpErr"></p>`;
   box.classList.remove('hide')}
@@ -1875,7 +1876,7 @@ function akPanel(k){const B=$('aBody'),u=store.get('kue-user')||{};let h='';
   else if(k==='alamat'){const L=almGet();h=`<h3>📍 Alamat tersimpan</h3>${L.map((a,i)=>`<div class="arow"><div><b>${esc(a.label||'Alamat '+(i+1))}</b><small>${esc(a.alamat)}</small></div><button type="button" class="btn ghost" data-adel="${i}">Hapus</button></div>`).join('')||'<p class="empty">Belum ada alamat tersimpan.</p>'}
     <div class="aform"><label class="fl"><span>Nama alamat</span><input id="aLbl" maxlength="30" placeholder="Rumah, Kantor, Rumah nenek"></label><label class="fl"><span>Alamat lengkap &amp; patokan</span><textarea id="aTxt" rows="3" maxlength="300"></textarea></label><button type="button" class="btn" id="aAdd">Simpan alamat</button><p class="err" id="aErr"></p></div>`}
   else if(k==='bayar')h=`<h3>💳 Pembayaran</h3><p>Pembayaran dengan transfer bank ke rekening resmi berikut, sesuai total pesanan:</p><div class="banks" id="aBanks">${BANKS.map((b,i)=>`<div class="bank"><small>Bank ${esc(b.b)}</small><b>${esc(b.no)}</b><span>a.n. ${esc(b.nm)}</span><button type="button" data-cp="${i}">Salin</button></div>`).join('')||'<p class="empty">Hubungi toko untuk info rekening.</p>'}</div><p class="bwarn">Rekening selain di atas <b>bukan milik Choco Fun 13</b>. Setelah transfer, unggah bukti di menu Pesanan saya.</p>`;
-  else if(k==='bantuan')h=`<h3>❓ Pusat bantuan</h3>${[FAQ_POIN(),...FAQ].map(([q,a])=>`<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}<div class="mini" style="margin-top:12px"><button type="button" class="btn" data-gochat="1">💬 Chat admin</button>${SRVCFG?'<button type="button" class="btn ghost" id="aAi">🤖 Tanya AI</button>':''}</div>`;
+  else if(k==='bantuan')h=`<h3>❓ Pusat bantuan</h3>${[FAQ_POIN(),...FAQ].map(([q,a])=>`<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}<div class="mini" style="margin-top:12px"><button type="button" class="btn" data-gochat="1">💬 Chat admin</button></div>`;
   else if(k==='atur'){const on=!!store.get(PINK());h=`<h3>⚙️ Pengaturan</h3><div class="aform"><b>PIN bayar</b><p style="margin:0">PIN diminta setiap kali kamu menekan Pesan, supaya tidak ada pesanan terkirim tanpa sengaja. PIN hanya tersimpan di HP ini.</p><p style="margin:0;font-weight:800">Status: ${on?'aktif ✅':'belum aktif'}</p>
     <label class="fl"><span>${on?'PIN baru':'Buat PIN'} (4–6 angka)</span><input id="aPin1" type="password" inputmode="numeric" maxlength="6"></label><label class="fl"><span>Ulangi PIN</span><input id="aPin2" type="password" inputmode="numeric" maxlength="6"></label>
     <div class="mini"><button type="button" class="btn" id="aPinSave">${on?'Ganti PIN':'Aktifkan PIN'}</button>${on?'<button type="button" class="btn ghost" id="aPinOff">Matikan PIN</button>':''}</div><p class="err" id="aPinMsg"></p></div>`}
@@ -3257,5 +3258,6 @@ body,#login{background:var(--bg)!important;background-image:none!important}
 .tprow{padding-bottom:8px;border-bottom:1px dashed var(--line)}
 @media(max-width:700px){.tprow{grid-template-columns:1fr 80px}.tprow input[data-tf=ket]{grid-column:1/-1}}
 </style>
+<style id="noai-css">#chatFab,#chatBox,#csAi,.aioff{display:none!important}</style>
 </body>
 </html>
