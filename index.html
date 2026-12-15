@@ -387,7 +387,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <label class="fl hide" id="themeLainW" style="margin-top:12px"><span>Tema yang diinginkan <b style="color:#c0392b">*</b></span><input id="themeTxt" maxlength="30" placeholder="Contoh: Frozen, Mobil polisi, Barbie"></label>
         <label class="fl hide" id="topTxtW" style="margin-top:12px"><span>Tulisan di topper (kosongkan = Happy Birthday)</span><input id="topTxt" maxlength="30" placeholder="Happy Birthday"></label>
       </div>
-      <div class="step">
+      <div class="step hide" aria-hidden="true">
         <h3><i>6</i>Mainan</h3>
         <p><span id="toyP"></span> Gambar hanya ilustrasi; bentuk mainan menyesuaikan stok toko.</p>
         <div class="opts" id="toyMode"></div>
@@ -395,7 +395,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <div class="toys" id="toyOpts"></div>
       </div>
       <div class="step">
-        <h3><i>7</i>Tulisan di kue</h3>
+        <h3><i>6</i>Tulisan di kue</h3>
         <p>Tulis ucapan, pilih letak dan warnanya.</p>
         <label class="fl"><span>Ucapan</span><input id="msg" maxlength="40" placeholder="Selamat Ulang Tahun Dinda"></label>
         <div class="cnt" id="msgCnt">0/40</div>
@@ -412,7 +412,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <div class="cands" id="cands"></div>
       </div>
       <div class="step">
-        <h3><i>8</i>Pengambilan</h3>
+        <h3><i>7</i>Pengambilan</h3>
         <div class="row2" style="margin-top:8px">
           <label class="fl"><span>Tanggal ambil</span><input id="date" type="date" required></label>
           <label class="fl"><span>Pengambilan</span><select id="ship"></select></label>
@@ -756,9 +756,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     </div>
     <div class="step off srvonly ownonly" data-pane="atur">
       <h3>Pembayaran online (QRIS, e-wallet, VA)</h3>
-      <p>Pakai <b>Midtrans</b> supaya pembayaran langsung terverifikasi dan pesanan otomatis <b>Lunas</b>. Daftar di <b>midtrans.com</b> → aktifkan QRIS/GoPay/ShopeePay → salin <b>Server Key</b> dari Settings → Access Keys. Lalu di Settings → Payment → Notification URL, isi URL server Apps Script toko.</p>
+      <p>Pakai <b>Midtrans</b> supaya pembayaran langsung terverifikasi dan pesanan otomatis <b>Lunas</b>. Di dashboard Midtrans buka Settings → Access Keys → General Credentials → <b>Generate server key</b>, salin, lalu pilih mode yang sama dengan dashboard (Sandbox/Production). Lalu di Settings → Payment → Notification URL, isi URL server Apps Script toko.</p>
       <p id="midStat" style="font-weight:800"></p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="midKey" type="password" autocomplete="off" placeholder="Mid-server-… (atau SB-Mid-server-… untuk uji coba)" style="flex:1;min-width:220px;min-height:44px;padding:8px 12px;font:inherit;border:1px solid var(--line);border-radius:12px"><button type="button" class="btn" id="midSave">Simpan</button><button type="button" class="btn ghost" id="midOff">Matikan</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="midMode" aria-label="Mode Midtrans" style="min-height:44px;padding:6px 10px;font:inherit;border:1px solid var(--line);border-radius:12px"><option value="sandbox">Uji coba (Sandbox)</option><option value="prod">Asli (Production)</option></select><input id="midKey" type="password" autocomplete="off" placeholder="Tempel Server Key Midtrans" style="flex:1;min-width:220px;min-height:44px;padding:8px 12px;font:inherit;border:1px solid var(--line);border-radius:12px"><button type="button" class="btn" id="midSave">Simpan</button><button type="button" class="btn ghost" id="midOff">Matikan</button></div>
       <p style="margin:8px 0 0;font-size:13px">Notification URL: <code id="midUrl" style="word-break:break-all"></code></p>
       <p class="err" id="midMsg" style="color:var(--berry2)"></p>
     </div>
@@ -896,7 +896,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <label class="fl"><span>Jam ambil</span><select id="pJam"></select></label>
       <p class="jnote" id="pJamNote" style="margin:0"></p>
       <label class="fl hide" id="pAddrW"><span>Alamat antar</span><textarea id="pAddr" rows="2" placeholder="Alamat lengkap dan patokan"></textarea><span class="achips" data-for="pAddr"></span></label>
-      <label class="fl"><span>Catatan (opsional)</span><textarea id="pNote" rows="2" placeholder="Mainan, rasa, atau permintaan lain"></textarea></label>
+      <label class="fl"><span>Catatan (opsional)</span><textarea id="pNote" rows="2" placeholder="Rasa atau permintaan lain"></textarea></label>
       <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--line);padding-top:10px"><b>Total</b><b class="price" id="pTot" style="font:700 26px Fredoka;color:var(--berry2)"></b></div>
       <p id="pEst" style="margin:0;color:var(--soft);font-size:14px"></p>
       <p class="rwarn hide" id="pReadyW" role="alert"></p><p class="err" id="pErr"></p>
@@ -1110,7 +1110,7 @@ const NAME0={toys:{},themes:{}};for(const t of TOYS0)NAME0.toys[t.id]=t.n;for(co
 const xToy=t=>({id:t.id,n:t.n,svg:GIFT_SVG,x:1}),xTheme=t=>({id:t.id,n:t.n,c:[t.c,'#ffffff'],e:'sparkle',x:1});
 {const a=cleanAdds(CFG);for(const c of a.addColors)if(!COLORS.some(k=>k[1]===c[1]))COLORS.push(c);for(const t of a.addToys)TOYS.push(xToy(t));for(const t of a.addThemes)THEMES.push(xTheme(t))}
 {const rn=CFG.rename||{};for(const [L,g] of [[TOYS,'toys'],[THEMES,'themes']])for(const t of L){const v=(rn[g]||{})[t.id];if(typeof v==='string'&&v.trim())t.n=v.trim().slice(0,30)}}
-const CANDLE_ON=false;/* lilin angka gold dinonaktifkan */
+const CANDLE_ON=false;const TOY_ON=false;/* mainan dinonaktifkan *//* lilin angka gold dinonaktifkan */
 const PRICE_TOPPER = num(CFG.topper)||0, PRICE_CANDLE = num(CFG.candle)||0, PRICE_TOY = num(CFG.toy)||0, PRICE_SPR = num(CFG.sprinkle)||0, PRICE_CHOCO = num(CFG.choco)||0, PRICE_FOND = num(CFG.fondant)||0;
 const TOY_MODES = [{id:'satuan',n:'Satuan',d:rp(PRICE_TOY)+'/pcs',p:null},...[['p50','Paket kecil'],['p75','Paket sedang'],['p100','Paket besar']].map(([id,n])=>({id,n,p:num(CFG.paket[id])||0,d:rp(num(CFG.paket[id])||0)}))];
 const WHITE = {top:'#ffffff',wall:'#ffffff',omb:'#f7a8c4',drip:'#6b3a22',g1:'#f7a8c4',g2:'#9fd3f2',g3:'#f7d84b',g4:'#a8e6cf',g5:'#c9a7eb',pT:'#ffffff',pB:'#ffffff',board:'#d9d4dc'};
@@ -1305,7 +1305,7 @@ function calcFor(s){
   if(s.sprinkle!=='none')rows.push([`Sprinkle ${SPR_COLORS.find(c=>c.id===s.sprC).n.toLowerCase()} di ${SPR_PLACES.find(p=>p.id===s.sprinkle).n.toLowerCase()}`,PRICE_SPR]);
   if(th.e)rows.push([`Topper ${th.id==='lain'?'tema "'+(s.themeTxt||'…')+'"':th.n} (${(s.topTxt||'').trim()||'Happy Birthday'} + figure)`,PRICE_TOPPER]);
   const tn=s.toys.map(id=>TOYS.find(t=>t.id===id).n).join(', '),tm=TOY_MODES.find(m=>m.id===s.toyM)||TOY_MODES[0];
-  if(tm.p)rows.push([`${tm.n} mainan${tn?' (pilihan: '+tn+')':''}`,tm.p]);
+  if(!TOY_ON){}else if(tm.p)rows.push([`${tm.n} mainan${tn?' (pilihan: '+tn+')':''}`,tm.p]);
   else if(s.toys.length)rows.push([`Mainan ${s.toys.length} pcs: ${tn}`,s.toys.length*PRICE_TOY]);
   if(CANDLE_ON&&s.candles)rows.push([`Lilin angka gold "${s.candles}" (${s.candles.length} buah)`,s.candles.length*PRICE_CANDLE]);
   if(s.msg)rows.push([`Tulisan "${s.msg}" di ${PLACES.find(p=>p.id===s.place).n.toLowerCase()}`,s.place==='fondant'?(PRICE_FOND||null):0]);
@@ -1483,7 +1483,7 @@ function rebuild(){
   }
   /* toys */
   const tsc=Math.min(Math.max(r/8,.85),1.35),slots=S.msg&&(S.place==='atas'||S.place==='fondant')?[[-.6,-.12],[.6,-.12],[.66,.56],[-.66,.56]]:[[-.6,-.12],[.6,-.12],[.42,.6],[-.42,.6]];
-  S.toys.forEach((id,i)=>{const g=new THREE.Group();TOY3D[id](g);g.scale.setScalar(tsc);g.position.set(slots[i][0]*r,top,slots[i][1]*r);g.rotation.y=-slots[i][0]*.5;grp.add(g)});
+  (TOY_ON?S.toys:[]).forEach((id,i)=>{const g=new THREE.Group();TOY3D[id](g);g.scale.setScalar(tsc);g.position.set(slots[i][0]*r,top,slots[i][1]*r);g.rotation.y=-slots[i][0]*.5;grp.add(g)});
   if(S.msg){
     const mm=a=>new THREE.MeshBasicMaterial({map:textTex(S.msg,S.txt,a),transparent:true,depthWrite:false,side:THREE.DoubleSide});
     if(S.place==='atas'){const w=r*1.55,hh=w/3.2,o=add(new THREE.PlaneGeometry(w,hh),mm(3.2),top+.62);o.rotation.x=-Math.PI/2;o.position.z=r*.42;o.castShadow=false}
@@ -1618,7 +1618,7 @@ $('order').addEventListener('submit',e=>{
     `Sprinkle: ${S.sprinkle==='none'?'-':SPR_COLORS.find(c=>c.id===S.sprC).n+' di '+SPR_PLACES.find(p=>p.id===S.sprinkle).n.toLowerCase()}`,
     S.choco?'Hiasan samping: coklat batang keliling + pita':'',
     `Tema topper: ${S.theme==='lain'?'Tema lain: '+(S.themeTxt||'').trim():THEMES.find(t=>t.id===S.theme).n}`,
-    `Mainan: ${(()=>{const tm=TOY_MODES.find(m=>m.id===S.toyM),tn=S.toys.map(id=>TOYS.find(t=>t.id===id).n).join(', ');return tm.p?tm.n+' '+rp(tm.p)+(tn?' ('+tn+')':''):(tn||'-')})()}`,
+    ...(TOY_ON?[`Mainan: ${(()=>{const tm=TOY_MODES.find(m=>m.id===S.toyM),tn=S.toys.map(id=>TOYS.find(t=>t.id===id).n).join(', ');return tm.p?tm.n+' '+rp(tm.p)+(tn?' ('+tn+')':''):(tn||'-')})()}`]:[]),
     `Topper: ${THEMES.find(t=>t.id===S.theme).e?'Tulisan "'+((S.topTxt||'').trim()||'Happy Birthday')+'" + topper figure':'-'}`,
     `Tulisan: ${S.msg||'-'}`,S.msg?`Letak tulisan: ${PLACES.find(p=>p.id===S.place).n}`:'',S.msg?`Warna tulisan: ${TXTC.find(t=>t[1]===S.txt)[0]}`:'',
     '',`Tanggal: ${tgl}`,`Pengambilan: ${$('ship').value}`,isAntar($('ship').value)?`Alamat: ${$('addr').value.trim()}`:(alamatOf($('ship').value)?`Alamat ambil: ${alamatOf($('ship').value)}`:''),$('note').value.trim()?`Catatan: ${$('note').value.trim()}`:'','',
@@ -1930,7 +1930,7 @@ async function stLoad(j){if(!API)return;try{j=j||await api({action:'staflist',ke
 $('stAdd').addEventListener('click',async()=>{$('stMsg').textContent='';try{const j=await api({action:'stafsave',key:OWNKEY,nama:$('stNama').value,peran:$('stPeran').value,pw:$('stPw').value});$('stNama').value='';$('stPw').value='';stLoad(j);$('stMsg').textContent='Akun dibuat. Berikan kata sandinya ke karyawan.'}catch(e){$('stMsg').textContent=e&&e.msg?e.msg:'Gagal membuat akun.'}});
 $('stList').addEventListener('click',async e=>{const b=e.target.closest('[data-stdel]');if(!b||!confirm('Hapus akun '+b.dataset.stn+'?'))return;try{stLoad(await api({action:'stafhapus',key:OWNKEY,id:b.dataset.stdel}))}catch(er){$('stMsg').textContent='Gagal menghapus.'}});
 async function midLoad(j){if(!API)return;$('midUrl').textContent=API;try{j=j||await api({action:'midstat',key:OWNKEY});$('midStat').textContent=j.on?`✅ Aktif (${j.prod?'mode produksi':'mode uji coba/sandbox'}) · kunci …${j.akhir}`:'Belum aktif'}catch(e){$('midStat').textContent=e&&e.code==='aksi'?'Perbarui Code.gs dulu.':'Belum bisa memeriksa.'}}
-$('midSave').addEventListener('click',async()=>{$('midMsg').textContent='';try{midLoad(await api({action:'setmid',key:OWNKEY,serverKey:$('midKey').value}));$('midKey').value='';$('midMsg').textContent='Tersimpan. Tombol "Bayar QRIS / e-wallet" muncul di Pesanan saya pelanggan.'}catch(e){$('midMsg').textContent=e&&e.msg?e.msg:'Gagal menyimpan.'}});
+$('midSave').addEventListener('click',async()=>{$('midMsg').textContent='';try{midLoad(await api({action:'setmid',key:OWNKEY,serverKey:$('midKey').value.trim(),mode:$('midMode').value}));$('midKey').value='';$('midMsg').textContent='Tersimpan. Tombol "Bayar QRIS / e-wallet" muncul di Pesanan saya pelanggan.'}catch(e){$('midMsg').textContent=e&&e.msg?e.msg:'Gagal menyimpan.'}});
 $('midOff').addEventListener('click',async()=>{if(!confirm('Matikan pembayaran online?'))return;try{midLoad(await api({action:'setmid',key:OWNKEY,hapus:true}))}catch(e){}});
 /* QRIS statis */
 function qrisOwnRender(){const q=OWN.qris;$('oQrisPrev').innerHTML=q&&imgSrc(q)?`<img src="${imgSrc(q)}" alt="QRIS toko" style="height:72px;border-radius:8px;border:1px solid var(--line)">`:'';$('oQrisDel').classList.toggle('hide',!q)}
@@ -2112,7 +2112,7 @@ function pCalc(){
   if($('pTopper').checked)rows.push(['Topper Happy Birthday + figure',PRICE_TOPPER]);
   if(cd)rows.push([`Lilin angka gold "${cd}" (${cd.length} buah)`,cd.length*PRICE_CANDLE]);
   const c={rows,total:rows.reduce((a,r)=>a+(r[1]||0),0),tbd:rows.some(r=>r[1]===null)};
-  $('pTot').textContent=rp(c.total)+(c.tbd?' +':'');$('pEst').textContent=c.tbd?`Harga kue ${z.cm} cm dikonfirmasi admin.`:'Mainan atau permintaan khusus di catatan dihitung admin.';
+  $('pTot').textContent=rp(c.total)+(c.tbd?' +':'');$('pEst').textContent=c.tbd?`Harga kue ${z.cm} cm dikonfirmasi admin.`:'Permintaan khusus di catatan dihitung admin.';
   return c;
 }
 $('pForm').addEventListener('input',pCalc);$('pForm').addEventListener('change',pCalc);
