@@ -127,7 +127,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <section id="app" class="hide">
   <header class="top"><img class="tlogo" id="tLogo" alt=""><h2>Choco Fun 13</h2><small id="who"></small><button id="myBtn" type="button" class="hide" aria-label="Pesanan saya"><svg class="myico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="mytx">Pesanan saya</span><span id="myBadge" class="badge hide"></span></button><button id="ntBtn" type="button" class="shbtn hide" aria-label="Notifikasi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge hide" id="ntBadge"></span></button><button id="fbBtn" type="button" class="shbtn" aria-label="Kritik dan saran"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.2c-.9-1.2-3-1-3 .8 0 1.4 3 3.2 3 3.2s3-1.8 3-3.2c0-1.8-2.1-2-3-.8z"/></svg><span>Saran</span></button><button id="shareBtn" type="button" class="shbtn" aria-label="Bagikan aplikasi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Bagikan</span></button><button id="logout" type="button" aria-label="Keluar"><svg class="loico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg><span class="lotx">Keluar</span></button></header>
   <div class="hey" id="hey"><span>Hay, <b id="heyName"></b> 👋</span><span class="halal hide" data-halal><i>✓</i>Halal<small></small></span><button type="button" class="poinchip hide" id="poinChip" aria-label="Lihat poin"><i>⭐</i><b id="poinN">0</b> poin<small id="poinRp"></small></button></div>
-  <div class="backbar hide" id="backBar"><button type="button" id="backBtn" aria-label="Kembali ke Home">‹ Kembali</button><b id="backT"></b></div>
+  <div class="backbar hide" id="backBar"><button type="button" id="backBtn" class="icback" aria-label="Kembali">‹</button><b id="backT"></b></div>
   <section id="homeMode" class="hide">
     <div class="hwrap">
       <div class="slider" id="slider" aria-roledescription="carousel" aria-label="Promo Choco Fun 13">
@@ -196,9 +196,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <button type="button" data-ak="privasi"><i>🔒</i><span>Kebijakan privasi<small>Data yang kami simpan &amp; hapus akun</small></span><b>›</b></button>
       <button type="button" data-ak="logout" class="alog"><i>🚪</i><span>Keluar</span><b></b></button>
     </div>
+    <div class="apanel hide" id="aPanel"><button type="button" class="aback icback" id="aBack" aria-label="Kembali">‹</button><div id="aBody"></div></div>
     <div class="sosbox" id="aSos"></div>
     <p class="appver" style="text-align:center"></p>
-    <div class="apanel hide" id="aPanel"><button type="button" class="aback" id="aBack">‹ Kembali ke Akun</button><div id="aBody"></div></div>
   </div></section>
   <div class="dlg sheet hide" id="halDlg" role="dialog" aria-modal="true" aria-labelledby="halT">
     <div class="shbox">
@@ -250,7 +250,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   <div class="srch hide" id="srchBox"><input id="q" type="search" placeholder="Cari nama kue atau tema, misalnya: dino, unicorn" aria-label="Cari nama kue atau tema" autocomplete="off"><p id="qNote" role="status"></p></div>
   <section id="fotoMode" class="hide">
     <div class="fwrap">
-      <h2>Katalog Choco Fun 13</h2>
+      <h2 class="hide" aria-hidden="true">Katalog Choco Fun 13</h2>
       <p>Pilih kategori, lalu ketuk produk yang kamu suka untuk memesan.</p>
       <div class="loccard hide" id="locCard"></div>
       <div class="rdybar hide" id="rdyBar" role="group" aria-label="Cara ambil"><button type="button" data-rm="pick">🛍️ Pick Up<small>Ambil di outlet</small></button><button type="button" data-rm="deliv">🛵 Delivery<small>Diantar ke alamatmu</small></button></div>
@@ -669,13 +669,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="step off" data-pane="stok">
       <h3>Stok ready</h3>
       <p>Centang yang ready. Yang tidak dicentang tampil "Stok habis" atau disembunyikan di halaman pelanggan.</p>
+      <details class="skg"><summary>Cake ready hari ini <small id="skgR"></small></summary><div id="skRs" class="skrs"></div><p class="skhint">Tambah atau ubah kue di tab Cake ready. Tekan "Simpan semua perubahan" setelah mengubah jumlah.</p></details>
       <details class="skg"><summary>Warna krim <small id="skgC"></small></summary>
       <div class="cks" id="oColors"></div>
       <div class="addrow"><input id="aColN" maxlength="20" placeholder="Nama warna baru, misalnya: Sage"><input type="color" id="aColH" value="#b5c99a" aria-label="Pilih warna"><button type="button" class="btn" id="aColB">Tambah</button></div>
       <label class="ck" style="margin-top:10px;display:inline-flex"><input type="checkbox" id="oCustom"> Izinkan pelanggan memilih warna lain (bebas)</label></details>
-      <div class="sub hide">Mainan</div>
-      <div class="cks hide" id="oToys"></div>
-      <div class="addrow hide"><input id="aToyN" maxlength="30" placeholder="Nama mainan baru, misalnya: Kuda poni"><button type="button" class="btn" id="aToyB">Tambah</button></div>
+      <details class="skg"><summary>Mainan <small id="skgM"></small></summary>
+      <div class="cks" id="oToys"></div>
+      <div class="addrow"><input id="aToyN" maxlength="30" placeholder="Nama mainan baru, misalnya: Kuda poni"><button type="button" class="btn" id="aToyB">Tambah</button></div></details>
       <details class="skg"><summary>Tema topper <small id="skgT"></small></summary>
       <div class="cks" id="oThemes"></div></details>
       <details class="skg"><summary>Ubah nama tema</summary><p style="margin:6px 0;font-size:14px;color:var(--soft)">Ganti nama yang tampil ke pelanggan, lalu tekan Simpan semua perubahan. Kosongkan untuk kembali ke nama awal.</p><div id="oRen" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div></details>
@@ -873,7 +874,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <p>Pertanyaan pelanggan dari menu Chat di aplikasi. Balas langsung di sini, tidak perlu WhatsApp.</p>
       <div class="mini" style="justify-content:flex-end"><button type="button" class="btn ghost ocdel" id="ocDelAll">🗑️ Hapus semua chat</button></div>
       <div class="ochat"><div class="ocl" id="ocList"><p class="empty">Memuat…</p></div>
-      <div class="ocv hide" id="ocView"><div class="ocvh"><button type="button" class="btn ghost" id="ocBack">‹ Semua chat</button><b id="ocName"></b><button type="button" class="btn ghost ocdel" id="ocDel">🗑️ Hapus percakapan</button></div><div class="cmlist" id="ocMsgs"></div>
+      <div class="ocv hide" id="ocView"><div class="ocvh"><button type="button" class="btn ghost icback" id="ocBack" aria-label="Kembali ke semua chat">‹</button><b id="ocName"></b><button type="button" class="btn ghost ocdel" id="ocDel">🗑️ Hapus percakapan</button></div><div class="cmlist" id="ocMsgs"></div>
       <form class="cmform" id="ocForm"><textarea id="ocIn" rows="1" maxlength="1000" placeholder="Tulis balasan…" aria-label="Tulis balasan"></textarea><button class="btn" type="submit">Kirim</button></form><p class="err" id="ocErr"></p></div></div>
     </div>
     <div class="step off" data-pane="pelanggan">
@@ -1915,7 +1916,8 @@ $('csDlg').addEventListener('click',e=>{if(e.target===$('csDlg'))$('csDlg').clas
 /* ---------- versi, merchandise, pesanan saya sebagai halaman ---------- */
 const APP_VER='1.3.2';document.querySelectorAll('.appver').forEach(e=>e.textContent='Choco Fun 13 · Versi aplikasi '+APP_VER);
 $('backBtn').addEventListener('click',()=>setMode('home'));
-{const w=$('mineWrap'),inner=$('trk').firstElementChild;w.appendChild(inner);inner.classList.add('minepg');$('trkClose').textContent='‹ Kembali ke Home'}
+try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}window.addEventListener('pageshow',()=>{try{window.scrollTo(0,0)}catch(e){}});setTimeout(()=>{try{window.scrollTo(0,0)}catch(e){}},50);
+{const w=$('mineWrap'),inner=$('trk').firstElementChild;w.appendChild(inner);inner.classList.add('minepg');$('trkClose').textContent='‹';$('trkClose').classList.add('icback');$('trkClose').setAttribute('aria-label','Kembali')}
 $('trkClose').addEventListener('click',()=>setMode('home'));
 const isMerch=p=>/merch|hampers|buket|souvenir/i.test(catOf(p)+' '+((p&&p.k)||''));
 function merchRender(){const L=PHOTOS.map((p,i)=>[p,i]).filter(([p])=>isMerch(p));
@@ -2005,7 +2007,18 @@ setInterval(()=>{if(API&&(store.get('kue-user')||{}).phone&&!$('app').classList.
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!window.claude){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 
 /* kurir: owner form + tampilan pelanggan */
-function kurirForm(o){const[k,h]=String(o.kurir||'').split('|');return `<details class="okurir"${o.kurir?'':''}><summary>Kurir &amp; lacak pengiriman${k?` · <b>${esc(k)}</b>`:''}</summary><div class="okf"><input data-kn="${esc(o.kode)}" maxlength="40" placeholder="Nama kurir" value="${esc(k||'')}" aria-label="Nama kurir"><input data-kh="${esc(o.kode)}" maxlength="16" inputmode="tel" placeholder="No. HP kurir" value="${esc(h||'')}" aria-label="Nomor HP kurir"><input data-kl="${esc(o.kode)}" maxlength="300" placeholder="Link lacak GoSend/Grab (https://…)" value="${esc(o.lacak||'')}" aria-label="Link lacak"><label class="tpon"><input type="checkbox" data-kk="${esc(o.kode)}" ${o.status===STATUSES[3]?'':'checked'}> Ubah status ke dikirim</label><button type="button" class="btn" data-ksave="${esc(o.kode)}">Simpan kurir</button></div></details>`}
+var KPOS={};
+function kposSend(kode,ll){const st=KPOS[kode];if(!st)return;const now=Date.now();if(st.t&&now-st.t<20000)return;st.t=now;api({action:'kurirpos',key:OWNKEY,kode,ll}).catch(er=>{if(er&&(er.code==='aksi'||er.code==='status')){kposStop(kode);notify(er.code==='aksi'?'Perbarui Code.gs dulu agar lokasi bisa dibagikan':'Pesanan sudah tidak dalam pengiriman')}})}
+function kposStop(kode){const st=KPOS[kode];if(st&&st.w!=null)try{navigator.geolocation.clearWatch(st.w)}catch(e){}delete KPOS[kode];document.querySelectorAll(`[data-kpos="${CSS.escape(kode)}"]`).forEach(b=>{b.classList.remove('on');b.textContent='📍 Bagikan lokasi saya ke pelanggan'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kpos]');if(!b)return;const kode=b.dataset.kpos;if(KPOS[kode]){kposStop(kode);notify('Berhenti membagikan lokasi');return}
+  if(!navigator.geolocation){notify('HP ini tidak mendukung lokasi');return}
+  KPOS[kode]={t:0};const w=navigator.geolocation.watchPosition(p=>{kposSend(kode,p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6))},er=>{kposStop(kode);notify(er&&er.code===1?'Izinkan akses lokasi untuk aplikasi ini dulu':'Lokasi belum bisa dibaca, coba lagi')},{enableHighAccuracy:true,maximumAge:10000,timeout:30000});KPOS[kode].w=w;
+  b.classList.add('on');b.textContent='🟢 Lokasi live dibagikan · ketuk untuk berhenti';notify('Lokasi kamu dibagikan ke pelanggan. Biarkan aplikasi tetap terbuka selama mengantar.');try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}});
+function kurPos(o){const m=String(o.posisi||'').match(/^(-?\d+\.?\d*),(-?\d+\.?\d*)\|(.+)$/);return m?{ll:[+m[1],+m[2]],t:new Date(m[3])}:null}
+function kurMapHtml(o,d){const P=kurPos(o);if(!P||o.status!==STATUSES[3])return '';const[a,b]=P.ll,dz=0.012,mn=Math.round((Date.now()-P.t)/60000),dst=d&&d.ll?kmOf(P.ll,d.ll):null;
+  return `<div class="odcard odkur" id="odKur"><div class="odrow"><b class="odh">Posisi kurir</b><small>${isNaN(mn)?'':mn<1?'baru saja':mn+' menit lalu'}</small></div><iframe class="kmap" title="Peta posisi kurir" loading="lazy" referrerpolicy="no-referrer" src="https://www.openstreetmap.org/export/embed.html?bbox=${b-dz},${a-dz},${b+dz},${a+dz}&layer=mapnik&marker=${a},${b}"></iframe>${dst!=null?`<p class="kdist">Kurir sekitar <b>${fKm(dst)}</b> dari alamatmu</p>`:''}<a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${a},${b}" target="_blank" rel="noopener">Buka di Google Maps</a></div>`}
+setInterval(()=>{try{if(ODK&&!$('odDlg').classList.contains('hide')){const o=(LASTMINE||[]).find(x=>x.kode===ODK);if(o&&o.status===STATUSES[3])pollMine(false)}}catch(e){}},20000);
+function kurirForm(o){const[k,h]=String(o.kurir||'').split('|');const ant=/^Diantar/i.test(String(o.ambil||'').split(' · ').pop()||'')||/Pengambilan:\s*Diantar/i.test(String(o.rincian||''));return (ant&&o.status===STATUSES[3]?`<button type="button" class="btn kposb${KPOS[o.kode]?' on':''}" data-kpos="${esc(o.kode)}">${KPOS[o.kode]?'🟢 Lokasi live dibagikan · ketuk untuk berhenti':'📍 Bagikan lokasi saya ke pelanggan'}</button>`:'')+`<details class="okurir"${o.kurir?'':''}><summary>Kurir &amp; lacak pengiriman${k?` · <b>${esc(k)}</b>`:''}</summary><div class="okf"><input data-kn="${esc(o.kode)}" maxlength="40" placeholder="Nama kurir" value="${esc(k||'')}" aria-label="Nama kurir"><input data-kh="${esc(o.kode)}" maxlength="16" inputmode="tel" placeholder="No. HP kurir" value="${esc(h||'')}" aria-label="Nomor HP kurir"><input data-kl="${esc(o.kode)}" maxlength="300" placeholder="Link lacak GoSend/Grab (https://…)" value="${esc(o.lacak||'')}" aria-label="Link lacak"><label class="tpon"><input type="checkbox" data-kk="${esc(o.kode)}" ${o.status===STATUSES[3]?'':'checked'}> Ubah status ke dikirim</label><button type="button" class="btn" data-ksave="${esc(o.kode)}">Simpan kurir</button></div></details>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ksave]');if(!b)return;const k=b.dataset.ksave,q=a=>document.querySelector(`[${a}="${CSS.escape(k)}"]`);
   b.disabled=true;try{await api({action:'kurir',key:OWNKEY,kode:k,nama:q('data-kn').value,hpk:q('data-kh').value,lacak:q('data-kl').value.trim(),kirim:q('data-kk').checked});notify('Data kurir tersimpan');loadOwnerOrders()}catch(er){notify(er&&er.msg?er.msg:er&&er.code==='aksi'?'Perbarui Code.gs dulu':'Gagal menyimpan kurir')}finally{b.disabled=false}});
 function kurirDecorate(list){for(const card of $('trkList').querySelectorAll('.ord')){const kode=(card.querySelector('b')||{}).textContent;const o=list.find(x=>x.kode===kode);if(!o)continue;
@@ -2077,7 +2090,9 @@ function rsKatRender(){const R=rsOwn();$('rsKats').innerHTML=R.kats.map((k,i)=>`
 $('rsKats').addEventListener('input',e=>{const i=e.target.dataset.rk;if(i!=null)rsOwn().kats[+i].p=num(e.target.value)||0});
 $('rsKats').addEventListener('click',e=>{const x=e.target.closest('[data-rkdel]');if(!x)return;const R=rsOwn(),k=R.kats[+x.dataset.rkdel];if(R.items.some(r=>r.kat===k.n)&&!confirm('Masih ada kue di kategori '+k.n+'. Tetap hapus? Kuenya pindah ke harga standar.'))return;R.kats.splice(+x.dataset.rkdel,1);rsOwnRender()});
 $('rsKatAdd').addEventListener('click',()=>{const v=$('rsKatNew').value.trim().slice(0,30),R=rsOwn();if(!v)return;if(R.kats.some(k=>k.n.toLowerCase()===v.toLowerCase())){notify('Kategori sudah ada');return}if(R.kats.length>=15){notify('Maksimal 15 kategori');return}R.kats.push({n:v});$('rsKatNew').value='';rsOwnRender()});
-function rsOwnRender(){const R=rsOwn(),td=rsToday(),cab=String((OWN.cabang||[]).find(c=>/borong/i.test(c))||'Borong');document.querySelectorAll('.rsCab').forEach(e=>e.textContent=cab);rsKatRender();$('rsKatN').textContent='('+R.kats.length+')';
+function skRsRender(){const el=$('skRs');if(!el)return;const R=rsOwn(),td=rsToday(),L=R.items.map((r,i)=>[r,i]).filter(([r])=>r.n);let tot=0;
+  el.innerHTML=L.length?L.map(([r,i])=>{const q=r.tgl===td?num(r.q):0;tot+=q;return `<div class="skr"><span><b>${esc(r.n)}</b><small>${esc(r.kat||'')}${num(r.p)?' · '+rp(num(r.p)):''}</small></span><span class="rsqty"><button type="button" data-skq="${i}" data-d="-1" aria-label="Kurangi">−</button><b>${q}</b><button type="button" data-skq="${i}" data-d="1" aria-label="Tambah">+</button></span></div>`}).join(''):'<p class="empty">Belum ada cake ready.</p>';if($('skgR'))$('skgR').textContent=tot+' kue'}
+function rsOwnRender(){try{skRsRender()}catch(e){}const R=rsOwn(),td=rsToday(),cab=String((OWN.cabang||[]).find(c=>/borong/i.test(c))||'Borong');document.querySelectorAll('.rsCab').forEach(e=>e.textContent=cab);rsKatRender();$('rsKatN').textContent='('+R.kats.length+')';
   const on=r=>r.tgl===td&&num(r.q)>0&&num(r.p)>0;
   {const ks=['Semua',...R.kats.map(k=>k.n).filter(n=>R.items.some(r=>r.kat===n))];if(!ks.includes(RS_CAT))RS_CAT='Semua';$('rsCatsF').innerHTML=ks.map(k=>`<button type="button" data-rsc="${esc(k)}" aria-pressed="${k===RS_CAT}">${esc(k)} <small>${k==='Semua'?R.items.length:R.items.filter(r=>r.kat===k).length}</small></button>`).join('')}
   $('rsList').innerHTML=R.items.map((r,i)=>RS_CAT!=='Semua'&&r.kat!==RS_CAT?'':`<div class="rsrow${on(r)?'':' rsoff'}"><button type="button" class="rsed" data-rsed="${i}" aria-label="Ubah ${esc(r.n||'kue')}"><span class="rsth">${r.img&&imgSrc(r.img)?`<img src="${imgSrc(r.img)}" alt="">`:''}</span><span class="rstx"><b>${esc(r.n||'(tanpa nama)')}</b><small>${esc(r.kat||'Tanpa kategori')} · ${num(r.p)?rp(num(r.p)):'harga belum diisi'}</small><small>${on(r)?'✅ Tampil hari ini':num(r.p)?'⏸️ Stok hari ini kosong':'⏸️ Isi harga dulu'}</small></span></button><span class="rsqty"><button type="button" data-rsq="${i}" data-d="-1" aria-label="Kurangi">−</button><b>${r.tgl===td?num(r.q):0}</b><button type="button" data-rsq="${i}" data-d="1" aria-label="Tambah">+</button></span></div>`).join('')||'<p class="empty">Belum ada cake ready. Tekan "+ Tambah cake ready".</p>'}
@@ -2099,6 +2114,7 @@ $('rsOk').addEventListener('click',()=>{const n=$('rsN').value.trim(),p=num($('r
   if(RS_ED>=0)Object.assign(R.items[RS_ED],o);else R.items.unshift(Object.assign({id:'r'+Date.now().toString(36)},o));
   rsClose();rsOwnRender();$('rsMsg').textContent='Tersimpan di daftar. Tekan "Simpan semua perubahan" agar tampil ke pelanggan.'});
 $('rsDel').addEventListener('click',()=>{if(RS_ED<0)return;const R=rsOwn();if(!confirm('Hapus '+(R.items[RS_ED].n||'kue ini')+'?'))return;R.items.splice(RS_ED,1);rsClose();rsOwnRender();$('rsMsg').textContent='Dihapus. Tekan "Simpan semua perubahan".'});
+$('skRs').addEventListener('click',e=>{const q=e.target.closest('[data-skq]');if(!q)return;const r=rsOwn().items[+q.dataset.skq],td=rsToday();r.q=Math.max(0,(r.tgl===td?num(r.q):0)+(+q.dataset.d));r.tgl=td;rsOwnRender();$('aMsg').textContent='Tekan "Simpan semua perubahan" agar stok terbaru tampil.'});
 $('rsList').addEventListener('click',e=>{const q=e.target.closest('[data-rsq]');if(q){const r=rsOwn().items[+q.dataset.rsq],td=rsToday();r.q=Math.max(0,(r.tgl===td?num(r.q):0)+(+q.dataset.d));r.tgl=td;rsOwnRender();$('rsMsg').textContent='Tekan "Simpan semua perubahan" agar stok terbaru tampil.';return}const ed=e.target.closest('[data-rsed]');if(ed)rsOpen(+ed.dataset.rsed)});
 /* ---------- menu bundling (owner) ---------- */
 function bdSum(b){const R=(OWN.readyStok&&OWN.readyStok.items)||[];return (b.items||[]).map(id=>R.find(r=>r.id===id)).filter(Boolean).reduce((t,r)=>t+num(r.p),0)}
@@ -2251,7 +2267,7 @@ function renderCats(){
   const cats=['Semua',...KATS.filter(k=>PHOTOS.some(p=>p.k===k)),...(PHOTOS.some(p=>catOf(p)==='Lainnya')?['Lainnya']:[])];
   if(!cats.includes(fCat))fCat='Semua';
   if(PHOTOS.some(isReady))cats.splice(1,0,'⚡ Ready hari ini',...[...new Set(PHOTOS.filter(p=>p.rs&&isReady(p)).map(p=>'⚡ '+p.rk))]);
-  $('fCats').innerHTML=cats.length>2||PHOTOS.length?cats.map(k=>`<button type="button" data-k="${esc(k)}" aria-pressed="${k===fCat}">${esc(k.replace(/^⚡ /,''))}</button>`).join(''):'';
+  $('fCats').innerHTML=cats.length>2||PHOTOS.length?cats.map(k=>`<button type="button" data-k="${esc(k)}"${k.startsWith('⚡')?' class="rdyc"':''} aria-pressed="${k===fCat}">${esc(k.replace(/^⚡ /,''))}</button>`).join(''):'';
 }
 function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
 function applySearch(){
@@ -2259,7 +2275,7 @@ function applySearch(){
   const hit=t=>!q||norm(t).includes(q);
   for(const b of $('gal').querySelectorAll('button')){const p=PRESETS[+b.dataset.i];const ok=hit(p.n+' '+(THEMES.find(t=>t.id===p.s.theme)||{}).n);b.hidden=!ok;if(ok)nG++}
   for(const l of $('themeOpts').querySelectorAll('label')){const ok=hit(l.textContent)||(q&&l.querySelector('input').value==='none'&&false);l.hidden=!ok;if(ok)nT++}
-  for(const b of $('fGrid').querySelectorAll('button')){const p=PHOTOS[+b.dataset.i];const ok=hit(((p&&p.n)||'Kue #'+(+b.dataset.i+1))+' '+catOf(p))&&(fCat==='Semua'||(fCat==='⚡ Ready hari ini'?isReady(p):fCat.startsWith('⚡ ')?!!(p&&p.rs&&isReady(p)&&'⚡ '+p.rk===fCat):catOf(p)===fCat));b.hidden=!ok;if(ok)nF++}
+  const RV=fCat.startsWith('⚡');$('fotoMode').classList.toggle('vrdy',RV);for(const b of $('fGrid').querySelectorAll('button')){const p=PHOTOS[+b.dataset.i];const ok=(RV||!(p&&(p.rs||p.bund||isReady(p))))&&hit(((p&&p.n)||'Kue #'+(+b.dataset.i+1))+' '+catOf(p))&&(fCat==='Semua'||(fCat==='⚡ Ready hari ini'?isReady(p):fCat.startsWith('⚡ ')?!!(p&&p.rs&&isReady(p)&&'⚡ '+p.rk===fCat):catOf(p)===fCat));b.hidden=!ok;if(ok)nF++}
   for(const h of $('fGrid').querySelectorAll('.fsec')){const n=[...$('fGrid').querySelectorAll('button[data-i]')].filter(b=>b.dataset.sec===h.dataset.for&&!b.hidden&&!b.classList.contains('rdyx')).length;h.hidden=!n;const sm=h.querySelector('small');if(sm)sm.textContent=n+' item'}
   {const rb=$('rdyBar');if(rb){const on=fCat.startsWith('⚡')&&PHOTOS.some(isReady);rb.classList.toggle('hide',!on);document.querySelectorAll('#fotoMode .fwrap>h2,#fotoMode .fwrap>p:not(.rwarn)').forEach(x=>x.classList.toggle('hide',on));if(on){if(READY_MODE!=='deliv'&&READY_MODE!=='pick')READY_MODE='pick';for(const b of rb.querySelectorAll('[data-rm]')){b.setAttribute('aria-pressed',b.dataset.rm===READY_MODE);if(b.dataset.rm==='deliv')b.classList.toggle('hide',!DELV)}}}}
   try{locRender()}catch(e){}
@@ -2411,7 +2427,8 @@ var ODK='';function odOpen(kode){const o=(LASTMINE||[]).find(x=>x.kode===kode);i
     r.it=d.items.map(x=>{const w=d.rows.find(([n])=>n===x.n+' × '+x.q);const y=w&&v(w[1]);return y?y.n:(d.items.length===1&&r.prod?r.prod:null)});return r})();
   $('odBody').innerHTML=`<div class="odcard odtop"><div class="odid">${esc(kode.slice(-4))} – ${esc(String(o.nama||u.name||'').toUpperCase())}</div>
     ${bt?`<p class="kcfwarn">Pesanan ini dibatalkan.</p>`:`<div class="odsteps">${st.map(([n,ok,ic],i)=>`<div class="ods${ok?' ok':''}${i===cur?' now':''}"><i>${ok?'✓':ic}</i><small>${n}</small></div>`).join('<span class="odln"></span>')}</div>`}
-    <p class="odstat">${esc(o.status===STATUSES[3]?(dl?'Pesanan sedang dikirim':'Pesanan siap diambil'):(o.status||''))}${o.bayar?' · '+esc(o.bayar):''}${d.tgl?`<small>${dl?'Waktu antar':'Waktu ambil'}: ${esc(d.tgl)}</small>`:''}</p>${o.lacak&&!bt&&si<4?`<div class="odlac"><a class="btn" href="${esc(o.lacak)}" target="_blank" rel="noopener">📍 Lacak Kurir</a><button type="button" class="odsh" data-odsh="${esc(kode)}" aria-label="Bagikan link lacak">⤴</button></div>`:''}</div>
+    <p class="odstat">${esc(o.status===STATUSES[3]?(dl?'Pesanan sedang dikirim':'Pesanan siap diambil'):(o.status||''))}${o.bayar?' · '+esc(o.bayar):''}${d.tgl?`<small>${dl?'Waktu antar':'Waktu ambil'}: ${esc(d.tgl)}</small>`:''}</p>${(o.lacak||kurPos(o))&&!bt&&si<4?`<div class="odlac"><a class="btn" href="${o.lacak?esc(o.lacak):'#odKur'}"${o.lacak?' target="_blank" rel="noopener"':' data-kgo="1"'}>📍 Lacak Kurir</a><button type="button" class="odsh" data-odsh="${esc(kode)}" aria-label="Bagikan link lacak">⤴</button></div>`:''}</div>
+  ${kurMapHtml(o,d)}
   ${!bt&&!lunas?`<div class="odcard odpay"><div class="odrow"><b class="odh">Menunggu pembayaran</b><b class="odamt">${rp(+o.total||0)}</b></div>${o.bukti?'<p class="kcfwarn ok">Bukti transfer sudah diterima, sedang dicek admin.</p>':''}${MEM&&MEM.payOnline?`<button type="button" class="btn paybtn" data-pay="${esc(kode)}">💳 Bayar QRIS sekarang</button>`:''}${/QRIS/i.test(d.pay)?qrisHtml():''}<details class="odmore"${/QRIS/i.test(d.pay)&&CFG.qris?'':' open'}><summary>Transfer bank</summary><div class="banks">${BANKS.map((b,i)=>`<div class="bank"><small>Bank ${esc(b.b)}</small><b>${esc(b.no)}</b><span>a.n. ${esc(b.nm)}</span><button type="button" data-odbank="${i}">Salin</button></div>`).join('')||'<p class="empty">Hubungi toko untuk info rekening.</p>'}</div></details>${!/QRIS/i.test(d.pay)?qrisHtml():''}<label class="btn ghost odup">📎 ${o.bukti?'Unggah ulang':'Unggah'} bukti bayar<input type="file" accept="image/*" hidden data-odbukti="${esc(kode)}" data-hp="${esc(o.hp||u.phone||'')}"></label><small class="bmsg" id="odBm"></small></div>`:''}
   ${si===3&&!bt?`<button type="button" class="btn odrecv" data-odrecv="${esc(kode)}">✅ Pesanan sudah saya terima</button>`:''}
   <div class="odcard"><b class="odh">${dl?'Lokasi pengiriman':'Lokasi pengambilan'}</b><div class="kcfst"><i>🏪</i><div><b>Outlet ${esc(cab)}</b><small>${esc(alamatOf(CABV.find(v=>shipKey(v)===cab)||'')||'Choco Fun 13')}</small></div></div>${dl?`<div class="kcfst"><i>📍</i><div><b>${esc(d.penerima||String(o.nama||'Alamat'))}</b><small>${esc(d.alamat||'')}</small>${d.ll?`<small><a href="${gmap(d.ll)}" target="_blank" rel="noopener">Buka di Google Maps</a></small>`:''}</div></div>`:''}</div>
@@ -2431,6 +2448,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-od]');if(a
   if(e.target.id==='odHelp'){$('odDlg').classList.add('hide');$('trk')&&$('trk').classList.add('hide');setMode('chat')}});
 $('rcX').addEventListener('click',()=>$('rcDlg').classList.add('hide'));
 $('odBody').addEventListener('change',async e=>{const el=e.target;if(!el.dataset||!el.dataset.odbukti)return;const f=el.files[0];el.value='';if(await kirimBukti(el.dataset.odbukti,el.dataset.hp,f,$('odBm'))){const o=(LASTMINE||[]).find(x=>x.kode===el.dataset.odbukti);if(o)o.bukti=true;setTimeout(()=>{pollMine(!$('mineMode').classList.contains('hide'));odOpen(el.dataset.odbukti)},900)}});
+$('odBody').addEventListener('click',e=>{const k=e.target.closest('[data-kgo]');if(k){e.preventDefault();const m=document.getElementById('odKur');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})}});
 $('odBody').addEventListener('click',async e=>{const bk=e.target.closest('[data-odbank]');if(bk){const no=BANKS[+bk.dataset.odbank].no;(navigator.clipboard?navigator.clipboard.writeText(no):Promise.reject()).then(()=>{bk.textContent='Tersalin';setTimeout(()=>bk.textContent='Salin',2000)},()=>prompt('Salin nomor rekening:',no));return}
   const rv=e.target.closest('[data-odrecv]');if(rv){const k=rv.dataset.odrecv,o=(LASTMINE||[]).find(x=>x.kode===k);rv.disabled=true;try{await api({action:'confirm',kode:k,hp:o?o.hp:''});if(o)o.status=STATUSES[4];$('odDlg').classList.add('hide');MT='h';await pollMine(true);setTimeout(()=>{try{rtAuto(LASTMINE||[])}catch(er){}},500)}catch(er){notify('Gagal mengirim konfirmasi. Coba lagi.');rv.disabled=false}}});
 $('rcCopy').addEventListener('click',()=>{const t=$('rcTxt').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>notify('E-Receipt disalin'),()=>prompt('Salin:',t))});
@@ -2488,7 +2506,7 @@ $('pForm').addEventListener('submit',e=>{
   showDone(code,txt,c,imgSrc(p.id),pr?'Produk pilihanmu. Kirim juga fotonya bersama pesanan.':'Foto contoh kue pilihanmu. Kirim juga fotonya bersama pesanan.');
 });
 $('q').addEventListener('input',applySearch);
-$('mHome').addEventListener('click',()=>setMode('home'));$('mHias').addEventListener('click',()=>{setMode('hias');applySearch()});$('mFoto').addEventListener('click',()=>{setMode('foto');applySearch()});
+$('mHome').addEventListener('click',()=>setMode('home'));$('mHias').addEventListener('click',()=>{setMode('hias');applySearch()});$('mFoto').addEventListener('click',()=>{setMode('foto');if(fCat.startsWith('⚡')){const b=$('fCats').querySelector('[data-k="Semua"]');if(b){b.click();return}}applySearch()});
 $('rdyBar').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;READY_MODE=b.dataset.rm;rdyFilter();applySearch();locRender();notify(READY_MODE==='deliv'?'Delivery: kue diantar dari outlet '+DELIV_CAB:'Pick Up: ambil di outlet')});
 $('fCats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fCat=b.dataset.k;for(const x of $('fCats').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);applySearch()});
 renderCats();renderPhotos();
@@ -2556,7 +2574,7 @@ async function pollMine(show){
     let changed=0;const nl=mine.filter(o=>all.some(x=>x.kode===o.kode)).map(o=>{const f=all.find(x=>x.kode===o.kode);if(f&&f.status!==o.status){changed++;if(!show||true)notify(`Pesanan ${o.kode}: ${f.status}`);ntAdd({t:`Pesanan ${o.kode}`,b:f.status+(f.kurir&&f.status===STATUSES[3]?' · dikirim oleh '+f.kurir.split('|')[0]:''),go:'mine'})}if(f&&f.bayar==='Lunas'&&o.bayar!=='Lunas'&&o.bayar!=null)ntAdd({t:`Pembayaran ${o.kode}`,b:'Pembayaran sudah kami terima ✅',go:'mine'});return f?Object.assign({},o,{status:f.status,bayar:f.bayar||''}):o});
     store.set('kue-pesanan-saya',nl);$('myBtn').classList.toggle('hide',!nl.length);
     $('myBadge').textContent=changed||'';$('myBadge').classList.toggle('hide',!changed||!$('mineMode').classList.contains('hide'));
-    {const full=nl.map(o=>{const f=all.find(x=>x.kode===o.kode)||{},r=Object.assign({},o,f);for(const k of ['rincian','waktu','nama','ambil'])if(!r[k]&&o[k])r[k]=o[k];if(!(+r.total)&&+o.total)r.total=o.total;r.re=o.re;return r});try{const o0=(LASTMINE||[]).find(x=>x.kode===ODK),o1=full.find(x=>x.kode===ODK);if(ODK&&o1&&!$('odDlg').classList.contains('hide')&&(!o0||!o0.rincian||!(+o0.total)||o0.status!==o1.status||o0.bayar!==o1.bayar||o0.kurir!==o1.kurir))setTimeout(()=>{try{odOpen(ODK)}catch(e){}},0)}catch(e){}if(!$('mineMode').classList.contains('hide'))renderMine(full);else{LASTMINE=full;try{odAuto(full);rtAuto(full)}catch(e){}}try{ordBar()}catch(e){}}$('trkErr').textContent='';
+    {const full=nl.map(o=>{const f=all.find(x=>x.kode===o.kode)||{},r=Object.assign({},o,f);for(const k of ['rincian','waktu','nama','ambil'])if(!r[k]&&o[k])r[k]=o[k];if(!(+r.total)&&+o.total)r.total=o.total;r.re=o.re;return r});try{const o1=full.find(x=>x.kode===ODK),el=document.getElementById('odKur');if(o1&&!$('odDlg').classList.contains('hide')){const h=kurMapHtml(o1,odParse(o1));if(el&&h){const t=document.createElement('div');t.innerHTML=h;const nf=t.firstElementChild;const of=el.querySelector('iframe'),ni=nf.querySelector('iframe');if(of&&ni&&of.src===ni.src)nf.replaceChild(of,ni);el.replaceWith(nf)}}}catch(e){}try{const o0=(LASTMINE||[]).find(x=>x.kode===ODK),o1=full.find(x=>x.kode===ODK);if(ODK&&o1&&!$('odDlg').classList.contains('hide')&&(!o0||!o0.rincian||!(+o0.total)||o0.status!==o1.status||o0.bayar!==o1.bayar||o0.kurir!==o1.kurir||(!!o0.posisi)!==(!!o1.posisi)))setTimeout(()=>{try{odOpen(ODK)}catch(e){}},0)}catch(e){}if(!$('mineMode').classList.contains('hide'))renderMine(full);else{LASTMINE=full;try{odAuto(full);rtAuto(full)}catch(e){}}try{ordBar()}catch(e){}}$('trkErr').textContent='';
   }catch(e){if(show)$('trkErr').textContent='Belum bisa terhubung ke server toko. Coba lagi nanti.'}
 }
 function openMine(){memRender();$('trk').classList.add('hide');setMode('mine');$('myBadge').classList.add('hide');renderMine(myOrders());pollMine(true)}
@@ -3063,7 +3081,7 @@ function renderOwnPhotos(){
   $('oPhotos').innerHTML=OWN.photos.length?OWN.photos.map((p,i)=>!ktOk(p)?'':`<div class="rsrow"><button type="button" class="rsed" data-kted="${i}" aria-label="Ubah ${esc(p.n||'produk')}"><span class="rsth">${imgSrc(p.id)?`<img src="${imgSrc(p.id)}" alt="" loading="lazy">`:''}</span><span class="rstx"><b>${esc(p.n||'(tanpa nama)')}</b><small>${esc(p.k||'Tanpa kategori')} · ${pr(p)}</small></span></button><span class="ktgo" role="button" aria-label="Ubah">✏️</span></div>`).join(''):'<p class="empty">Belum ada cake katalog. Tekan "+ Tambah cake katalog".</p>';
 }
 let KT_ED=-1,KT_IMG='';var KT_CAT='Semua',RS_CAT='Semua';
-setInterval(()=>{try{const c=n=>{const e=$(n);return e?e.querySelectorAll('input[type=checkbox]').length:0},k=n=>{const e=$(n);return e?e.querySelectorAll('input[type=checkbox]:checked').length:0};if($('skgC'))$('skgC').textContent=k('oColors')+'/'+c('oColors')+' ready';if($('skgT'))$('skgT').textContent=k('oThemes')+'/'+c('oThemes')+' ready'}catch(e){}},1000);
+setInterval(()=>{try{const c=n=>{const e=$(n);return e?e.querySelectorAll('input[type=checkbox]').length:0},k=n=>{const e=$(n);return e?e.querySelectorAll('input[type=checkbox]:checked').length:0};if($('skgC'))$('skgC').textContent=k('oColors')+'/'+c('oColors')+' ready';if($('skgT'))$('skgT').textContent=k('oThemes')+'/'+c('oThemes')+' ready';if($('skgM'))$('skgM').textContent=k('oToys')+'/'+c('oToys')+' ready'}catch(e){}},1000);
 $('ktCats').addEventListener('click',e=>{const b=e.target.closest('[data-ktc]');if(!b)return;KT_CAT=b.dataset.ktc;renderOwnPhotos()});
 function ktPv(){$('ktPv').innerHTML=KT_IMG&&imgSrc(KT_IMG)?`<img src="${imgSrc(KT_IMG)}" alt="">`:'<i>📷</i>';$('ktPhL').textContent=KT_IMG?'Ganti foto':'Pilih foto'}
 function ktOpen(i){const p=i>=0?OWN.photos[i]:{id:'',n:'',k:'',d:'',p:0,ps:{}};KT_ED=i;KT_IMG=p.id||'';
@@ -3969,6 +3987,22 @@ body.hasord .krjbar{bottom:calc(150px + env(safe-area-inset-bottom))}body.hasord
 /* detail pesanan layar penuh, judul tidak menutupi isi */
 #odDlg{overflow:hidden!important;padding:0!important}#odDlg>.odbox{position:fixed!important;inset:0!important;margin:0 auto!important;height:100%!important;height:100dvh!important;max-height:none!important;border-radius:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;padding:0 0 calc(30px + env(safe-area-inset-bottom))!important;box-shadow:none!important}
 #odDlg .odhd{padding-top:calc(12px + env(safe-area-inset-top))!important}
+/* tombol kembali ikon saja */
+.icback{width:42px;height:42px;min-height:42px!important;padding:0!important;display:inline-grid!important;place-items:center;border-radius:50%!important;font-size:26px!important;line-height:1!important;font-weight:700!important}
+#aBack.icback{background:var(--card);border:1px solid var(--line);color:var(--berry2);margin:0 0 10px}
+.backbar #backBtn.icback{background:#ffffff66;border:0;color:inherit}
+/* header tetap terlihat */
+#app>header.top{position:sticky;top:0;z-index:40;padding-top:calc(12px + env(safe-area-inset-top))}
+#app:has(#hiasMode:not(.hide))>header.top{position:static}
+/* katalog dan cake ready terpisah */
+#fotoMode:not(.vrdy) #fCats .rdyc{display:none!important}#fotoMode.vrdy #fCats button:not(.rdyc){display:none!important}
+/* stok: ikon daftar, cake ready */
+#owner .skg>summary::before{content:'☰';color:var(--berry2);font-size:17px;font-weight:400}
+.skrs{display:grid;border:1px solid var(--line);border-radius:10px;overflow:hidden}.skr{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 10px;border-bottom:1px solid var(--line)}.skr:last-child{border-bottom:0}.skr>span:first-child{flex:1;display:grid}.skr small{color:var(--soft)}.skhint{font-size:13px;color:var(--soft);margin:8px 0 0}
+/* posisi kurir */
+#odBody .odkur{display:grid!important;grid-template-columns:1fr!important;gap:6px!important}#odBody .odkur>a.btn{background:var(--card)!important;color:var(--berry2)!important;border:1px solid var(--line)!important;width:100%}
+.odkur .kmap{width:100%;height:240px;border:0;border-radius:12px;margin:8px 0;background:#eee}.kdist{margin:2px 0 8px;font-size:14px}
+.kposb{width:100%;margin:6px 0}.kposb.on{background:#2e7d32!important;color:#fff!important}
 /* gaya aplikasi: katalog, voucher, riwayat */
 #fGrid .fsec{font-family:inherit!important;letter-spacing:0;grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 0;font-size:20px;font-weight:900;color:var(--ink)}#fGrid .fsec small{font-size:13px;font-weight:700;color:var(--soft)}#fGrid .fsec[hidden]{display:none}
 #fGrid:not(.flist) button{position:relative;border:0!important;box-shadow:none!important;background:none!important;padding:0 0 6px!important;text-align:left!important;align-items:stretch!important;transform:none!important}
