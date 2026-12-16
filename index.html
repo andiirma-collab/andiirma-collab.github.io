@@ -140,7 +140,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div class="tiles">
         <button type="button" class="tile" data-go="hias"><i>🎂</i><b>Hias kue</b><small>Desain sendiri dalam 3D</small></button>
         <button type="button" class="tile" data-go="katalog"><i>📖</i><b>Katalog</b><small>Pilih model kue jadi</small></button>
-        <button type="button" class="tile" data-go="ready"><i>⚡</i><b>Cake ready stok</b><small id="tReady">Bisa diambil hari ini</small></button>
+        <button type="button" class="tile" data-go="ready"><i>🍰</i><b>Cake ready stok</b><small id="tReady">Bisa diambil hari ini</small></button>
         <button type="button" class="tile" data-go="mine"><i>📦</i><b>Pesanan saya</b><small>Status &amp; bukti transfer</small><span class="badge hide" id="tMineB"></span></button>
         <button type="button" class="tile" data-go="merch"><i>🎁</i><b>Merchandise</b><small>Hampers, buket &amp; lainnya</small></button>
         <button type="button" class="tile" data-go="cs"><i>💬</i><b>Customer service</b><small>Chat admin atau WhatsApp</small></button>
@@ -172,12 +172,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   </div></section>
   <section id="vchMode" class="hide"><div class="hwrap">
     <h2 class="ptitle">Voucher</h2>
+    <div class="vtabs" role="tablist"><button type="button" data-vt="v" aria-selected="true">Voucher</button><button type="button" data-vt="p" aria-selected="false">Poin &amp; hadiah</button><button type="button" data-vt="r" aria-selected="false">Ajak teman</button></div>
+    <div id="vtV" class="vtgrp">
     <form class="vpromo" id="vPromo"><span aria-hidden="true">🏷️</span><input id="vPromoIn" placeholder="Punya kode promo? Masukkan di sini" autocapitalize="characters" maxlength="20" aria-label="Kode promo"><button type="submit" class="btn">Pakai</button></form>
     <p class="vpmsg" id="vPromoMsg"></p>
     <div class="vhead"><b>Voucher Belanja</b><small id="vchN"></small></div>
     <div id="vchList" class="vlist"></div>
+    </div>
+    <div id="vtP" class="vtgrp hide"><div id="vchPoin" class="vmem"></div><div id="vchTukar" class="tpbox hide"></div></div>
+    <div id="vtR" class="vtgrp hide"><div id="vchRef" class="vmem"></div></div>
     <div id="vchMem" class="vmem hide"></div>
-    <div id="vchTukar" class="tpbox hide"></div>
   </div></section>
   <section id="akunMode" class="hide"><div class="hwrap">
     <div class="aprof" id="aProf"></div>
@@ -248,6 +252,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="fwrap">
       <h2>Katalog Choco Fun 13</h2>
       <p>Pilih kategori, lalu ketuk produk yang kamu suka untuk memesan.</p>
+      <div class="rdybar hide" id="rdyBar" role="group" aria-label="Cara ambil"><button type="button" data-rm="pick">🛍️ Pick Up<small>Ambil di outlet</small></button><button type="button" data-rm="deliv">🛵 Delivery<small>Diantar ke alamatmu</small></button></div>
       <div class="chips" id="fCats"></div>
       <div class="vtog" role="group" aria-label="Tampilan katalog"><button type="button" data-vw="grid" aria-pressed="true" aria-label="Tampilan susun">▦ Susun</button><button type="button" data-vw="list" aria-pressed="false" aria-label="Tampilan list">☰ List</button></div>
       <div id="galBox" class="hide"></div>
@@ -514,7 +519,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <button type="button" role="tab" data-tab="produksi">Produksi</button>
     <button type="button" role="tab" data-tab="laporan">Laporan</button>
     <button type="button" role="tab" data-tab="katalog">Katalog</button>
-    <button type="button" role="tab" data-tab="ready">⚡ Cake ready</button>
+    <button type="button" role="tab" data-tab="ready">Cake ready</button>
     <button type="button" role="tab" data-tab="harga">Harga</button>
     <button type="button" role="tab" data-tab="promo">Promo</button>
     <button type="button" role="tab" data-tab="stok">Stok</button>
@@ -676,7 +681,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <p class="err" id="aMsg" style="color:var(--berry2)"></p>
     </div>
     <div class="step off" data-pane="ready">
-      <h3>⚡ Cake ready stok</h3>
+      <h3>Cake ready stok</h3>
       <p>Kue yang sudah jadi di <b>outlet <span class="rsCab">Borong</span></b>. Pelanggan bisa Pick Up di Borong atau Delivery. Jumlah stok berlaku <b>hari ini saja</b>, jadi isi ulang setiap pagi.</p>
       <details class="rskat" style="margin:10px 0 4px;border-top:0;padding-top:0"><summary>🏷️ Kategori <span id="rsKatN"></span></summary>
         <div id="rsKats" style="display:grid;gap:8px;margin-top:8px"></div>
@@ -2075,6 +2080,7 @@ function vchRender(){const L=vchActive(),pre=store.get('kue-vpre')||'';$('vchN')
   const ttl=v=>v.t==='%'?`Diskon ${num(v.v)}%`:`Potongan ${rp(num(v.v))}`,kk=n=>n>=1000?(n%1000?rp(n):'Rp'+(n/1000)+'K'):rp(n);
   $('vchList').innerHTML=L.length?L.map(v=>`<div class="vtk"><i class="vic" aria-hidden="true">%</i><div class="vtx"><b>${esc(ttl(v))}${v.first?' <em>(Pelanggan baru)</em>':''}</b>${v.t==='%'&&num(v.maks)?`<small>Maksimum ${esc(kk(num(v.maks)))}</small>`:''}<small class="vcode">Kode: <code>${esc(v.k)}</code></small></div><div class="vft"><span><small>Berlaku hingga</small><b>${v.exp?esc(fmtTgl(v.exp)):'-'}</b></span><span><small>Min. transaksi</small><b>${num(v.min)?esc(rp(num(v.min))):'-'}</b></span><button type="button" class="btn" data-vk="${esc(v.k)}">${pre===String(v.k).toUpperCase()?'Dipakai ✓':'Pakai'}</button></div></div>`).join(''):'<p class="empty">Belum ada voucher saat ini. Pantau terus ya!</p>'}
 document.addEventListener('click',e=>{if(e.target.closest('.mtygo')){const t=document.querySelector('.tile[data-go=katalog]');if(t)t.click()}});
+document.querySelector('.vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-vt]');if(!b)return;for(const x of document.querySelectorAll('.vtabs [data-vt]'))x.setAttribute('aria-selected',x===b);for(const [t,id] of [['v','vtV'],['p','vtP'],['r','vtR']])$(id).classList.toggle('hide',b.dataset.vt!==t)});
 function vchUse(k){k=String(k||'').toUpperCase();store.set('kue-vpre',k);vchRender();notify('Voucher '+k+' akan otomatis terisi saat memeriksa pesanan.')}
 $('vPromo').addEventListener('submit',e=>{e.preventDefault();const k=$('vPromoIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),m=$('vPromoMsg');if(!k){m.textContent='Masukkan kode promo.';return}
   const v=vchActive().find(x=>String(x.k).toUpperCase()===k);if(!v){m.textContent='Kode promo tidak ditemukan atau sudah tidak berlaku.';return}m.textContent='';$('vPromoIn').value='';vchUse(k)});
@@ -2131,7 +2137,7 @@ $('poinChip').addEventListener('click',()=>{const M=MEM||{};notify(`⭐ Kamu pun
 async function memRender(){const u=store.get('kue-user')||{},box=$('trkMem');if(!API||!u.phone){box.classList.add('hide');return}
   try{const M=await api({action:'member',hp:u.phone});MEM=M;if(!M.member&&!M.refOn&&!M.poinOn&&!M.level){box.classList.add('hide');$('vchMem').classList.add('hide');return}if(LASTMINE.length&&!$('mineMode').classList.contains('hide'))kurirDecorate(LASTMINE);
     const link=APP_URL+'?ref='+M.code;
-    tpRender(M);const vb=$('vchMem');vb.innerHTML=lvInfo(M)+(M.poinOn?`<div class="cxmem"><b>⭐ Poin kamu: ${M.poin||0} poin</b><small>Setiap belanja ${rp(M.poinPer||100000)} dapat 1 poin (dihitung setelah pesanan selesai). 1 poin = ${rp(M.poinNilai||1000)}, bisa ditukar jadi potongan saat memeriksa pesanan, atau ditukar hadiah di bawah.</small></div>`:'')+(M.refOn?`<div class="cxmem refbox"><b>🤝 Ajak teman</b><small>Bagikan link kamu. Teman baru dapat potongan ${rp(M.refDiskon)}, dan kamu dapat saldo ${rp(M.refBonus)} setiap pesanan teman selesai.</small><small>Kode kamu: <b>${esc(M.code)}</b>${M.credit?` · Saldo: <b>${rp(M.credit)}</b>`:''}</small><button type="button" class="btn ghost" id="refShare">Bagikan link ajak teman</button></div>`:'');vb.classList.toggle('hide',!vb.innerHTML);
+    tpRender(M);const vb=$('vchMem');$('vchPoin').innerHTML=lvInfo(M)+(M.poinOn?`<div class="cxmem"><b>⭐ Poin kamu: ${M.poin||0} poin</b><small>Setiap belanja ${rp(M.poinPer||100000)} dapat 1 poin (dihitung setelah pesanan selesai). 1 poin = ${rp(M.poinNilai||1000)}, bisa ditukar jadi potongan saat memeriksa pesanan, atau ditukar hadiah di bawah.</small></div>`:'')||'<p class="empty">Program poin belum aktif.</p>';$('vchRef').innerHTML=(M.refOn?`<div class="cxmem refbox"><b>🤝 Ajak teman</b><small>Bagikan link kamu. Teman baru dapat potongan ${rp(M.refDiskon)}, dan kamu dapat saldo ${rp(M.refBonus)} setiap pesanan teman selesai.</small><small>Kode kamu: <b>${esc(M.code)}</b>${M.credit?` · Saldo: <b>${rp(M.credit)}</b>`:''}</small><button type="button" class="btn" id="refShare">Bagikan link ajak teman</button></div>`:'')||'<p class="empty">Program ajak teman belum aktif.</p>';vb.innerHTML='';vb.classList.add('hide');
     box.innerHTML=(M.member?`<div class="cxmem"><b>⭐ Member Chocofun13</b>${stampHtml(M)}<small>Setiap ${M.n} pesanan selesai dapat hadiah${M.teks?': <b>'+esc(M.teks)+'</b>':''} (senilai ${rp(M.nilai)}). Hadiah bisa dipakai saat memesan.</small></div>`:'');
     box.classList.toggle('hide',!box.innerHTML);
     $('refShare')&&$('refShare').addEventListener('click',async()=>{const t=`Pesan kue custom di Chocofun13 lewat link aku, dapat potongan ${rp(M.refDiskon)} untuk pesanan pertama 🎂`;
@@ -2164,8 +2170,8 @@ function setMode(m){const PG={home:'homeMode',voucher:'vchMode',akun:'akunMode',
 function renderPhotos(){
   setTimeout(()=>{try{rdyFilter()}catch(e){}},0);
   const secOf=p=>p.rs?'⚡ '+p.rk:isReady(p)?'⚡ Ready hari ini':catOf(p),ord=[...new Set(PHOTOS.map(secOf))].sort((a,b)=>{const r=x=>x.startsWith('⚡')?0:x==='Lainnya'?2:1;return r(a)-r(b)||(KATS.indexOf(a)-KATS.indexOf(b))});
-  const card=(p,i)=>`<button type="button" data-i="${i}" data-sec="${esc(secOf(p))}"><span class="fimg"><img alt="${esc(p.n||'Kue pesanan '+(i+1))}" src="${imgSrc(p.id)}" loading="lazy">${isReady(p)?`<small class="rdy">⚡ Ready${p.ready.cab?' · '+esc(p.ready.cab):''}</small>`:''}</span><small class="fcat">${esc(p.rs?p.rk:catOf(p))}</small><span>${esc(p.n||'Kue #'+(i+1))}</span>${p.d?`<small class="pdesc">${esc(p.d)}</small>`:''}<small class="price">${num(p.p)>0?rp(num(p.p)):minPrice(p)?'Mulai '+rp(minPrice(p)):'Tanya harga'}</small><i class="fplus" aria-hidden="true">+</i></button>`;
-  $('fGrid').innerHTML=PHOTOS.length?ord.map(sec=>{const L=PHOTOS.map((p,i)=>[p,i]).filter(([p])=>secOf(p)===sec);return `<h3 class="fsec" data-for="${esc(sec)}">${esc(sec)}<small>${L.length} item</small></h3>`+L.map(([p,i])=>card(p,i)).join('')}).join(''):'<p class="empty">Foto kue belum tersedia. Silakan hias sendiri dulu.</p>';
+  const card=(p,i)=>`<button type="button" data-i="${i}" data-sec="${esc(secOf(p))}"><span class="fimg"><img alt="${esc(p.n||'Kue pesanan '+(i+1))}" src="${imgSrc(p.id)}" loading="lazy">${isReady(p)?`<small class="rdy">Ready${p.ready.cab?' · '+esc(p.ready.cab):''}</small>`:''}</span><small class="fcat">${esc(p.rs?p.rk:catOf(p))}</small><span>${esc(p.n||'Kue #'+(i+1))}</span>${p.d?`<small class="pdesc">${esc(p.d)}</small>`:''}<small class="price">${num(p.p)>0?rp(num(p.p)):minPrice(p)?'Mulai '+rp(minPrice(p)):'Tanya harga'}</small><i class="fplus" aria-hidden="true">+</i></button>`;
+  $('fGrid').innerHTML=PHOTOS.length?ord.map(sec=>{const L=PHOTOS.map((p,i)=>[p,i]).filter(([p])=>secOf(p)===sec);return `<h3 class="fsec" data-for="${esc(sec)}">${esc(sec.replace(/^⚡ /,''))}<small>${L.length} item</small></h3>`+L.map(([p,i])=>card(p,i)).join('')}).join(''):'<p class="empty">Foto kue belum tersedia. Silakan hias sendiri dulu.</p>';
   for(const im of $('fGrid').querySelectorAll('img'))im.addEventListener('error',()=>{im.removeAttribute('src');im.alt='Foto belum bisa dimuat'},{once:true});
   applySearch();
 }
@@ -2173,7 +2179,7 @@ function renderCats(){
   const cats=['Semua',...KATS.filter(k=>PHOTOS.some(p=>p.k===k)),...(PHOTOS.some(p=>catOf(p)==='Lainnya')?['Lainnya']:[])];
   if(!cats.includes(fCat))fCat='Semua';
   if(PHOTOS.some(isReady))cats.splice(1,0,'⚡ Ready hari ini',...[...new Set(PHOTOS.filter(p=>p.rs&&isReady(p)).map(p=>'⚡ '+p.rk))]);
-  $('fCats').innerHTML=cats.length>2||PHOTOS.length?cats.map(k=>`<button type="button" data-k="${esc(k)}" aria-pressed="${k===fCat}">${esc(k)}</button>`).join(''):'';
+  $('fCats').innerHTML=cats.length>2||PHOTOS.length?cats.map(k=>`<button type="button" data-k="${esc(k)}" aria-pressed="${k===fCat}">${esc(k.replace(/^⚡ /,''))}</button>`).join(''):'';
 }
 function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
 function applySearch(){
@@ -2183,6 +2189,7 @@ function applySearch(){
   for(const l of $('themeOpts').querySelectorAll('label')){const ok=hit(l.textContent)||(q&&l.querySelector('input').value==='none'&&false);l.hidden=!ok;if(ok)nT++}
   for(const b of $('fGrid').querySelectorAll('button')){const p=PHOTOS[+b.dataset.i];const ok=hit(((p&&p.n)||'Kue #'+(+b.dataset.i+1))+' '+catOf(p))&&(fCat==='Semua'||(fCat==='⚡ Ready hari ini'?isReady(p):fCat.startsWith('⚡ ')?!!(p&&p.rs&&isReady(p)&&'⚡ '+p.rk===fCat):catOf(p)===fCat));b.hidden=!ok;if(ok)nF++}
   for(const h of $('fGrid').querySelectorAll('.fsec')){const n=[...$('fGrid').querySelectorAll('button[data-i]')].filter(b=>b.dataset.sec===h.dataset.for&&!b.hidden&&!b.classList.contains('rdyx')).length;h.hidden=!n;const sm=h.querySelector('small');if(sm)sm.textContent=n+' item'}
+  {const rb=$('rdyBar');if(rb){const on=fCat.startsWith('⚡')&&PHOTOS.some(isReady);rb.classList.toggle('hide',!on);if(on){if(READY_MODE!=='deliv'&&READY_MODE!=='pick')READY_MODE='pick';for(const b of rb.querySelectorAll('[data-rm]')){b.setAttribute('aria-pressed',b.dataset.rm===READY_MODE);if(b.dataset.rm==='deliv')b.classList.toggle('hide',!DELV)}}}}
   const foto=!$('fotoMode').classList.contains('hide');
   $('qNote').textContent=!q?'':foto?(nF?`${nF} produk cocok`:`Tidak ada produk yang cocok dengan "${qi.value.trim()}"`):(nG||nT?`${nG} desain jadi dan ${nT} tema topper cocok`:`Tidak ada desain atau tema yang cocok dengan "${qi.value.trim()}"`);
 }
@@ -2237,6 +2244,7 @@ $('pForm').addEventListener('submit',e=>{
 });
 $('q').addEventListener('input',applySearch);
 $('mHome').addEventListener('click',()=>setMode('home'));$('mHias').addEventListener('click',()=>{setMode('hias');applySearch()});$('mFoto').addEventListener('click',()=>{setMode('foto');applySearch()});
+$('rdyBar').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;READY_MODE=b.dataset.rm;rdyFilter();applySearch();notify(READY_MODE==='deliv'?'Delivery: kue diantar dari outlet '+DELIV_CAB:'Pick Up: ambil di outlet')});
 $('fCats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fCat=b.dataset.k;for(const x of $('fCats').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);applySearch()});
 renderCats();renderPhotos();
 {const vw=v=>{$('fGrid').classList.toggle('flist',v==='list');for(const b of document.querySelectorAll('.vtog button'))b.setAttribute('aria-pressed',b.dataset.vw===v);try{localStorage.setItem('kue-vw',v)}catch(e){}};let v0='grid';try{v0=localStorage.getItem('kue-vw')||'grid'}catch(e){}vw(v0);document.querySelector('.vtog').addEventListener('click',e=>{const b=e.target.closest('[data-vw]');if(b)vw(b.dataset.vw)})}
@@ -3607,6 +3615,11 @@ body.rkasir #owner [data-pane=atur]:not(.stafok){display:none!important}body.rka
 .poinchip{border:0!important;background:none!important;padding:0!important;min-height:36px!important;border-radius:0!important;margin-left:auto;flex:none;font-size:15px!important;white-space:nowrap}.poinchip b{font-size:17px!important}
 @media(max-width:600px){.top{gap:6px!important;padding-left:10px!important;padding-right:10px!important}.top h2{font-size:18px!important;white-space:nowrap;min-width:0}.top .tlogo{max-height:40px}#myBtn,.top .shbtn,#logout{width:38px!important;height:38px!important;min-height:38px!important;min-width:38px!important;padding:0!important;justify-content:center;flex:none}#myBtn .mytx{display:none}#myBtn{padding:8px 10px}.poinchip small{display:none}.hey{font-size:16px}}
 @media(min-width:601px){#myBtn .myico{display:none}}
+#backBar{display:none!important}
+.rdyc i{position:static!important;width:auto!important;height:auto!important;background:none!important;border-radius:0!important;font-size:44px!important;justify-self:end;margin-top:4px}.rdyc span{max-width:none!important}
+.rdybar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}.rdybar button{display:grid;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-weight:900;font-size:16px;color:var(--ink);cursor:pointer}.rdybar button small{font-size:12px;font-weight:600;color:var(--soft)}.rdybar button[aria-pressed=true]{border-color:var(--berry2);background:#fdf1f3;color:var(--berry2)}.rdybar .hide{display:none}
+.vtabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:4px}.vtabs button{flex:1;min-height:44px;border:0;background:none;font:inherit;font-weight:800;font-size:15px;color:var(--soft);border-bottom:3px solid transparent;cursor:pointer}.vtabs button[aria-selected=true]{color:var(--berry2);border-bottom-color:var(--berry2)}
+.vtgrp{display:grid;gap:14px}.refbox .btn:not(.ghost){color:#fff!important}.vtgrp.hide{display:none}
 /* gaya aplikasi: katalog, voucher, riwayat */
 #fGrid .fsec{font-family:inherit!important;letter-spacing:0;grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 0;font-size:20px;font-weight:900;color:var(--ink)}#fGrid .fsec small{font-size:13px;font-weight:700;color:var(--soft)}#fGrid .fsec[hidden]{display:none}
 #fGrid:not(.flist) button{position:relative;border:0!important;box-shadow:none!important;background:none!important;padding:0 0 6px!important;text-align:left!important;align-items:stretch!important;transform:none!important}
@@ -3627,12 +3640,12 @@ body.rkasir #owner [data-pane=atur]:not(.stafok){display:none!important}body.rka
 .vft{grid-column:1/-1;display:flex;align-items:center;gap:16px;margin-top:8px;padding-top:10px;border-top:1px dashed var(--line)}.vft span{display:grid}.vft small{font-size:12px;color:var(--soft);font-weight:700}.vft b{font-size:14px}.vft .btn{margin-left:auto;min-height:38px;padding:4px 18px}
 .mtyst{display:grid;justify-items:center;gap:8px;text-align:center;padding:40px 16px}.mtyst b{font-size:18px;color:var(--ink)}.mtyst small{color:var(--soft);font-weight:600}.mtyst .btn{margin-top:8px}
 /* banner Home model penuh (seperti aplikasi kopi) */
-#homeMode .hwrap{padding-top:0!important}
+#homeMode .hwrap{padding-top:12px!important}
 #homeMode .slider{width:100vw;max-width:100vw;margin-left:calc(50% - 50vw)!important;margin-right:0;border-radius:0!important;box-shadow:none!important}
-#homeMode .slide{border-radius:0!important}#homeMode .stxt{padding-bottom:56px!important}
-#homeMode .sdots{left:0;right:0;justify-content:center;bottom:38px!important}
-#homeMode .hhello{position:relative;z-index:3;margin:-30px 6px 0!important;border:0!important;border-radius:18px!important;box-shadow:0 10px 28px -12px #8a3a5055}
-@media(min-width:900px){#homeMode .slide{max-height:420px!important}#homeMode .slide img{object-fit:cover}}
+#homeMode .slide{border-radius:0!important}#homeMode .stxt{padding-bottom:34px!important}
+#homeMode .sdots{left:0;right:0;justify-content:center;bottom:12px!important}
+#homeMode .hhello{position:relative;z-index:3;margin:0!important;border:0!important;border-radius:18px!important;box-shadow:0 10px 28px -12px #8a3a5055}
+@media(min-width:700px){#homeMode .slide{max-height:none!important;aspect-ratio:12/5!important}#homeMode .slide img{object-fit:contain!important}#homeMode .hhello{margin:0!important;box-shadow:none}#homeMode .sdots{bottom:14px!important}#homeMode .stxt{padding-bottom:20px!important}}
 /* seluruh aplikasi: tanpa bentuk oval */
 .btn,.top button,#owner .ohead button,.backbar button,.srch input,#halOk,.modes,.modes button,.obayar button,.bank button,.svc button,.toast,#chatChips button,.achips button,.tg label,.sw label,.vtog button,.rdyc{border-radius:12px!important}
 .chips button{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--soft)!important;border-bottom:2px solid transparent!important;padding:6px 10px!important;min-height:40px}
