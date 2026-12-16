@@ -626,7 +626,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div id="pmZ" style="display:grid;gap:8px"></div>
       <button type="button" class="btn ghost" data-add="ongkir" style="margin-top:10px">+ Tambah zona</button>
     </div>
-    <div class="step off" data-pane="atur">
+    <div class="step off stafok" data-pane="atur">
       <h3>Printer struk</h3>
       <p>Struk bisa dicetak dari tombol 🖨️ di setiap pesanan. Pengaturan ini tersimpan di perangkat ini saja.</p>
       <div style="display:grid;gap:10px;max-width:560px">
@@ -736,7 +736,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="oKatNew" maxlength="30" placeholder="Nama kategori, misalnya: Hari Guru" style="flex:1 1 200px"><button type="button" class="btn" id="oKatAdd" style="flex:none">Tambah</button></div>
       <div class="cks" id="oKatList" style="margin-top:10px"></div>
     </div>
-    <div class="step off" data-pane="atur">
+    <div class="step off stafok" data-pane="atur">
       <h3>Notifikasi &amp; suara pesanan</h3>
       <p>Atur bunyi dan pemberitahuan saat ada pesanan masuk. Berlaku untuk HP/tablet ini.</p>
       <div class="mini" style="margin:0 0 10px"><button type="button" class="btn ghost" id="oNotif">Aktifkan notifikasi</button><button type="button" class="btn ghost" id="oSound"></button><button type="button" class="btn ghost" id="oIngat2"></button><button type="button" class="btn ghost" id="oSoundTest">Tes suara</button><button type="button" class="btn ghost" id="oWake"></button></div>
@@ -1971,11 +1971,11 @@ function lvInfo(M){if(!M||!M.level)return '';return `<div class="cxmem lvbox"><b
 function mapsOf(c){const k=String(c).replace(/^Ambil di cabang /,''),m=(CFG.maps||{})[k];if(m&&/^https:\/\//.test(m))return m;const a=alamatOf(c);return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Choco Fun 13 '+k+(a?' '+a:'')+' Makassar')}
 
 /* karyawan: atur tampilan sesuai peran */
-const ROLE_TABS={owner:null,admin:null,kasir:['pesanan','chat','pelanggan','produksi'],produksi:['pesanan','produksi']};
+const ROLE_TABS={owner:null,admin:null,kasir:['pesanan','chat','pelanggan','produksi','atur'],produksi:['pesanan','produksi']};
 function roleApply(){const r=ROLE||'owner',T=ROLE_TABS[r];for(const b of document.querySelectorAll('#oTabs button'))b.classList.toggle('hide',!!T&&!T.includes(b.dataset.tab));
   document.querySelectorAll('#owner .ownonly').forEach(el=>el.classList.toggle('roff',r!=='owner'));
   $('oRole').textContent=r==='owner'?'':'Masuk sebagai: '+(ROLE_NAMA||r);$('oRole').classList.toggle('hide',r==='owner');
-  if(r==='owner'){stLoad();midLoad()}if(r==='produksi')document.body.classList.add('rprod');else document.body.classList.remove('rprod')}
+  if(r==='owner'){stLoad();midLoad()}if(r==='produksi')document.body.classList.add('rprod');else document.body.classList.remove('rprod');document.body.classList.toggle('rkasir',r==='kasir');const ta=document.querySelector('#oTabs [data-tab=atur]');if(ta)ta.textContent=r==='kasir'?'🖨️ Printer & suara':'Pengaturan'}
 async function stLoad(j){if(!API)return;try{j=j||await api({action:'staflist',key:OWNKEY});$('stList').innerHTML=(j.staf||[]).map(x=>`<div class="strow"><b>${esc(x.nama)}${x.hp?` <small style="font-weight:600;color:var(--soft)">${esc(x.hp)}</small>`:' <small style="color:#c0392b">(belum ada no. HP)</small>'}</b><span class="lvb">${esc(x.peran)}</span><button type="button" class="btn ghost" data-stdel="${esc(x.id)}" data-stn="${esc(x.nama)}">Hapus</button></div>`).join('')||'<p class="empty">Belum ada akun karyawan.</p>'}catch(e){$('stList').innerHTML=`<p class="empty">${e&&e.code==='aksi'?'Perbarui Code.gs lalu terapkan versi baru untuk memakai akun karyawan.':'Belum bisa memuat akun karyawan.'}</p>`}}
 $('stAdd').addEventListener('click',async()=>{$('stMsg').textContent='';try{const j=await api({action:'stafsave',key:OWNKEY,nama:$('stNama').value,hp:normPhone($('stHp').value),peran:$('stPeran').value,pw:$('stPw').value});$('stNama').value='';$('stHp').value='';$('stPw').value='';stLoad(j);$('stMsg').textContent='Akun dibuat. Karyawan login dengan nama & nomor HP tadi, lalu kata sandinya.'}catch(e){$('stMsg').textContent=e&&e.msg?e.msg:'Gagal membuat akun.'}});
 $('stList').addEventListener('click',async e=>{const b=e.target.closest('[data-stdel]');if(!b||!confirm('Hapus akun '+b.dataset.stn+'?'))return;try{stLoad(await api({action:'stafhapus',key:OWNKEY,id:b.dataset.stdel}))}catch(er){$('stMsg').textContent='Gagal menghapus.'}});
@@ -2079,7 +2079,7 @@ const almGet=()=>store.get(ALM())||[],almSet=l=>{store.set(ALM(),l);almChips()};
 function almChips(){const L=almGet();document.querySelectorAll('.achips').forEach(c=>{c.innerHTML=L.length?'<small>Alamat tersimpan:</small>'+L.map((a,i)=>`<button type="button" data-ai="${i}">📍 ${esc(a.label||'Alamat '+(i+1))}</button>`).join(''):''})}
 document.addEventListener('click',e=>{const b=e.target.closest('.achips [data-ai]');if(!b)return;const a=almGet()[+b.dataset.ai],t=$(b.closest('.achips').dataset.for);if(a&&t){t.value=a.alamat;t.dispatchEvent(new Event('input',{bubbles:true}))}});
 function akunRender(){setTimeout(sosRender,0);const u=store.get('kue-user')||{},M=MEM||{},no=String(CFG.halal||'').trim();
-  $('aProf').innerHTML=`<div class="av">${esc((u.name||'?').trim().charAt(0).toUpperCase())}</div><div><b>${esc(u.name||'-')} ${lvBadge(M)}</b><small>${esc(u.phone||'')}</small>${no?'<span class="halal" style="margin-top:6px;white-space:nowrap"><i>✓</i>Halal</span>':''}</div>${M.poinOn?`<button type="button" class="poinchip" onclick="document.getElementById('poinChip').click()"><i>⭐</i><b>${M.poin||0}</b> poin</button>`:''}`;
+  $('aProf').innerHTML=`<div class="av">${esc((u.name||'?').trim().charAt(0).toUpperCase())}</div><div><b>${esc(u.name||'-')} ${lvBadge(M)}</b><small>${esc(u.phone||'')}</small></div>${M.poinOn?`<button type="button" class="poinchip" onclick="document.getElementById('poinChip').click()"><i>⭐</i><b>${M.poin||0}</b> poin</button>`:''}`;
   $('aPanel').classList.add('hide');$('aMenu').classList.remove('hide');almChips()}
 const FAQ_POIN=()=>{const M=MEM||{},per=M.poinPer||((CFG.poin||{}).per)||100000,nl=M.poinNilai||((CFG.poin||{}).nilai)||1000;return ['Bagaimana cara mendapatkan poin?',`Setiap belanja ${rp(per)} kamu dapat 1 poin. Poin masuk setelah pesanan berstatus selesai. 1 poin bernilai ${rp(nl)}. Cara memakai: di layar periksa pesanan, centang "Tukar poin" sebelum menekan Pesan. Jumlah poinmu terlihat di Home dan menu Akun.`]};
 const FAQ=[['Bagaimana cara memesan?','Pilih Hias kue untuk mendesain sendiri, atau Katalog untuk memilih model jadi. Isi tanggal ambil, periksa pesanan, lalu tekan Pesan.'],['Bagaimana cara membayar?','Transfer ke salah satu rekening di menu Pembayaran sesuai total, lalu unggah bukti transfer di menu Pesanan saya.'],['Berapa lama kue bisa diambil?','Sesuai tanggal dan jam yang kamu pilih saat memesan. Kue di menu Cake ready stok bisa diambil hari ini.'],['Bisakah pesanan dibatalkan atau diubah?','Hubungi admin lewat WhatsApp secepatnya. Pesanan yang sudah diproses mungkin tidak bisa diubah.'],['Bagaimana cara memakai voucher atau poin?','Masukkan kode voucher atau centang Tukar poin di layar periksa pesanan sebelum menekan Pesan.']];
@@ -3499,6 +3499,7 @@ body,#login{background:var(--bg)!important;background-image:none!important}
 <style id="noai-css">#chatFab,#chatBox,#csAi,.aioff{display:none!important}</style>
 <style id="v17-css">
 .rdyrow{display:none!important}
+body.rkasir #owner [data-pane=atur]:not(.stafok){display:none!important}body.rkasir #oSaveBar{display:none!important}
 .rslist{display:grid;gap:8px}
 .rsrow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:6px 8px;background:#fff}.rsrow.rsoff{opacity:.65}
 .rsed{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
