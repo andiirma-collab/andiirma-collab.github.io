@@ -675,20 +675,47 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="step off" data-pane="ready">
       <h3>⚡ Cake ready stok</h3>
       <p>Kue yang sudah jadi di <b>outlet <span class="rsCab">Borong</span></b>. Pelanggan bisa Pick Up di Borong atau Delivery. Jumlah stok berlaku <b>hari ini saja</b>, jadi isi ulang setiap pagi.</p>
-      <h4 style="margin:14px 0 6px">Kategori</h4>
-      <div id="rsKats" style="display:grid;gap:8px"></div>
-      <div class="mini" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><input id="rsKatNew" maxlength="30" placeholder="Kategori baru, contoh: Cheesecake" style="flex:1 1 180px;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit"><button type="button" class="btn ghost" id="rsKatAdd" style="flex:none">+ Tambah kategori</button></div>
-      <h4 style="margin:16px 0 6px">Kue ready hari ini</h4>
-      <div id="rsList" style="display:grid;gap:10px;margin-top:12px"></div>
-      <label class="btn" style="display:inline-grid;place-items:center;padding:0 22px;margin-top:10px">+ Tambah foto cake ready<input type="file" id="rsUp" accept="image/jpeg,image/png,image/webp" multiple style="display:none"></label>
-      <p id="rsMsg" style="margin:6px 0 0;font-weight:700;color:var(--berry2)"></p>
+      <button type="button" class="btn" id="rsAdd" style="width:100%;margin:10px 0 4px">+ Tambah cake ready</button>
+      <p id="rsMsg" style="margin:4px 0 8px;font-weight:700;color:var(--berry2)"></p>
+      <div id="rsList" class="rslist"></div>
+      <details class="rskat"><summary>🏷️ Kategori <span id="rsKatN"></span></summary>
+        <div id="rsKats" style="display:grid;gap:8px;margin-top:8px"></div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><input id="rsKatNew" maxlength="30" placeholder="Kategori baru, contoh: Cheesecake" style="flex:1 1 180px;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit"><button type="button" class="btn ghost" id="rsKatAdd" style="flex:none">+ Tambah</button></div>
+      </details>
+    </div>
+    <div class="dlg sheet hide" id="rsDlg" role="dialog" aria-modal="true" aria-labelledby="rsDT">
+      <div class="shbox rsbox">
+        <span class="shgrip" aria-hidden="true"></span>
+        <h3 id="rsDT">Tambah cake ready</h3>
+        <div class="rsph"><span id="rsPv"></span><label class="btn ghost">🖼️ <span id="rsPhL">Pilih foto</span><input type="file" id="rsUp" accept="image/jpeg,image/png,image/webp" style="display:none"></label></div>
+        <label class="fl"><span>Nama kue</span><input id="rsN" maxlength="40" placeholder="Contoh: Cake Coklat Strawberry"></label>
+        <label class="fl"><span>Kategori</span><select id="rsK"></select></label>
+        <div class="rsnum"><label><small>Harga (Rp)</small><input id="rsP" type="number" inputmode="numeric" min="0" step="1000" placeholder="185000"></label><label><small>Jumlah hari ini</small><input id="rsQ" type="number" inputmode="numeric" min="0" placeholder="1"></label></div>
+        <label class="fl"><span>Keterangan (boleh kosong)</span><input id="rsKet" maxlength="200" placeholder="Contoh: diameter 16 cm"></label>
+        <p id="rsDMsg" class="err" style="margin:0"></p>
+        <div class="rsact"><button type="button" class="btn ghost hide" id="rsDel">Hapus</button><button type="button" class="btn ghost" id="rsX">Batal</button><button type="button" class="btn" id="rsOk">Simpan</button></div>
+      </div>
     </div>
     <div class="step off" data-pane="katalog">
       <h3>Katalog produk</h3>
       <p>Foto tampil di menu "Katalog", dikelompokkan per kategori. Buka "Harga per ukuran" untuk mengisi harga model ini di tiap ukuran; yang dikosongkan memakai harga standar.</p>
-      <label class="btn" style="display:inline-grid;place-items:center;padding:0 22px">+ Tambah foto katalog<input type="file" id="oUp" accept="image/jpeg,image/png,image/webp" multiple style="display:none"></label>
+      <button type="button" class="btn" id="ktAdd" style="width:100%;margin:6px 0 4px">+ Tambah cake katalog</button>
       <p class="err" id="oUpMsg" style="color:var(--berry2)"></p>
-      <div class="fgrid" id="oPhotos"></div>
+      <div class="rslist" id="oPhotos"></div>
+    </div>
+    <div class="dlg sheet hide" id="ktDlg" role="dialog" aria-modal="true" aria-labelledby="ktDT">
+      <div class="shbox rsbox">
+        <span class="shgrip" aria-hidden="true"></span>
+        <h3 id="ktDT">Tambah cake katalog</h3>
+        <div class="rsph"><span id="ktPv" class="rspv"></span><label class="btn ghost">🖼️ <span id="ktPhL">Pilih foto</span><input type="file" id="oUp" accept="image/jpeg,image/png,image/webp" style="display:none"></label></div>
+        <label class="fl"><span>Nama produk</span><input id="ktN" maxlength="40" placeholder="Contoh: Cake Dinosaurus"></label>
+        <label class="fl"><span>Kategori</span><select id="ktK"></select></label>
+        <label class="fl"><span>Keterangan (boleh kosong)</span><textarea id="ktKet" rows="2" maxlength="300" placeholder="Isi, rasa, ukuran, catatan…" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;resize:vertical"></textarea></label>
+        <details class="rskat" open><summary>Harga per ukuran <small style="font-weight:600;color:var(--soft)">(kosong = harga standar)</small></summary><div id="ktSz" class="ktsz"></div></details>
+        <details class="rskat" id="ktPW"><summary>Harga satuan <small style="font-weight:600;color:var(--soft)">(merchandise / non-kue)</small></summary><div class="rsnum" style="margin-top:8px"><label><small>Harga (Rp)</small><input id="ktP" type="number" inputmode="numeric" min="0" step="1000" placeholder="Kosongkan untuk kue"></label></div></details>
+        <p id="ktDMsg" class="err" style="margin:0"></p>
+        <div class="rsact"><button type="button" class="btn ghost hide" id="ktDel">Hapus</button><button type="button" class="btn ghost" id="ktX">Batal</button><button type="button" class="btn" id="ktOk">Simpan</button></div>
+      </div>
     </div>
     <div class="step off" data-pane="topper">
       <h3>Foto topper dan mainan</h3>
@@ -1970,14 +1997,27 @@ function rsKatRender(){const R=rsOwn();$('rsKats').innerHTML=R.kats.map((k,i)=>`
 $('rsKats').addEventListener('input',e=>{const i=e.target.dataset.rk;if(i!=null)rsOwn().kats[+i].p=num(e.target.value)||0});
 $('rsKats').addEventListener('click',e=>{const x=e.target.closest('[data-rkdel]');if(!x)return;const R=rsOwn(),k=R.kats[+x.dataset.rkdel];if(R.items.some(r=>r.kat===k.n)&&!confirm('Masih ada kue di kategori '+k.n+'. Tetap hapus? Kuenya pindah ke harga standar.'))return;R.kats.splice(+x.dataset.rkdel,1);rsOwnRender()});
 $('rsKatAdd').addEventListener('click',()=>{const v=$('rsKatNew').value.trim().slice(0,30),R=rsOwn();if(!v)return;if(R.kats.some(k=>k.n.toLowerCase()===v.toLowerCase())){notify('Kategori sudah ada');return}if(R.kats.length>=15){notify('Maksimal 15 kategori');return}R.kats.push({n:v});$('rsKatNew').value='';rsOwnRender()});
-function rsOwnRender(){const R=rsOwn(),td=rsToday(),cab=String((OWN.cabang||[]).find(c=>/borong/i.test(c))||'Borong');document.querySelectorAll('.rsCab').forEach(e=>e.textContent=cab);rsKatRender();
-  $('rsList').innerHTML=R.items.map((r,i)=>`<div class="bdrow"><span class="bdimg">${r.img&&imgSrc(r.img)?`<img src="${imgSrc(r.img)}" alt="">`:''}</span><div class="bdf"><input data-rs="${i}" data-rf="n" maxlength="40" placeholder="Nama kue, contoh: Cake Coklat Strawberry" value="${esc(r.n||'')}" aria-label="Nama kue"><select data-rs="${i}" data-rf="kat" aria-label="Kategori">${(R.kats.some(k=>k.n===r.kat)?[]:[`<option value="${esc(r.kat||'')}" selected>${r.kat?esc(r.kat)+' (dihapus)':'Pilih kategori…'}</option>`]).concat(R.kats.map(k=>`<option value="${esc(k.n)}"${k.n===r.kat?' selected':''}>${esc(k.n)}</option>`)).join('')}</select><div class="rsnum"><label><small>Harga (Rp)</small><input data-rs="${i}" data-rf="p" type="number" inputmode="numeric" min="0" step="1000" placeholder="Harga (Rp)" value="${num(r.p)||''}" aria-label="Harga kue"></label><label><small>Jumlah hari ini</small><input data-rs="${i}" data-rf="q" type="number" inputmode="numeric" min="0" placeholder="Jumlah hari ini" value="${r.tgl===td&&num(r.q)?num(r.q):''}" aria-label="Jumlah ready hari ini"></label></div><input data-rs="${i}" data-rf="ket" maxlength="200" placeholder="Keterangan (boleh kosong), contoh: diameter 16 cm" value="${esc(r.ket||'')}" aria-label="Keterangan"><div class="mini"><span style="font-size:13px;color:var(--soft)">${r.tgl===td&&num(r.q)>0&&num(r.p)>0?'✅ Tampil hari ini':num(r.p)>0?'⏸️ Tidak tampil (isi jumlah)':'⏸️ Isi harga dulu'}</span><button type="button" class="btn ghost" data-rsdel="${i}">Hapus</button></div></div></div>`).join('')||'<p class="empty">Belum ada cake ready. Tekan "+ Tambah foto cake ready".</p>'}
-$('rsList').addEventListener('input',e=>{const d=e.target.dataset;if(d.rs==null)return;const r=rsOwn().items[+d.rs];if(d.rf==='q'){r.q=num(e.target.value)||0;r.tgl=rsToday()}else if(d.rf==='p')r.p=num(e.target.value)||0;else r[d.rf]=e.target.value});
-$('rsList').addEventListener('change',e=>{const d=e.target.dataset;if(d.rf==='kat'){rsOwn().items[+d.rs].kat=e.target.value;rsOwnRender()}else if(d.rf==='q')rsOwnRender()});
-$('rsList').addEventListener('click',e=>{const x=e.target.closest('[data-rsdel]');if(x){rsOwn().items.splice(+x.dataset.rsdel,1);rsOwnRender()}});
-$('rsUp').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const R=rsOwn();let ok=0;$('rsMsg').textContent='Mengunggah foto…';
-  for(const f of fs){if(R.items.length>=30){notify('Maksimal 30 cake ready');break}try{const b=await shrink(f),as=await useCap('assets');const id=as?(await as.upload(b,{type:'image/jpeg'})).id:await upImg(b);R.items.push({id:'r'+Date.now().toString(36)+ok,n:'',kat:(R.kats[0]||{}).n||'',q:1,tgl:rsToday(),ket:'',img:id});ok++}catch(er){$('rsMsg').textContent=upErr(er)}}
-  rsOwnRender();if(ok)$('rsMsg').textContent=`${ok} foto ditambahkan. Pilih kategori, isi nama, harga & jumlah, lalu tekan "Simpan semua perubahan".`});
+function rsOwnRender(){const R=rsOwn(),td=rsToday(),cab=String((OWN.cabang||[]).find(c=>/borong/i.test(c))||'Borong');document.querySelectorAll('.rsCab').forEach(e=>e.textContent=cab);rsKatRender();$('rsKatN').textContent='('+R.kats.length+')';
+  const on=r=>r.tgl===td&&num(r.q)>0&&num(r.p)>0;
+  $('rsList').innerHTML=R.items.map((r,i)=>`<div class="rsrow${on(r)?'':' rsoff'}"><button type="button" class="rsed" data-rsed="${i}" aria-label="Ubah ${esc(r.n||'kue')}"><span class="rsth">${r.img&&imgSrc(r.img)?`<img src="${imgSrc(r.img)}" alt="">`:''}</span><span class="rstx"><b>${esc(r.n||'(tanpa nama)')}</b><small>${esc(r.kat||'Tanpa kategori')} · ${num(r.p)?rp(num(r.p)):'harga belum diisi'}</small><small>${on(r)?'✅ Tampil hari ini':num(r.p)?'⏸️ Stok hari ini kosong':'⏸️ Isi harga dulu'}</small></span></button><span class="rsqty"><button type="button" data-rsq="${i}" data-d="-1" aria-label="Kurangi">−</button><b>${r.tgl===td?num(r.q):0}</b><button type="button" data-rsq="${i}" data-d="1" aria-label="Tambah">+</button></span></div>`).join('')||'<p class="empty">Belum ada cake ready. Tekan "+ Tambah cake ready".</p>'}
+let RS_ED=-1,RS_IMG='';
+function rsOpen(i){const R=rsOwn(),r=i>=0?R.items[i]:{n:'',kat:(R.kats[0]||{}).n||'',p:'',q:1,tgl:rsToday(),ket:'',img:''};RS_ED=i;RS_IMG=r.img||'';
+  $('rsDT').textContent=i>=0?'Ubah cake ready':'Tambah cake ready';$('rsN').value=r.n||'';$('rsP').value=num(r.p)||'';$('rsQ').value=r.tgl===rsToday()?num(r.q):0;$('rsKet').value=r.ket||'';
+  $('rsK').innerHTML=(R.kats.some(k=>k.n===r.kat)||!r.kat?[]:[`<option value="${esc(r.kat)}">${esc(r.kat)} (dihapus)</option>`]).concat(R.kats.map(k=>`<option value="${esc(k.n)}">${esc(k.n)}</option>`)).join('');$('rsK').value=r.kat||'';
+  rsPv();$('rsDMsg').textContent='';$('rsDel').classList.toggle('hide',i<0);$('rsDlg').classList.remove('hide');setTimeout(()=>{if(i<0)$('rsN').focus()},50)}
+function rsPv(){$('rsPv').innerHTML=RS_IMG&&imgSrc(RS_IMG)?`<img src="${imgSrc(RS_IMG)}" alt="">`:'<i>📷</i>';$('rsPhL').textContent=RS_IMG?'Ganti foto':'Pilih foto'}
+const rsClose=()=>$('rsDlg').classList.add('hide');
+$('rsAdd').addEventListener('click',()=>{if(rsOwn().items.length>=30){notify('Maksimal 30 cake ready');return}rsOpen(-1)});
+$('rsX').addEventListener('click',rsClose);
+$('rsDlg').addEventListener('click',e=>{if(e.target.id==='rsDlg')rsClose()});
+$('rsUp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('rsDMsg').textContent='Mengunggah foto…';$('rsOk').disabled=true;try{const b=await shrink(f),as=await useCap('assets');RS_IMG=as?(await as.upload(b,{type:'image/jpeg'})).id:await upImg(b);rsPv();$('rsDMsg').textContent=''}catch(er){$('rsDMsg').textContent=upErr(er)}$('rsOk').disabled=false});
+$('rsOk').addEventListener('click',()=>{const n=$('rsN').value.trim(),p=num($('rsP').value)||0,q=Math.max(0,num($('rsQ').value)||0);
+  if(!RS_IMG){$('rsDMsg').textContent='Pilih foto kue dulu.';return}if(!n){$('rsDMsg').textContent='Isi nama kue.';$('rsN').focus();return}if(p<=0){$('rsDMsg').textContent='Isi harga kue.';$('rsP').focus();return}
+  const R=rsOwn(),o={n:n.slice(0,40),kat:$('rsK').value,p,q,tgl:rsToday(),ket:$('rsKet').value.trim().slice(0,200),img:RS_IMG};
+  if(RS_ED>=0)Object.assign(R.items[RS_ED],o);else R.items.unshift(Object.assign({id:'r'+Date.now().toString(36)},o));
+  rsClose();rsOwnRender();$('rsMsg').textContent='Tersimpan di daftar. Tekan "Simpan semua perubahan" agar tampil ke pelanggan.'});
+$('rsDel').addEventListener('click',()=>{if(RS_ED<0)return;const R=rsOwn();if(!confirm('Hapus '+(R.items[RS_ED].n||'kue ini')+'?'))return;R.items.splice(RS_ED,1);rsClose();rsOwnRender();$('rsMsg').textContent='Dihapus. Tekan "Simpan semua perubahan".'});
+$('rsList').addEventListener('click',e=>{const q=e.target.closest('[data-rsq]');if(q){const r=rsOwn().items[+q.dataset.rsq],td=rsToday();r.q=Math.max(0,(r.tgl===td?num(r.q):0)+(+q.dataset.d));r.tgl=td;rsOwnRender();$('rsMsg').textContent='Tekan "Simpan semua perubahan" agar stok terbaru tampil.';return}const ed=e.target.closest('[data-rsed]');if(ed)rsOpen(+ed.dataset.rsed)});
 /* ---------- menu bundling (owner) ---------- */
 function bdOwnRender(){if(!OWN.bundling)OWN.bundling=[];$('pmB').innerHTML=OWN.bundling.map((b,i)=>`<div class="bdrow"><span class="bdimg">${b.img&&imgSrc(b.img)?`<img src="${imgSrc(b.img)}" alt="">`:`<img src="${BUND_IMG}" alt="">`}</span><div class="bdf"><input data-bd="${i}" data-bf="n" maxlength="60" placeholder="Nama menu bundling, contoh: Paket Ultah Hemat" value="${esc(b.n||'')}" aria-label="Nama bundling"><input data-bd="${i}" data-bf="p" type="number" min="1000" step="1000" placeholder="Harga (Rp)" value="${num(b.p)||''}" aria-label="Harga bundling"><input data-bd="${i}" data-bf="ket" maxlength="200" placeholder="Isi paket, contoh: Kue 16 cm + lilin + balon" value="${esc(b.ket||'')}" aria-label="Isi paket"><div class="mini"><label class="btn ghost">🖼️ Foto<input type="file" accept="image/*" data-bdimg="${i}" style="display:none"></label>${b.img?`<button type="button" class="btn ghost" data-bdnoimg="${i}">Hapus foto</button>`:''}<label class="tpon"><input type="checkbox" data-bd="${i}" data-bf="on" ${b.on!==false?'checked':''}> Aktif</label><button type="button" class="btn ghost" data-bddel="${i}">Hapus</button></div></div></div>`).join('')||'<p class="empty">Belum ada menu bundling.</p>'}
 $('pmB').addEventListener('input',e=>{const d=e.target.dataset;if(d.bd==null)return;const b=OWN.bundling[+d.bd];if(d.bf==='on')b.on=e.target.checked;else if(d.bf==='p')b.p=num(e.target.value);else b[d.bf]=e.target.value});
@@ -2733,8 +2773,17 @@ function renderKats(){$('oKatList').innerHTML=ownKats().length?ownKats().map((k,
 function addKat(){const v=$('oKatNew').value.trim().slice(0,30);if(!v)return;if(ownKats().some(k=>k.toLowerCase()===v.toLowerCase())){$('oKatNew').value='';return}OWN.kategori.push(v);$('oKatNew').value='';renderKats();renderOwnPhotos()}
 function renderOwnPhotos(){
   OWN.photos=Array.isArray(OWN.photos)?OWN.photos:[];
-  $('oPhotos').innerHTML=OWN.photos.length?OWN.photos.map((p,i)=>`<div style="border:2px solid var(--line);border-radius:16px;padding:6px;display:grid;gap:6px"><img alt="" src="${imgSrc(p.id)||''}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--stage)"><input data-cap="${i}" value="${esc(p.n||'')}" placeholder="Nama produk" maxlength="40" style="min-height:44px;padding:8px 10px"><select data-kat="${i}" aria-label="Kategori" style="min-height:44px;padding:8px 10px">${['',...ownKats()].map(k=>`<option value="${esc(k)}"${k===(p.k||'')?' selected':''}>${k?esc(k):'Tanpa kategori'}</option>`).join('')}</select><textarea data-ket="${i}" rows="3" maxlength="300" placeholder="Keterangan (isi, rasa, ukuran, catatan…)" style="padding:8px 10px;font:inherit;font-size:14px;border:2px solid var(--line);border-radius:12px;resize:vertical">${esc(p.d||'')}</textarea><label style="display:grid;gap:4px;font-size:13px;font-weight:700">Harga satuan (merchandise / produk non-kue)<input data-pp="${i}" type="number" inputmode="numeric" min="0" step="1000" value="${num(p.p)||''}" placeholder="Kosongkan untuk kue" style="min-height:40px;padding:6px 8px;font-size:15px"></label><details><summary style="font-weight:800;font-size:14px;min-height:36px;cursor:pointer">Harga per ukuran</summary><div style="display:grid;gap:6px;margin-top:6px">${SIZES.map(z=>`<label style="display:grid;grid-template-columns:52px 1fr;align-items:center;gap:6px;font-size:13px;font-weight:700">${z.cm} cm<input data-ps="${i}" data-cm="${z.cm}" type="number" inputmode="numeric" min="0" step="1000" value="${num((p.ps||{})[z.cm])||''}" placeholder="${z.p?'Standar '+z.p.toLocaleString('id-ID'):'Tanya harga'}" style="min-height:40px;padding:6px 8px;font-size:15px"></label>`).join('')}</div></details><div class="rdyrow"><b>⚡ Ready hari ini</b><input data-rq="${i}" type="number" inputmode="numeric" min="0" placeholder="Jumlah (0 = tidak)" value="${p.ready&&p.ready.tgl===ymd(new Date())&&num(p.ready.q)?num(p.ready.q):''}"><select data-rc="${i}" aria-label="Cabang ready">${['',...(OWN.cabang||[])].map(c=>`<option value="${esc(c)}"${p.ready&&p.ready.cab===c?' selected':''}>${c?esc(c):'Semua cabang'}</option>`).join('')}</select></div><button type="button" class="del" data-rm="${i}" style="background:none;border:0;color:#d0213f;font-weight:800;min-height:40px;cursor:pointer">Hapus dari daftar</button></div>`).join(''):'<p class="empty" style="grid-column:1/-1">Belum ada foto.</p>';
+  const pr=p=>num(p.p)>0?rp(num(p.p)):Object.keys(p.ps||{}).length?'Harga khusus '+Object.keys(p.ps).length+' ukuran':'Harga standar';
+  $('oPhotos').innerHTML=OWN.photos.length?OWN.photos.map((p,i)=>`<div class="rsrow"><button type="button" class="rsed" data-kted="${i}" aria-label="Ubah ${esc(p.n||'produk')}"><span class="rsth">${imgSrc(p.id)?`<img src="${imgSrc(p.id)}" alt="" loading="lazy">`:''}</span><span class="rstx"><b>${esc(p.n||'(tanpa nama)')}</b><small>${esc(p.k||'Tanpa kategori')} · ${pr(p)}</small></span></button><span class="ktgo" aria-hidden="true">✏️</span></div>`).join(''):'<p class="empty">Belum ada cake katalog. Tekan "+ Tambah cake katalog".</p>';
 }
+let KT_ED=-1,KT_IMG='';
+function ktPv(){$('ktPv').innerHTML=KT_IMG&&imgSrc(KT_IMG)?`<img src="${imgSrc(KT_IMG)}" alt="">`:'<i>📷</i>';$('ktPhL').textContent=KT_IMG?'Ganti foto':'Pilih foto'}
+function ktOpen(i){const p=i>=0?OWN.photos[i]:{id:'',n:'',k:'',d:'',p:0,ps:{}};KT_ED=i;KT_IMG=p.id||'';
+  $('ktDT').textContent=i>=0?'Ubah cake katalog':'Tambah cake katalog';$('ktN').value=p.n||'';$('ktKet').value=p.d||'';$('ktP').value=num(p.p)||'';$('ktPW').open=num(p.p)>0;
+  $('ktK').innerHTML=['',...ownKats()].map(k=>`<option value="${esc(k)}">${k?esc(k):'Tanpa kategori'}</option>`).join('');$('ktK').value=ownKats().includes(p.k)?p.k:'';
+  $('ktSz').innerHTML=SIZES.map(z=>`<label><span>${z.cm} cm</span><input data-cm="${z.cm}" type="number" inputmode="numeric" min="0" step="1000" value="${num((p.ps||{})[z.cm])||''}" placeholder="${z.p?z.p.toLocaleString('id-ID'):'Tanya'}"></label>`).join('');
+  ktPv();$('ktDMsg').textContent='';$('ktDel').classList.toggle('hide',i<0);$('ktDlg').classList.remove('hide')}
+const ktClose=()=>$('ktDlg').classList.add('hide');
 function renderOwnImgs(){
   OWN.themeImg=OWN.themeImg||{};OWN.themeSmall=OWN.themeSmall||{};OWN.toyImg=OWN.toyImg||{};
   const card=(kind,id,name,fallback)=>{const v=OWN[kind][id],has=!!imgSrc(v);return `<div style="border:2px solid var(--line);border-radius:16px;padding:6px;display:grid;gap:6px;text-align:center">${has?`<img alt="" src="${imgSrc(v)}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--stage)">`:fallback}<b style="font-size:14px">${esc(name)}</b><label class="btn ghost" style="min-height:44px;font-size:14px;padding:8px;display:grid;place-items:center">${has?'Ganti foto':'Unggah foto'}<input type="file" accept="image/jpeg,image/png,image/webp" data-kind="${kind}" data-id="${id}" style="display:none"></label>${has?`<button type="button" data-rmk="${kind}" data-id="${id}" style="background:none;border:0;color:#c0392b;font-weight:800;min-height:40px;cursor:pointer">Pakai ilustrasi</button>`:''}</div>`};
@@ -2758,13 +2807,18 @@ for(const box of ['oThemeImg','oThemeSmall','oToyImg']){
 }
 const toData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
 function shrink(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,(window.claude?1200:900)/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);{const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height)}URL.revokeObjectURL(u);cv.toBlob(b=>b?res(b):rej(),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
-$('oUp').addEventListener('change',async e=>{
-  const files=[...e.target.files];e.target.value='';if(!files.length)return;
-  const as=await useCap('assets');
-  let ok=0;for(const [i,f] of files.entries()){$('oUpMsg').textContent=`Mengunggah ${i+1} dari ${files.length}…`;
-    try{const b=await shrink(f);const id=as?(await as.upload(b,{type:'image/jpeg'})).id:await upImg(b);OWN.photos.push({id,n:''});ok++;renderOwnPhotos()}catch(er){}}
-  $('oUpMsg').textContent=ok?`${ok} foto ditambahkan. Tekan "Simpan semua perubahan" agar tampil ke pelanggan.`:'Foto gagal diunggah. Coba lagi.';
-});
+$('oUp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('ktDMsg').textContent='Mengunggah foto…';$('ktOk').disabled=true;
+  try{const b=await shrink(f),as=await useCap('assets');KT_IMG=as?(await as.upload(b,{type:'image/jpeg'})).id:await upImg(b);ktPv();$('ktDMsg').textContent=''}catch(er){$('ktDMsg').textContent=typeof upErr==='function'?upErr(er):'Foto gagal diunggah. Coba lagi.'}$('ktOk').disabled=false});
+$('ktAdd').addEventListener('click',()=>ktOpen(-1));
+$('ktX').addEventListener('click',ktClose);
+$('ktDlg').addEventListener('click',e=>{if(e.target.id==='ktDlg')ktClose()});
+$('ktOk').addEventListener('click',()=>{if(!KT_IMG){$('ktDMsg').textContent='Pilih foto dulu.';return}const n=$('ktN').value.trim();if(!n){$('ktDMsg').textContent='Isi nama produk.';$('ktN').focus();return}
+  const ps={};for(const el of $('ktSz').querySelectorAll('input')){const v=num(el.value);if(v)ps[el.dataset.cm]=v}
+  const o={id:KT_IMG,n:n.slice(0,40),k:$('ktK').value,d:$('ktKet').value.trim().slice(0,300),p:num($('ktP').value)||0,ps};
+  if(KT_ED>=0)Object.assign(OWN.photos[KT_ED],o);else OWN.photos.push(o);
+  ktClose();renderOwnPhotos();$('oUpMsg').textContent='Tersimpan di daftar. Tekan "Simpan semua perubahan" agar tampil ke pelanggan.'});
+$('ktDel').addEventListener('click',()=>{if(KT_ED<0)return;if(!confirm('Hapus '+(OWN.photos[KT_ED].n||'produk ini')+' dari katalog?'))return;OWN.photos.splice(KT_ED,1);ktClose();renderOwnPhotos();$('oUpMsg').textContent='Dihapus dari daftar. Tekan "Simpan semua perubahan".'});
+$('oPhotos').addEventListener('click',e=>{const b=e.target.closest('[data-kted]');if(b)ktOpen(+b.dataset.kted)});
 $('oPhotos').addEventListener('input',e=>{const d=e.target.dataset;if(d.rq!=null||d.rc!=null){const p=OWN.photos[+(d.rq!=null?d.rq:d.rc)];p.ready=Object.assign({tgl:ymd(new Date()),q:0,cab:''},p.ready&&p.ready.tgl===ymd(new Date())?p.ready:{});if(d.rq!=null)p.ready.q=num(e.target.value)||0;else p.ready.cab=e.target.value;return}if(d.pp!=null){OWN.photos[+d.pp].p=num(e.target.value)||0;return}if(d.cap!=null)OWN.photos[+d.cap].n=e.target.value.slice(0,40);if(d.ket!=null)OWN.photos[+d.ket].d=e.target.value.slice(0,300);if(d.ps!=null){const p=OWN.photos[+d.ps];p.ps=p.ps||{};const v=num(e.target.value);if(v)p.ps[d.cm]=v;else delete p.ps[d.cm]}});
 $('oPhotos').addEventListener('change',e=>{const d=e.target.dataset;if(d.kat!=null)OWN.photos[+d.kat].k=e.target.value});
 $('oKatAdd').addEventListener('click',addKat);
@@ -3433,6 +3487,20 @@ body,#login{background:var(--bg)!important;background-image:none!important}
 <style id="noai-css">#chatFab,#chatBox,#csAi,.aioff{display:none!important}</style>
 <style id="v17-css">
 .rdyrow{display:none!important}
+.rslist{display:grid;gap:8px}
+.rsrow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:6px 8px;background:#fff}.rsrow.rsoff{opacity:.65}
+.rsed{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.rsth{flex:none;width:56px;height:56px;border-radius:10px;overflow:hidden;background:var(--stage)}.rsth img{width:100%;height:100%;object-fit:cover}
+.rstx{min-width:0;display:grid}.rstx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rstx small{font-size:12.5px;color:var(--soft)}
+.rsqty{flex:none;display:flex;align-items:center;gap:4px}.rsqty button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;font-weight:800;color:var(--berry2);cursor:pointer}.rsqty b{min-width:22px;text-align:center}
+.rskat{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}.rskat summary{cursor:pointer;font-weight:800}
+.rsbox{text-align:left;gap:10px;max-height:92vh;overflow:auto}.rsbox h3{text-align:center;margin:0}
+.rsph{display:flex;align-items:center;gap:12px}#rsPv,.rspv{width:76px;height:76px;border-radius:12px;overflow:hidden;background:var(--stage);display:grid;place-items:center;font-size:28px}#rsPv img,.rspv img{width:100%;height:100%;object-fit:cover}#rsPv i,.rspv i{font-style:normal}#ktPv{display:grid;place-items:center;font-size:28px;overflow:hidden;border-radius:12px;background:var(--stage)}
+.ktsz{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.ktsz label{display:grid;grid-template-columns:46px 1fr;align-items:center;gap:6px;font-size:13px;font-weight:700}.ktsz input{min-width:0;width:100%;min-height:42px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;font:inherit}.ktgo{flex:none;font-size:18px;padding:0 6px;opacity:.7}
+.rsbox textarea{width:100%}
+.rsbox .fl input,.rsbox .fl select,.rsbox .rsnum input{min-height:44px}
+.rsact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.rsact .btn{flex:1 1 90px}
+
 .rsnum{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.rsnum label{display:grid;gap:2px}.rsnum small{font-size:12px;font-weight:700;color:var(--soft)}.rsnum input{min-width:0;width:100%}
 .bdrow{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:start;padding-bottom:10px;border-bottom:1px dashed var(--line)}
 .bdimg img{width:96px;height:96px;object-fit:cover;border-radius:12px;background:var(--stage)}
