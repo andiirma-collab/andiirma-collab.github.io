@@ -559,16 +559,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <p id="rNote" style="margin:0 0 10px">Ringkasan dari pesanan yang masuk lewat aplikasi.</p>
       <div class="chips" id="rPer"></div>
       <div class="kpis" id="rKpi"></div>
-      <details class="rsec" open><summary><span>📊 Per status</span></summary><div class="bars" id="rStat"></div></details>
-      <details class="rsec"><summary><span>🏪 Per cabang / pengambilan</span></summary><div class="bars" id="rShip"></div></details>
-      <details class="rsec"><summary><span>📅 Per hari</span></summary><div class="bars" id="rDay"></div></details>
-      <details class="rsec"><summary><span>🎂 Produk katalog terlaris</span></summary><div class="bars" id="rProd"></div></details>
-      <details class="rsec"><summary><span>🎈 Tema topper terlaris</span></summary><div class="bars" id="rTema"></div></details>
-      <details class="rsec"><summary><span>📏 Ukuran kue terlaris</span></summary><div class="bars" id="rSize"></div></details>
-      <details class="rsec"><summary><span>💕 Pelanggan setia</span></summary><div class="bars" id="rCust"></div></details>
-      <details class="rsec"><summary><span>🎟️ Promo terpakai</span></summary><div class="bars" id="rPromo"></div></details>
-      <details class="rsec"><summary><span>📝 Survei pelanggan <small id="rSvN"></small></span></summary><div class="sub">Tahu Choco Fun 13 dari</div><div class="bars" id="rSv1"></div><div class="sub">Tahu aplikasi dari</div><div class="bars" id="rSv2"></div><div class="sub">Rencana acara</div><div class="bars" id="rSv3"></div><div class="sub">Alasan pesan di Choco Fun 13</div><div class="fbl" id="rSv4"></div></details>
-      <details class="rsec"><summary><span>💌 Kritik &amp; saran <small id="rFbN"></small></span></summary><div class="fbl" id="rFb"></div></details>
+      <details class="rsec" open><summary><span>Per status</span></summary><div class="bars" id="rStat"></div></details>
+      <details class="rsec"><summary><span>Per cabang / pengambilan</span></summary><div class="bars" id="rShip"></div></details>
+      <details class="rsec"><summary><span>Per hari</span></summary><div class="bars" id="rDay"></div></details>
+      <details class="rsec"><summary><span>Produk katalog terlaris</span></summary><div class="bars" id="rProd"></div></details>
+      <details class="rsec"><summary><span>Tema topper terlaris</span></summary><div class="bars" id="rTema"></div></details>
+      <details class="rsec"><summary><span>Ukuran kue terlaris</span></summary><div class="bars" id="rSize"></div></details>
+      <details class="rsec"><summary><span>Pelanggan setia</span></summary><div class="bars" id="rCust"></div></details>
+      <details class="rsec"><summary><span>Promo terpakai</span></summary><div class="bars" id="rPromo"></div></details>
+      <details class="rsec"><summary><span>Survei pelanggan <small id="rSvN"></small></span></summary><div class="sub">Tahu Choco Fun 13 dari</div><div class="bars" id="rSv1"></div><div class="sub">Tahu aplikasi dari</div><div class="bars" id="rSv2"></div><div class="sub">Rencana acara</div><div class="bars" id="rSv3"></div><div class="sub">Alasan pesan di Choco Fun 13</div><div class="fbl" id="rSv4"></div></details>
+      <details class="rsec"><summary><span>Kritik &amp; saran <small id="rFbN"></small></span></summary><div class="fbl" id="rFb"></div></details>
       <div class="mini"><button type="button" class="btn ghost" id="rCsv">Unduh laporan (Excel/CSV)</button><button type="button" class="btn ghost" id="rRefresh">Muat ulang</button></div>
     </div>
     <div class="step off" data-pane="promo">
@@ -669,16 +669,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="step off" data-pane="stok">
       <h3>Stok ready</h3>
       <p>Centang yang ready. Yang tidak dicentang tampil "Stok habis" atau disembunyikan di halaman pelanggan.</p>
-      <div class="sub">Warna krim</div>
+      <details class="skg"><summary>Warna krim <small id="skgC"></small></summary>
       <div class="cks" id="oColors"></div>
       <div class="addrow"><input id="aColN" maxlength="20" placeholder="Nama warna baru, misalnya: Sage"><input type="color" id="aColH" value="#b5c99a" aria-label="Pilih warna"><button type="button" class="btn" id="aColB">Tambah</button></div>
-      <label class="ck" style="margin-top:10px;display:inline-flex"><input type="checkbox" id="oCustom"> Izinkan pelanggan memilih warna lain (bebas)</label>
+      <label class="ck" style="margin-top:10px;display:inline-flex"><input type="checkbox" id="oCustom"> Izinkan pelanggan memilih warna lain (bebas)</label></details>
       <div class="sub hide">Mainan</div>
       <div class="cks hide" id="oToys"></div>
       <div class="addrow hide"><input id="aToyN" maxlength="30" placeholder="Nama mainan baru, misalnya: Kuda poni"><button type="button" class="btn" id="aToyB">Tambah</button></div>
-      <div class="sub">Tema topper</div>
-      <div class="cks" id="oThemes"></div>
-      <details style="margin:10px 0"><summary style="font-weight:800;min-height:40px;cursor:pointer">✏️ Ubah nama mainan &amp; tema</summary><p style="margin:6px 0;font-size:14px;color:var(--soft)">Ganti nama yang tampil ke pelanggan, lalu tekan Simpan semua perubahan. Kosongkan untuk kembali ke nama awal.</p><div id="oRen" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div></details>
+      <details class="skg"><summary>Tema topper <small id="skgT"></small></summary>
+      <div class="cks" id="oThemes"></div></details>
+      <details class="skg"><summary>Ubah nama tema</summary><p style="margin:6px 0;font-size:14px;color:var(--soft)">Ganti nama yang tampil ke pelanggan, lalu tekan Simpan semua perubahan. Kosongkan untuk kembali ke nama awal.</p><div id="oRen" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div></details>
       <div class="addrow"><input id="aThN" maxlength="30" placeholder="Nama tema baru, misalnya: Frozen"><input type="color" id="aThH" value="#ec407a" aria-label="Warna tema"><button type="button" class="btn" id="aThB">Tambah</button></div>
       <p class="err" id="aMsg" style="color:var(--berry2)"></p>
     </div>
@@ -2005,7 +2005,7 @@ setInterval(()=>{if(API&&(store.get('kue-user')||{}).phone&&!$('app').classList.
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!window.claude){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 
 /* kurir: owner form + tampilan pelanggan */
-function kurirForm(o){const[k,h]=String(o.kurir||'').split('|');return `<details class="okurir"${o.kurir?'':''}><summary>🛵 Kurir &amp; lacak pengiriman${k?` · <b>${esc(k)}</b>`:''}</summary><div class="okf"><input data-kn="${esc(o.kode)}" maxlength="40" placeholder="Nama kurir" value="${esc(k||'')}" aria-label="Nama kurir"><input data-kh="${esc(o.kode)}" maxlength="16" inputmode="tel" placeholder="No. HP kurir" value="${esc(h||'')}" aria-label="Nomor HP kurir"><input data-kl="${esc(o.kode)}" maxlength="300" placeholder="Link lacak GoSend/Grab (https://…)" value="${esc(o.lacak||'')}" aria-label="Link lacak"><label class="tpon"><input type="checkbox" data-kk="${esc(o.kode)}" ${o.status===STATUSES[3]?'':'checked'}> Ubah status ke dikirim</label><button type="button" class="btn" data-ksave="${esc(o.kode)}">Simpan kurir</button></div></details>`}
+function kurirForm(o){const[k,h]=String(o.kurir||'').split('|');return `<details class="okurir"${o.kurir?'':''}><summary>Kurir &amp; lacak pengiriman${k?` · <b>${esc(k)}</b>`:''}</summary><div class="okf"><input data-kn="${esc(o.kode)}" maxlength="40" placeholder="Nama kurir" value="${esc(k||'')}" aria-label="Nama kurir"><input data-kh="${esc(o.kode)}" maxlength="16" inputmode="tel" placeholder="No. HP kurir" value="${esc(h||'')}" aria-label="Nomor HP kurir"><input data-kl="${esc(o.kode)}" maxlength="300" placeholder="Link lacak GoSend/Grab (https://…)" value="${esc(o.lacak||'')}" aria-label="Link lacak"><label class="tpon"><input type="checkbox" data-kk="${esc(o.kode)}" ${o.status===STATUSES[3]?'':'checked'}> Ubah status ke dikirim</label><button type="button" class="btn" data-ksave="${esc(o.kode)}">Simpan kurir</button></div></details>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ksave]');if(!b)return;const k=b.dataset.ksave,q=a=>document.querySelector(`[${a}="${CSS.escape(k)}"]`);
   b.disabled=true;try{await api({action:'kurir',key:OWNKEY,kode:k,nama:q('data-kn').value,hpk:q('data-kh').value,lacak:q('data-kl').value.trim(),kirim:q('data-kk').checked});notify('Data kurir tersimpan');loadOwnerOrders()}catch(er){notify(er&&er.msg?er.msg:er&&er.code==='aksi'?'Perbarui Code.gs dulu':'Gagal menyimpan kurir')}finally{b.disabled=false}});
 function kurirDecorate(list){for(const card of $('trkList').querySelectorAll('.ord')){const kode=(card.querySelector('b')||{}).textContent;const o=list.find(x=>x.kode===kode);if(!o)continue;
@@ -2065,7 +2065,7 @@ const ATUR_IC={'Slide promo':'🖼️','Pemberitahuan':'📢','Voucher':'🎟️
 for(const st of document.querySelectorAll('#owner .step[data-pane="atur"],#owner .step[data-pane="promo"]')){const h=st.querySelector(':scope>h3');if(!h||st.dataset.acc)continue;st.dataset.acc='1';st.classList.add('oacc');
   const body=document.createElement('div');body.className='oaccb';while(h.nextSibling)body.appendChild(h.nextSibling);st.appendChild(body);
   const t=h.textContent.trim(),ic=Object.entries(ATUR_IC).find(([k])=>t.startsWith(k));const p0=body.querySelector('p');
-  h.innerHTML=`<span>${ic?ic[1]+' ':''}${esc(t)}</span><i aria-hidden="true">▾</i>`;h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded','false');
+  h.innerHTML=`<span>${esc(t)}</span><i aria-hidden="true">▾</i>`;h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded','false');
   const tg=()=>{const on=!st.classList.contains('open');st.classList.toggle('open',on);h.setAttribute('aria-expanded',on)};h.addEventListener('click',tg);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})}
 $('cPager').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b||b.disabled)return;CPAGE+=+b.dataset.cp;renderCust();$('cList').scrollIntoView({block:'start'})});
 $('cSearch').addEventListener('input',()=>{CPAGE=0},true);
@@ -2587,7 +2587,7 @@ function renderOwnerOrders(){
     <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:var(--berry2)">${esc(o.hp)}</b><button type="button" class="btn ghost ochatbtn" data-ochat="${esc(o.hp)}" data-onama="${esc(o.nama||'')}">💬 Chat</button></span>
     <small>${esc(o.kode)} · masuk ${esc(fmtW(o.waktu))}${o.ambil?' · '+esc(o.ambil):''}</small><small>Total ${rp(+o.total||0)}${o.voucher?' · voucher '+esc(o.voucher):''}${o.hadiah?' · hadiah member':''}${o.ref?' · diajak '+esc(o.ref):''}${o.kredit?' · saldo '+rp(+o.kredit):''}</small>
     ${o.status!==BATAL?`<div class="obayar"><span class="bst ${o.bayar==='Lunas'?'ok':o.bayar==='Ditolak'?'no':(o.bayar||o.bukti)?'wait':''}">${esc(o.bayar==='Lunas'?'Lunas ✅':o.bayar==='Ditolak'?'Bukti ditolak':(o.bayar||o.bukti)?'Bukti transfer baru — cek':'Belum bayar')}</span>${o.bukti?`<button type="button" data-lihat="${esc(o.kode)}">Lihat bukti</button>`:''}${o.bayar!=='Lunas'?`<button type="button" data-lunas="${esc(o.kode)}">Tandai lunas</button>`:`<button type="button" data-batallunas="${esc(o.kode)}">Batalkan lunas</button>`}${o.bukti&&o.bayar!=='Lunas'&&o.bayar!=='Ditolak'?`<button type="button" data-tolak="${esc(o.kode)}">Tolak</button>`:''}</div><div class="obukti" data-bk="${esc(o.kode)}"></div>`:''}
-    ${o.oleh?`<small class="oleh">👤 Terakhir: ${esc(o.oleh)}</small>`:''}${o.online&&o.bayar!=='Lunas'?`<small class="oleh">💳 Pelanggan memulai pembayaran online</small>`:''}<div class="mini" style="margin:4px 0"><button type="button" class="btn ghost" data-struk="${esc(o.kode)}">🖨️ Cetak struk</button></div>${/antar/i.test(o.ambil||'')&&(o.status===STATUSES[2]||o.status===STATUSES[3])?kurirForm(o):''}${ownHasil(o)}<details><summary style="font-weight:800;min-height:36px;cursor:pointer">Rincian pesanan</summary><pre style="white-space:pre-wrap;font:13px/1.45 Nunito,sans-serif;background:var(--stage);padding:10px;border-radius:10px">${esc(o.rincian||'')}</pre></details>
+    ${o.oleh?`<small class="oleh">👤 Terakhir: ${esc(o.oleh)}</small>`:''}${o.online&&o.bayar!=='Lunas'?`<small class="oleh">💳 Pelanggan memulai pembayaran online</small>`:''}<div class="mini" style="margin:4px 0"><button type="button" class="btn ghost" data-struk="${esc(o.kode)}">🖨️ Cetak struk</button></div>${/antar/i.test(o.ambil||'')&&o.status===STATUSES[3]?kurirForm(o):''}${ownHasil(o)}<details><summary style="font-weight:800;min-height:36px;cursor:pointer">Rincian pesanan</summary><pre style="white-space:pre-wrap;font:13px/1.45 Nunito,sans-serif;background:var(--stage);padding:10px;border-radius:10px">${esc(o.rincian||'')}</pre></details>
     ${(()=>{const i=STATUSES.indexOf(o.status),nx=i>=0&&i<=1?STATUSES[2]:i>=2&&i<STATUSES.length-1?STATUSES[i+1]:'';return `<div class="onext">${nx===STATUSES[2]&&o.bayar!=='Lunas'?`<button type="button" class="btn" disabled title="Tandai lunas dulu">🔒 Tandai lunas dulu untuk diproses</button>`:nx?`<button type="button" class="btn" data-next="${esc(o.kode)}" data-st="${esc(nx)}">Ubah ke: ${esc(nx===STATUSES[3]?(/antar/i.test(o.ambil||'')?'Dikirim':'Siap diambil'):(t=>t.charAt(0).toUpperCase()+t.slice(1))(nx.replace('Pesanan ','')))} →</button>`:`<span class="odone">${o.status===BATAL?'Pesanan dibatalkan':'Pesanan sudah selesai ✅'}</span>`}${o.status!==BATAL&&o.status!==STATUSES[4]?`<button type="button" class="obatal" data-batal="${esc(o.kode)}">Batalkan pesanan</button>`:''}</div>`})()}</article>`).join('')||'<p class="empty">Tidak ada pesanan.</p>';
 }
 async function loadOwnerOrders(){
@@ -3059,6 +3059,7 @@ function renderOwnPhotos(){
   $('oPhotos').innerHTML=OWN.photos.length?OWN.photos.map((p,i)=>!ktOk(p)?'':`<div class="rsrow"><button type="button" class="rsed" data-kted="${i}" aria-label="Ubah ${esc(p.n||'produk')}"><span class="rsth">${imgSrc(p.id)?`<img src="${imgSrc(p.id)}" alt="" loading="lazy">`:''}</span><span class="rstx"><b>${esc(p.n||'(tanpa nama)')}</b><small>${esc(p.k||'Tanpa kategori')} · ${pr(p)}</small></span></button><span class="ktgo" role="button" aria-label="Ubah">✏️</span></div>`).join(''):'<p class="empty">Belum ada cake katalog. Tekan "+ Tambah cake katalog".</p>';
 }
 let KT_ED=-1,KT_IMG='';var KT_CAT='Semua',RS_CAT='Semua';
+setInterval(()=>{try{const c=n=>{const e=$(n);return e?e.querySelectorAll('input[type=checkbox]').length:0},k=n=>{const e=$(n);return e?e.querySelectorAll('input[type=checkbox]:checked').length:0};if($('skgC'))$('skgC').textContent=k('oColors')+'/'+c('oColors')+' ready';if($('skgT'))$('skgT').textContent=k('oThemes')+'/'+c('oThemes')+' ready'}catch(e){}},1000);
 $('ktCats').addEventListener('click',e=>{const b=e.target.closest('[data-ktc]');if(!b)return;KT_CAT=b.dataset.ktc;renderOwnPhotos()});
 function ktPv(){$('ktPv').innerHTML=KT_IMG&&imgSrc(KT_IMG)?`<img src="${imgSrc(KT_IMG)}" alt="">`:'<i>📷</i>';$('ktPhL').textContent=KT_IMG?'Ganti foto':'Pilih foto'}
 function ktOpen(i){const p=i>=0?OWN.photos[i]:{id:'',n:'',k:'',d:'',p:0,ps:{}};KT_ED=i;KT_IMG=p.id||'';
@@ -3951,6 +3952,13 @@ body.hasord .krjbar{bottom:calc(150px + env(safe-area-inset-bottom))}body.hasord
 #owner [data-pane=stok] .cks .ck{display:flex!important;align-items:center;gap:10px;min-height:46px;padding:6px 12px!important;margin:0!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important;font-weight:400!important;box-shadow:none!important}
 #owner [data-pane=stok] .cks .ck:last-child{border-bottom:0!important}#owner [data-pane=stok] .cks .ck i{width:18px;height:18px;border-radius:50%;flex:none}#owner [data-pane=stok] .cks .ck .xdel{margin-left:auto}
 #owner [data-pane=stok] .sub{font-weight:700;margin:14px 0 6px}#owner [data-pane=stok] h3+p{font-size:14px;color:var(--soft)}
+/* stok owner: kelompok buka-tutup */
+#owner .skg{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#fff;overflow:hidden}
+#owner .skg>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:50px;padding:0 14px;font-weight:600;cursor:pointer}
+#owner .skg>summary::-webkit-details-marker{display:none}#owner .skg>summary::after{content:'▾';margin-left:auto;color:var(--soft);transition:transform .2s}#owner .skg[open]>summary::after{transform:rotate(180deg)}
+#owner .skg>summary small{color:var(--soft);font-weight:400}#owner .skg>:not(summary){margin:0 12px 12px!important}
+#owner [data-pane=stok] .skg .cks{border-radius:10px}
+#owner .rsec>summary span{font-weight:600}
 /* gaya aplikasi: katalog, voucher, riwayat */
 #fGrid .fsec{font-family:inherit!important;letter-spacing:0;grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 0;font-size:20px;font-weight:900;color:var(--ink)}#fGrid .fsec small{font-size:13px;font-weight:700;color:var(--soft)}#fGrid .fsec[hidden]{display:none}
 #fGrid:not(.flist) button{position:relative;border:0!important;box-shadow:none!important;background:none!important;padding:0 0 6px!important;text-align:left!important;align-items:stretch!important;transform:none!important}
