@@ -125,7 +125,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{height:44vh;height:44dvh}.tot b{font-size:20px}}
 </style>
 <section id="app" class="hide">
-  <header class="top"><img class="tlogo" id="tLogo" alt=""><h2>Choco Fun 13</h2><small id="who"></small><button id="myBtn" type="button" class="hide">Pesanan saya<span id="myBadge" class="badge hide"></span></button><button id="ntBtn" type="button" class="shbtn hide" aria-label="Notifikasi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge hide" id="ntBadge"></span></button><button id="fbBtn" type="button" class="shbtn" aria-label="Kritik dan saran"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.2c-.9-1.2-3-1-3 .8 0 1.4 3 3.2 3 3.2s3-1.8 3-3.2c0-1.8-2.1-2-3-.8z"/></svg><span>Saran</span></button><button id="shareBtn" type="button" class="shbtn" aria-label="Bagikan aplikasi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Bagikan</span></button><button id="logout" type="button" aria-label="Keluar"><svg class="loico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg><span class="lotx">Keluar</span></button></header>
+  <header class="top"><img class="tlogo" id="tLogo" alt=""><h2>Choco Fun 13</h2><small id="who"></small><button id="myBtn" type="button" class="hide" aria-label="Pesanan saya"><svg class="myico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="mytx">Pesanan saya</span><span id="myBadge" class="badge hide"></span></button><button id="ntBtn" type="button" class="shbtn hide" aria-label="Notifikasi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge hide" id="ntBadge"></span></button><button id="fbBtn" type="button" class="shbtn" aria-label="Kritik dan saran"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.2c-.9-1.2-3-1-3 .8 0 1.4 3 3.2 3 3.2s3-1.8 3-3.2c0-1.8-2.1-2-3-.8z"/></svg><span>Saran</span></button><button id="shareBtn" type="button" class="shbtn" aria-label="Bagikan aplikasi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Bagikan</span></button><button id="logout" type="button" aria-label="Keluar"><svg class="loico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg><span class="lotx">Keluar</span></button></header>
   <div class="hey" id="hey"><span>Hay, <b id="heyName"></b> 👋</span><span class="halal hide" data-halal><i>✓</i>Halal<small></small></span><button type="button" class="poinchip hide" id="poinChip" aria-label="Lihat poin"><i>⭐</i><b id="poinN">0</b> poin<small id="poinRp"></small></button></div>
   <div class="backbar hide" id="backBar"><button type="button" id="backBtn" aria-label="Kembali ke Home">‹ Kembali</button><b id="backT"></b></div>
   <section id="homeMode" class="hide">
@@ -247,6 +247,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <h2>Katalog Choco Fun 13</h2>
       <p>Pilih kategori, lalu ketuk produk yang kamu suka untuk memesan.</p>
       <div class="chips" id="fCats"></div>
+      <div class="vtog" role="group" aria-label="Tampilan katalog"><button type="button" data-vw="grid" aria-pressed="true" aria-label="Tampilan susun">▦ Susun</button><button type="button" data-vw="list" aria-pressed="false" aria-label="Tampilan list">☰ List</button></div>
       <div id="galBox" class="hide"></div>
       <div class="fgrid" id="fGrid"></div>
     </div>
@@ -1268,11 +1269,12 @@ const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 function slotsFor(v,day){const [o,t]=hoursOf(v),out=[];for(let x=o;x<=t;x+=30)out.push(x);return day===addDays(0)?out.filter(x=>x>=nowM()+60):out}
 var READY_NOW=false;
 function minDay(){if(READY_NOW&&SHIPS.some(v=>slotsFor(v,addDays(0)).length))return addDays(0);const n=nowM(),todayOk=n>=JP.m&&n<JP.b&&SHIPS.some(v=>slotsFor(v,addDays(0)).length);return addDays(todayOk?0:1)}
-function fillJam(dId,sId,jId,nId){const dEl=$(dId),mn=minDay();dEl.min=mn;if(!dEl.value||dEl.value<mn)dEl.value=dEl.value&&dEl.value<mn?mn:(mn===addDays(0)?addDays(1):mn);
+function fillJam(dId,sId,jId,nId){const dEl=$(dId),mn=minDay();dEl.min=mn;if(!dEl.value||dEl.value<mn)dEl.value=dEl.value&&dEl.value<mn?mn:(mn===addDays(0)&&!(READY_NOW&&dId==='pDate')?addDays(1):mn);
   const keep=$(jId).value,sl=slotsFor($(sId).value,dEl.value),[o,t]=hoursOf($(sId).value);
   $(jId).innerHTML=sl.length?sl.map(x=>`<option value="${fHM(x)}">${fHM(x)}</option>`).join(''):'<option value="">Tidak ada jam tersisa, pilih tanggal lain</option>';
   if(keep&&sl.some(x=>fHM(x)===keep))$(jId).value=keep;
   const al=alamatOf($(sId).value);
+  if(READY_NOW&&nId==='pJamNote'){const dl=shipKey($(sId).value)==='Diantar';$(nId).textContent=(al&&!dl?`Alamat: ${al}. `:'')+`Kue ready siap ${dl?'diantar dari outlet '+DELIV_CAB:'diambil di outlet '+shipKey($(sId).value)} hari ini, pukul ${fHM(o)}–${fHM(t)}. Pilih jam ${dl?'antar':'ambil'} yang kamu mau.`;return}
   $(nId).textContent=(al?`Alamat: ${al}. `:'')+`Jam ambil ${shipKey($(sId).value)==='Diantar'?'antar':'di cabang '+shipKey($(sId).value)}: ${fHM(o)}–${fHM(t)}. Disarankan pesan sehari sebelumnya. Ambil hari ini hanya bisa dipesan pukul ${fHM(JP.m)}–${fHM(JP.b)}; di luar jam itu, pengambilan paling cepat besok.`}
 function jamCheck(dId,sId,jId,nId){const d0=$(dId).value,j0=$(jId).value;fillJam(dId,sId,jId,nId);
   if(!d0)return 'Pilih tanggal ambil.';
@@ -1296,15 +1298,16 @@ const CABV=SHIPS.filter(v=>!/^Diantar/.test(v)),DELV=SHIPS.find(v=>/^Diantar/.te
 const DELIV_CAB=String((Array.isArray(CFG.cabang)?CFG.cabang:[]).find(c=>/borong/i.test(c))||CFG.antarDari||(CFG.cabang||[])[0]||'Borong');
 const anyOpen=()=>CABV.length?CABV.some(isOpen):isOpen(DELV);
 const shopOpen=v=>READY_NOW?readyOpen():/^Diantar/.test(v)?anyOpen():isOpen(v);
+const shipCabs=id=>{if(id==='pShip'&&READY_NOW){const b=CABV.filter(c=>shipKey(c)===DELIV_CAB);if(b.length)return b}return CABV};
 function shipUI(id){const sel=$(id),lb=sel.closest('label'),host=lb.closest('.row2')||lb;lb.classList.add('hide');
   let box=$(id+'UI');if(!box){box=document.createElement('div');box.id=id+'UI';box.className='shipui';host.after(box)}
   const v=sel.value,del=/^Diantar/.test(v);
-  box.innerHTML=`<span class="shl">Cara ambil pesanan</span><div class="shseg">${CABV.length?`<button type="button" data-sv="tk" aria-pressed="${!del}">🛍️ Takeaway<small>Ambil di cabang</small></button>`:''}${DELV?`<button type="button" data-sv="dl" aria-pressed="${del}">🛵 Delivery<small>Diantar dari outlet ${esc(DELIV_CAB)}</small></button>`:''}</div>
-  ${!del&&CABV.length?`<div class="cablist">${CABV.map(c=>{const [o,t]=hoursOf(c),al=alamatOf(c),op=isOpen(c);return `<div class="cabw"><button type="button" class="cab" data-sc="${esc(c)}" aria-pressed="${c===v}"><b>${esc(shipKey(c))}</b>${al?`<small>${esc(al)}</small>`:''}<span class="${op?'op':'cl'}">${op?'● Buka':'● Tutup'} · ${fHM(o)}–${fHM(t)}</span></button><a class="cabmap" href="${esc(mapsOf(c))}" target="_blank" rel="noopener">📍 Petunjuk arah</a></div>`}).join('')}</div>`:''}`}
+  box.innerHTML=`<span class="shl">Cara ambil pesanan</span><div class="shseg">${CABV.length?`<button type="button" data-sv="tk" aria-pressed="${!del}">🛍️ Takeaway<small>${id==='pShip'&&READY_NOW?'Ambil di outlet '+esc(DELIV_CAB):'Ambil di cabang'}</small></button>`:''}${DELV?`<button type="button" data-sv="dl" aria-pressed="${del}">🛵 Delivery<small>Diantar dari outlet ${esc(DELIV_CAB)}</small></button>`:''}</div>
+  ${!del&&CABV.length?`<div class="cablist">${shipCabs(id).map(c=>{const [o,t]=hoursOf(c),al=alamatOf(c),op=isOpen(c);return `<div class="cabw"><button type="button" class="cab" data-sc="${esc(c)}" aria-pressed="${c===v}"><b>${esc(shipKey(c))}</b>${al?`<small>${esc(al)}</small>`:''}<span class="${op?'op':'cl'}">${op?'● Buka':'● Tutup'} · ${fHM(o)}–${fHM(t)}</span></button><a class="cabmap" href="${esc(mapsOf(c))}" target="_blank" rel="noopener">📍 Petunjuk arah</a></div>`}).join('')}</div>`:''}`}
 function shipSet(id,v){const sel=$(id);if(!v||sel.value===v){shipUI(id);return}sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}));shipUI(id)}
 for(const id of ['ship','pShip']){$(id).addEventListener('change',()=>shipUI(id));setTimeout(()=>shipUI(id),0)}
 document.addEventListener('click',e=>{const b=e.target.closest('.shipui button');if(!b)return;const id=b.closest('.shipui').id.replace(/UI$/,'');
-  if(b.dataset.sv==='dl')shipSet(id,DELV);else if(b.dataset.sv==='tk'){const cur=$(id).value;shipSet(id,/^Diantar/.test(cur)?(CABV.find(isOpen)||CABV[0]):cur)}else if(b.dataset.sc)shipSet(id,b.dataset.sc)});
+  if(b.dataset.sv==='dl')shipSet(id,DELV);else if(b.dataset.sv==='tk'){const cur=$(id).value,L=shipCabs(id);shipSet(id,/^Diantar/.test(cur)||!L.includes(cur)?(L.find(isOpen)||L[0]):cur)}else if(b.dataset.sc)shipSet(id,b.dataset.sc)});
 setInterval(()=>{for(const id of ['ship','pShip'])if($(id+'UI'))shipUI(id)},60000);
 const READY_TUTUP=v=>`Maaf, toko sudah tutup. Cake ready stok hanya bisa dipesan pukul ${fHM(RJ.o)}–${fHM(RJ.t)} di semua outlet. Kamu tetap bisa pesan kue dari katalog untuk besok.`;
 function readyWarn(){const w=$('pReadyW');if(!w)return;const show=READY_NOW&&!shopOpen($('pShip').value);w.textContent=show?READY_TUTUP($('pShip').value):'';w.classList.toggle('hide',!show)}
@@ -2217,6 +2220,7 @@ $('q').addEventListener('input',applySearch);
 $('mHome').addEventListener('click',()=>setMode('home'));$('mHias').addEventListener('click',()=>{setMode('hias');applySearch()});$('mFoto').addEventListener('click',()=>{setMode('foto');applySearch()});
 $('fCats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fCat=b.dataset.k;for(const x of $('fCats').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);applySearch()});
 renderCats();renderPhotos();
+{const vw=v=>{$('fGrid').classList.toggle('flist',v==='list');for(const b of document.querySelectorAll('.vtog button'))b.setAttribute('aria-pressed',b.dataset.vw===v);try{localStorage.setItem('kue-vw',v)}catch(e){}};let v0='grid';try{v0=localStorage.getItem('kue-vw')||'grid'}catch(e){}vw(v0);document.querySelector('.vtog').addEventListener('click',e=>{const b=e.target.closest('[data-vw]');if(b)vw(b.dataset.vw)})}
 
 /* ---------- server pesanan (Google Apps Script) ---------- */
 const API=(typeof CFG.api==='string'&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(CFG.api))?CFG.api:'';
@@ -3571,6 +3575,20 @@ body,#login{background:var(--bg)!important;background-image:none!important}
 [data-pane="atur"].step.oacc:not(.off),[data-pane="promo"].step.oacc:not(.off){margin-bottom:8px}
 .rdyx{display:none!important}
 </style>
+<style id="v18-css">
+.vtog{display:flex;justify-content:flex-end;gap:6px;margin:4px 0 10px}.vtog button{min-height:38px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;font-weight:800;color:var(--soft);cursor:pointer}.vtog button[aria-pressed=true]{background:var(--berry2);border-color:var(--berry2);color:#fff}
+#fGrid.flist{grid-template-columns:1fr!important;gap:8px}
+#fGrid.flist button{display:grid!important;grid-template-columns:96px 1fr;grid-auto-rows:min-content;column-gap:12px;row-gap:2px;align-items:start;text-align:left;padding:8px;border-radius:16px}
+#fGrid.flist img{grid-row:1/span 6;width:96px;height:96px;aspect-ratio:1;border-radius:12px}
+#fGrid.flist span{margin:2px 0 0!important;font-size:16px}#fGrid.flist small{justify-self:start;margin:0}#fGrid.flist .pdesc{text-align:left;padding:0;-webkit-line-clamp:2}#fGrid.flist .price{align-self:start!important;justify-self:start}
+.amenu button>i{display:none!important}
+#myBtn{display:inline-flex;align-items:center;gap:6px}#myBtn.hide{display:none}
+.hey{flex-wrap:nowrap}.hey>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.poinchip{border:0!important;background:none!important;padding:0!important;min-height:36px!important;border-radius:0!important;margin-left:auto;flex:none;font-size:15px!important;white-space:nowrap}.poinchip b{font-size:17px!important}
+@media(max-width:600px){.top{gap:6px!important;padding-left:10px!important;padding-right:10px!important}.top h2{font-size:18px!important;white-space:nowrap;min-width:0}.top .tlogo{max-height:40px}#myBtn,.top .shbtn,#logout{width:38px!important;height:38px!important;min-height:38px!important;min-width:38px!important;padding:0!important;justify-content:center;flex:none}#myBtn .mytx{display:none}#myBtn{padding:8px 10px}.poinchip small{display:none}.hey{font-size:16px}}
+@media(min-width:601px){#myBtn .myico{display:none}}
+</style>
+
 <style>#cList{gap:6px!important}#cList .cu{padding:8px 12px!important;display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:0}#cList .cuh{display:contents}#cList .cu .cuh b{grid-column:1}#cList .cu .cuh .btn,#cList .cu .cuh .del{grid-column:2;grid-row:1/span 3;align-self:center;min-height:36px}#cList .cu>a{grid-column:1;font-size:14px}#cList .cu .meta{grid-column:1;font-size:12px}#cList .cu .det{grid-column:1/-1}
 .cpager{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}.cpager span{font-weight:800;color:var(--soft)}.cpager .btn{min-height:42px}</style>
 </body>
