@@ -75,7 +75,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <p style="margin:0;text-align:center">Masukkan nama dan nomor HP untuk mulai memesan.</p>
       <label><span>Nama</span><input id="inName" autocomplete="name" placeholder="Contoh: Ibu Rina" required></label>
       <label><span>Nomor HP / WhatsApp</span><input id="inPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" required></label>
-      <div id="ownPwRow" class="hide" style="display:grid;gap:8px"><label><span>Kata sandi pemilik</span><input id="ownPw" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="current-password"></label><button type="button" class="btn ghost" id="ownGo">Masuk sebagai pemilik</button></div>
+      <div id="ownPwRow" class="hide" style="display:grid;gap:8px"><label><span id="ownPwL">Kata sandi pemilik</span><input id="ownPw" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="current-password"></label><button type="button" class="btn ghost" id="ownGo">Masuk sebagai pemilik</button></div>
       <p class="err" id="lgErr"></p>
       <button class="btn" type="submit">Masuk</button>
     </form>
@@ -789,9 +789,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     </div>
     <div class="step off srvonly ownonly" data-pane="atur">
       <h3>Akun karyawan</h3>
-      <p>Buat akun untuk karyawan. Mereka masuk lewat <b>Masuk sebagai pemilik</b> dengan kata sandi masing-masing. <b>Admin</b>: semua kecuali kata sandi &amp; akun karyawan. <b>Kasir</b>: pesanan, pembayaran, chat, pelanggan, kurir. <b>Produksi</b>: pesanan &amp; jadwal produksi.</p>
+      <p>Buat akun untuk karyawan. Karyawan login dengan <b>nama dan nomor HP</b> yang didaftarkan di sini, lalu kolom kata sandi otomatis muncul. <b>Admin</b>: semua kecuali kata sandi &amp; akun karyawan. <b>Kasir</b>: pesanan, pembayaran, chat, pelanggan, kurir. <b>Produksi</b>: pesanan &amp; jadwal produksi.</p>
       <div id="stList" style="display:grid;gap:8px"></div>
-      <div class="stform"><input id="stNama" maxlength="40" placeholder="Nama karyawan" aria-label="Nama karyawan"><select id="stPeran" aria-label="Peran"><option value="kasir">Kasir</option><option value="produksi">Produksi</option><option value="admin">Admin</option></select><input id="stPw" type="password" maxlength="40" placeholder="Kata sandi (min. 6)" aria-label="Kata sandi karyawan" autocomplete="new-password"><button type="button" class="btn" id="stAdd">+ Tambah akun</button></div>
+      <div class="stform"><input id="stNama" maxlength="40" placeholder="Nama karyawan" aria-label="Nama karyawan"><input id="stHp" type="tel" inputmode="tel" maxlength="16" placeholder="No. HP karyawan" aria-label="Nomor HP karyawan"><select id="stPeran" aria-label="Peran"><option value="kasir">Kasir</option><option value="produksi">Produksi</option><option value="admin">Admin</option></select><input id="stPw" type="password" maxlength="40" placeholder="Kata sandi (min. 6)" aria-label="Kata sandi karyawan" autocomplete="new-password"><button type="button" class="btn" id="stAdd">+ Tambah akun</button></div>
       <p class="err" id="stMsg" style="color:var(--berry2)"></p>
     </div>
     <div class="step off srvonly ownonly" data-pane="atur">
@@ -1636,8 +1636,16 @@ function enter(u){$('login').classList.add('hide');$('app').classList.remove('hi
 const isOwnerIn=()=>$('inName').value.trim().toLowerCase()===OWNER_NAME&&normPhone($('inPhone').value)===OWNER_PHONE;
 for(const id of ['inName','inPhone'])$(id).addEventListener('input',()=>{const o=isOwnerIn();$('ownPwRow').classList.toggle('hide',!o);if(o)$('ownPw').focus()});
 $('ownGo').addEventListener('click',()=>ownerEnter());
+/* login karyawan: nama + nomor HP yang didaftarkan owner -> muncul kata sandi */
+var STAFP='';let stafT=null;const STAF_NM={kasir:'kasir',admin:'admin',produksi:'produksi'};
+for(const id of ['inName','inPhone'])$(id).addEventListener('input',()=>{clearTimeout(stafT);if(isOwnerIn()){STAFP='';$('ownPwL').textContent='Kata sandi pemilik';$('ownGo').textContent='Masuk sebagai pemilik';return}
+  if(STAFP){STAFP='';$('ownPwRow').classList.add('hide');$('ownPw').value=''}
+  const n=$('inName').value.trim(),h=normPhone($('inPhone').value);if(!API||n.length<2||!/^08\d{8,12}$/.test(h))return;
+  stafT=setTimeout(async()=>{try{const j=await api({action:'stafcek',nama:n,hp:h});if(j&&j.peran&&$('inName').value.trim()===n&&normPhone($('inPhone').value)===h){STAFP=STAF_NM[j.peran]||j.peran;$('ownPwL').textContent='Kata sandi '+STAFP;$('ownGo').textContent='Masuk sebagai '+STAFP;$('ownPwRow').classList.remove('hide');$('lgErr').textContent='';$('ownPw').focus()}}catch(e){}},600)});
+
 $('lgForm').addEventListener('submit',e=>{e.preventDefault();const name=$('inName').value.trim(),ph=normPhone($('inPhone').value);
   if(isOwnerIn()&&$('ownPw').value.trim()){ownerEnter();return}
+  if(STAFP){if($('ownPw').value.trim())ownerEnter();else{$('lgErr').textContent='Isi kata sandi '+STAFP+'.';$('ownPw').focus()}return}
   if(name.length<2){$('lgErr').textContent='Mohon isi nama.';return}
   if(!/^08\d{8,12}$/.test(ph)){$('lgErr').textContent='Nomor HP tidak valid. Contoh: 081234567890';return}
   $('lgErr').textContent='';const u={name,phone:ph};
@@ -1968,8 +1976,8 @@ function roleApply(){const r=ROLE||'owner',T=ROLE_TABS[r];for(const b of documen
   document.querySelectorAll('#owner .ownonly').forEach(el=>el.classList.toggle('roff',r!=='owner'));
   $('oRole').textContent=r==='owner'?'':'Masuk sebagai: '+(ROLE_NAMA||r);$('oRole').classList.toggle('hide',r==='owner');
   if(r==='owner'){stLoad();midLoad()}if(r==='produksi')document.body.classList.add('rprod');else document.body.classList.remove('rprod')}
-async function stLoad(j){if(!API)return;try{j=j||await api({action:'staflist',key:OWNKEY});$('stList').innerHTML=(j.staf||[]).map(x=>`<div class="strow"><b>${esc(x.nama)}</b><span class="lvb">${esc(x.peran)}</span><button type="button" class="btn ghost" data-stdel="${esc(x.id)}" data-stn="${esc(x.nama)}">Hapus</button></div>`).join('')||'<p class="empty">Belum ada akun karyawan.</p>'}catch(e){$('stList').innerHTML=`<p class="empty">${e&&e.code==='aksi'?'Perbarui Code.gs lalu terapkan versi baru untuk memakai akun karyawan.':'Belum bisa memuat akun karyawan.'}</p>`}}
-$('stAdd').addEventListener('click',async()=>{$('stMsg').textContent='';try{const j=await api({action:'stafsave',key:OWNKEY,nama:$('stNama').value,peran:$('stPeran').value,pw:$('stPw').value});$('stNama').value='';$('stPw').value='';stLoad(j);$('stMsg').textContent='Akun dibuat. Berikan kata sandinya ke karyawan.'}catch(e){$('stMsg').textContent=e&&e.msg?e.msg:'Gagal membuat akun.'}});
+async function stLoad(j){if(!API)return;try{j=j||await api({action:'staflist',key:OWNKEY});$('stList').innerHTML=(j.staf||[]).map(x=>`<div class="strow"><b>${esc(x.nama)}${x.hp?` <small style="font-weight:600;color:var(--soft)">${esc(x.hp)}</small>`:' <small style="color:#c0392b">(belum ada no. HP)</small>'}</b><span class="lvb">${esc(x.peran)}</span><button type="button" class="btn ghost" data-stdel="${esc(x.id)}" data-stn="${esc(x.nama)}">Hapus</button></div>`).join('')||'<p class="empty">Belum ada akun karyawan.</p>'}catch(e){$('stList').innerHTML=`<p class="empty">${e&&e.code==='aksi'?'Perbarui Code.gs lalu terapkan versi baru untuk memakai akun karyawan.':'Belum bisa memuat akun karyawan.'}</p>`}}
+$('stAdd').addEventListener('click',async()=>{$('stMsg').textContent='';try{const j=await api({action:'stafsave',key:OWNKEY,nama:$('stNama').value,hp:normPhone($('stHp').value),peran:$('stPeran').value,pw:$('stPw').value});$('stNama').value='';$('stHp').value='';$('stPw').value='';stLoad(j);$('stMsg').textContent='Akun dibuat. Karyawan login dengan nama & nomor HP tadi, lalu kata sandinya.'}catch(e){$('stMsg').textContent=e&&e.msg?e.msg:'Gagal membuat akun.'}});
 $('stList').addEventListener('click',async e=>{const b=e.target.closest('[data-stdel]');if(!b||!confirm('Hapus akun '+b.dataset.stn+'?'))return;try{stLoad(await api({action:'stafhapus',key:OWNKEY,id:b.dataset.stdel}))}catch(er){$('stMsg').textContent='Gagal menghapus.'}});
 async function midLoad(j){if(!API)return;$('midUrl').textContent=API;try{j=j||await api({action:'midstat',key:OWNKEY});$('midStat').textContent=j.on?`✅ Aktif (${j.prod?'mode produksi':'mode uji coba/sandbox'}) · kunci …${j.akhir}`:'Belum aktif'}catch(e){$('midStat').textContent=e&&e.code==='aksi'?'Perbarui Code.gs dulu.':'Belum bisa memeriksa.'}}
 $('midSave').addEventListener('click',async()=>{$('midMsg').textContent='';try{midLoad(await api({action:'setmid',key:OWNKEY,serverKey:$('midKey').value.trim(),mode:$('midMode').value}));$('midKey').value='';$('midMsg').textContent='Tersimpan. Tombol "Bayar QRIS / e-wallet" muncul di Pesanan saya pelanggan.'}catch(e){$('midMsg').textContent=e&&e.msg?e.msg:'Gagal menyimpan.'}});
