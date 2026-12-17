@@ -140,7 +140,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div class="tiles">
         <button type="button" class="tile" data-go="hias"><i>🎂</i><b>Hias kue</b><small>Desain sendiri dalam 3D</small></button>
         <button type="button" class="tile" data-go="katalog"><i>📖</i><b>Katalog</b><small>Pilih model kue jadi</small></button>
-        <button type="button" class="tile" data-go="ready"><i>🍰</i><b>Cake ready stok</b><small id="tReady">Bisa diambil hari ini</small></button>
+        <button type="button" class="tile" data-go="ready"><i>🍰</i><b>Cake ready</b><small id="tReady">Bisa diambil hari ini</small></button>
         <button type="button" class="tile" data-go="mine"><i>📦</i><b>Pesanan saya</b><small>Status &amp; bukti transfer</small><span class="badge hide" id="tMineB"></span></button>
         <button type="button" class="tile" data-go="merch"><i>🎁</i><b>Merchandise</b><small>Hampers, buket &amp; lainnya</small></button>
         <button type="button" class="tile" data-go="cs"><i>💬</i><b>Customer service</b><small>Chat admin atau WhatsApp</small></button>
@@ -255,7 +255,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div class="loccard hide" id="locCard"></div>
       <div class="rdybar hide" id="rdyBar" role="group" aria-label="Cara ambil"><button type="button" data-rm="pick">🛍️ Pick Up<small>Ambil di outlet</small></button><button type="button" data-rm="deliv">🛵 Delivery<small>Diantar ke alamatmu</small></button></div>
       <div class="chips" id="fCats"></div>
-      <div class="vtog" role="group" aria-label="Tampilan katalog"><button type="button" data-vw="grid" aria-pressed="true" aria-label="Tampilan susun">▦ Susun</button><button type="button" data-vw="list" aria-pressed="false" aria-label="Tampilan list">☰ List</button></div>
+      <div class="vtog hide" role="group" aria-label="Tampilan katalog"><button type="button" data-vw="grid" aria-pressed="true" aria-label="Tampilan susun">▦ Susun</button><button type="button" data-vw="list" aria-pressed="false" aria-label="Tampilan list">☰ List</button></div>
       <div id="galBox" class="hide"></div>
       <div class="fgrid" id="fGrid"></div>
     </div>
@@ -360,6 +360,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <p>Pilih warna kuas, lalu ketuk bagian kue di gambar 3D, atau tekan nama bagiannya di bawah.</p>
         <button type="button" class="brushbtn" id="brushBtn" aria-expanded="false" aria-controls="colorSw"><i id="brushDot"></i><span id="brushName"></span><b>Ganti warna ▾</b></button>
         <div class="sw swfold" id="colorSw"></div>
+        <div class="sub">Bagian kue — ketuk untuk diberi warna kuas</div>
+        <div class="parts" id="parts"></div>
         <div class="sub">Gaya krim</div>
         <div class="tg">
           <label><input type="checkbox" id="ombre"> Ombre (gradasi dinding)</label>
@@ -373,9 +375,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <div class="sub">Dinding: satu warna, gradasi, atau lapisan</div>
         <div class="opts" id="stripeOpts"></div>
         <div id="gnWrap"><div class="sub">Jumlah warna di samping</div><div class="opts" id="gnOpts"></div></div>
-        <div class="sub">Bagian kue — ketuk untuk diberi warna kuas</div>
-        <div class="parts" id="parts"></div>
-        <div class="sub">Warna alas kue</div>
+        <div class="sub">Alas kue <span id="alasPrice" style="font-weight:700;color:var(--soft)"></span></div>
         <div class="opts" id="alasOpts"></div>
         <div class="mini">
           <button type="button" class="btn ghost" id="paintAll">Warnai semua krim</button>
@@ -447,6 +447,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <h3>Ringkasan pesanan</h3>
         <p class="note hide" id="infoNote" style="margin:0 0 10px;white-space:pre-line;font-weight:700;opacity:1"></p>
         <table><tbody id="sumRows"></tbody></table>
+        <div id="shipSum" class="shipsum"></div>
         <p class="err" id="ordErr" style="color:#8a1f33"></p>
         <button class="btn" type="submit">Pesan sekarang</button>
         <p class="note" id="estNote"></p>
@@ -604,7 +605,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     </div>
     <div class="step off" data-pane="promo">
       <h3>Menu bundling</h3>
-      <p>Paket bundling tampil di <b>Cake ready stok</b> (bisa Pick Up atau Delivery) dan di kategori <b>Bundling</b> katalog. Pelanggan memesan per paket dengan harga yang Ibu tentukan. Foto boleh dikosongkan.</p>
+      <p>Paket bundling tampil di <b>Cake ready</b> (bisa Pick Up atau Delivery) dan di kategori <b>Bundling</b> katalog. Pelanggan memesan per paket dengan harga yang Ibu tentukan. Foto boleh dikosongkan.</p>
       <div id="pmB" style="display:grid;gap:10px"></div>
       <button type="button" class="btn ghost" id="pmBAdd" style="margin-top:10px">+ Tambah bundling</button>
       <p id="pmBMsg" style="margin:6px 0 0;font-weight:700;color:var(--berry2)"></p>
@@ -675,16 +676,17 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div class="addrow"><input id="aColN" maxlength="20" placeholder="Nama warna baru, misalnya: Sage"><input type="color" id="aColH" value="#b5c99a" aria-label="Pilih warna"><button type="button" class="btn" id="aColB">Tambah</button></div>
       <label class="ck" style="margin-top:10px;display:inline-flex"><input type="checkbox" id="oCustom"> Izinkan pelanggan memilih warna lain (bebas)</label></details>
       <details class="skg"><summary>Mainan <small id="skgM"></small></summary>
+      <button type="button" class="btn" id="myAdd" style="width:100%;margin-bottom:8px">+ Tambah mainan</button>
       <div class="cks" id="oToys"></div>
-      <div class="addrow"><input id="aToyN" maxlength="30" placeholder="Nama mainan baru, misalnya: Kuda poni"><button type="button" class="btn" id="aToyB">Tambah</button></div></details>
+      <div class="hide"><input id="aToyN"><button type="button" id="aToyB">Tambah</button></div></details>
       <details class="skg"><summary>Tema topper <small id="skgT"></small></summary>
-      <div class="cks" id="oThemes"></div></details>
-      <details class="skg"><summary>Ubah nama tema</summary><p style="margin:6px 0;font-size:14px;color:var(--soft)">Ganti nama yang tampil ke pelanggan, lalu tekan Simpan semua perubahan. Kosongkan untuk kembali ke nama awal.</p><div id="oRen" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div></details>
+      <div class="cks" id="oThemes"></div>
       <div class="addrow"><input id="aThN" maxlength="30" placeholder="Nama tema baru, misalnya: Frozen"><input type="color" id="aThH" value="#ec407a" aria-label="Warna tema"><button type="button" class="btn" id="aThB">Tambah</button></div>
+      <div class="sub" style="margin-top:12px">Ubah nama tema</div><p style="margin:2px 0 6px;font-size:14px;color:var(--soft)">Kosongkan untuk kembali ke nama awal.</p><div id="oRen" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div></details>
       <p class="err" id="aMsg" style="color:var(--berry2)"></p>
     </div>
     <div class="step off" data-pane="ready">
-      <h3>Cake ready stok</h3>
+      <h3>Cake ready</h3>
       <p>Kue yang sudah jadi di <b>outlet <span class="rsCab">Borong</span></b>. Pelanggan bisa Pick Up di Borong atau Delivery. Jumlah stok berlaku <b>hari ini saja</b>, jadi isi ulang setiap pagi.</p>
       <details class="rskat" style="margin:10px 0 4px;border-top:0;padding-top:0"><summary>🏷️ Kategori <span id="rsKatN"></span></summary>
         <div id="rsKats" style="display:grid;gap:8px;margin-top:8px"></div>
@@ -715,6 +717,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <p class="err" id="oUpMsg" style="color:var(--berry2)"></p>
       <div class="chips okat" id="ktCats"></div>
       <div class="rslist" id="oPhotos"></div>
+    </div>
+    <div class="dlg sheet hide" id="myDlg" role="dialog" aria-modal="true" aria-labelledby="myDT">
+      <div class="shbox rsbox">
+        <span class="shgrip" aria-hidden="true"></span>
+        <h3 id="myDT">Tambah mainan</h3>
+        <div class="rsph"><span id="myPv"></span><label class="btn ghost">🖼️ <span id="myPhL">Pilih foto</span><input type="file" id="myUp" accept="image/jpeg,image/png,image/webp" style="display:none"></label></div>
+        <label class="fl"><span>Nama mainan</span><input id="myN" maxlength="30" placeholder="Contoh: Kuda poni"></label>
+        <p id="myMsg" class="err" style="margin:0"></p>
+        <div class="rsact"><button type="button" class="btn ghost" id="myX">Batal</button><button type="button" class="btn" id="myOk">Simpan</button></div>
+      </div>
     </div>
     <div class="dlg sheet hide" id="ktDlg" role="dialog" aria-modal="true" aria-labelledby="ktDT">
       <div class="shbox rsbox">
@@ -1153,6 +1165,11 @@ const PLACES = [{id:'atas',n:'Atas kue',d:'Di permukaan atas'},{id:'fondant',n:'
 const PARTS = [['top','Atas kue'],['wall','Dinding'],['omb','Ombre bawah'],['drip','Lelehan'],['g1','Samping warna 1'],['g2','Samping warna 2'],['g3','Samping warna 3'],['g4','Samping warna 4'],['g5','Samping warna 5'],['pT','Krim pinggir atas'],['pB','Krim pinggir bawah']];
 const STRIPES = [{id:'none',n:'Satu warna',d:'Dinding polos'},{id:'gradasi',n:'Gradasi warna',d:'Warna menyatu halus'},{id:'datar',n:'Lapisan mendatar',d:'Warna bertingkat'}];
 const ALAS = [['Silver','#d9d4dc'],['Putih','#ffffff']];
+function mixHex(a,b,t){const p=h=>{h=String(h||'#000').replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||0)},A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function ribCol(){const pale=h=>{const v=String(h||'').replace('#','');if(v.length<6)return true;const[r,g,b]=[0,2,4].map(i=>parseInt(v.slice(i,i+2),16));return Math.min(r,g,b)>225};
+  try{const th=(typeof THEMES!=='undefined'?THEMES:[]).find(t=>t.id===S.theme)||((typeof ownThemes==='function'?ownThemes():[]).find(t=>t.id===S.theme));if(th&&S.theme!=='none'&&th.c){const cs=(Array.isArray(th.c)?th.c:[th.c]).filter(c=>!pale(c));if(cs.length)return cs[0]}}catch(e){}
+  const c=S.col||{},L=[S.stripe!=='none'?c.g1:c.wall,c.top,c.pT,c.pB].filter(x=>x&&!pale(x));return L[0]||'#e8728f'}
+const PRICE_ALAS = CFG.alasPutih!=null&&CFG.alasPutih!==''?Number(CFG.alasPutih)||0:10000;
 const SPR_PLACES = [{id:'none',n:'Tanpa sprinkle'},{id:'atas',n:'Atas kue'},{id:'dinding',n:'Dinding kue'},{id:'semua',n:'Atas + dinding'}];
 const SPR_COLORS = [{id:'pelangi',n:'Pelangi',c:['#ef5350','#ffa726','#ffee58','#66bb6a','#42a5f5','#ab47bc']},{id:'pastel',n:'Pastel',c:['#f8bbd0','#b3e5fc','#c8e6c9','#fff59d','#e1bee7']},{id:'pink',n:'Pink ungu',c:['#e2557f','#f7a8c4','#7b3fb5','#ffffff']},{id:'gold',n:'Gold',c:['#d4a537','#f6d77a','#b8860b']},{id:'cokelat',n:'Cokelat',c:['#6b3a22','#3e2012','#8d5a3b']},{id:'putih',n:'Putih',c:['#ffffff','#f3eef4']},{id:'biru',n:'Biru',c:['#3b6fd8','#9fd3f2','#ffffff','#1f2a6b']}];
 const TOYS = [
@@ -1267,7 +1284,7 @@ const radio=(name,val,html,cls='opt')=>`<label class="${cls}"><input type="radio
 $('shapeOpts').innerHTML=SHAPES.map(s=>radio('shape',s.id,s.n+`<small>${s.d}</small>`)).join('');
 $('sizeOpts').innerHTML=SIZES.map(s=>radio('size',s.cm,`${s.cm} cm<small class="price">${s.p?rp(s.p):'Tanya harga'}</small>`)).join('');
 $('placeOpts').innerHTML=PLACES.map(p=>radio('place',p.id,p.n+`<small>${p.d}</small>`)).join('');
-$('alasOpts').innerHTML=ALAS.map(([n,h])=>radio('alas',h,`<span style="display:flex;gap:10px;align-items:center"><i style="width:26px;height:26px;border-radius:50%;background:${h};border:2px solid var(--line)"></i>${n}</span>`)).join('');
+$('alasOpts').innerHTML=ALAS.map(([n,h])=>radio('alas',h,`<span style="display:flex;gap:10px;align-items:center"><i style="width:26px;height:26px;border-radius:50%;background:${h};border:2px solid var(--line)"></i>${n}</span><small class="price">${h==='#ffffff'?(PRICE_ALAS?'+'+rp(PRICE_ALAS):'Gratis'):'Gratis'}</small>`)).join('');
 $('stripeOpts').innerHTML=STRIPES.map(p=>radio('stripe',p.id,p.n+`<small>${p.d}</small>`)).join('');
 $('gnOpts').innerHTML=[2,3,4,5].map(n=>radio('gn',n,n+' warna')).join('');
 $('sprOpts').innerHTML=SPR_PLACES.map(p=>radio('spr',p.id,p.n)).join('');
@@ -1355,7 +1372,7 @@ function adrOk(a){const B=cabLL(DELIV_CAB);if(!a||!a.ll)return {ok:!B,why:'Tanda
 async function locFill(btn,msgEl,cb){const t0=btn.textContent;btn.disabled=true;btn.textContent='Membaca lokasi…';msgEl.textContent='';try{const ll=await getPos(),g=await revGeo(ll);cb({ll,kota:g?g.kota:'',teks:g?g.teks:''});msgEl.textContent='📍 Lokasi ditandai'+(g&&g.kota?' · '+g.kota:'')}catch(e){msgEl.textContent=e.message||'Lokasi belum bisa dibaca.'}btn.disabled=false;btn.textContent=t0}
 const shipCabs=id=>{if(id==='pShip'&&READY_NOW){const b=CABV.filter(c=>shipKey(c)===DELIV_CAB);if(b.length)return b}return CABV};
 function shipUI(id){const sel=$(id),lb=sel.closest('label'),host=lb.closest('.row2')||lb;lb.classList.add('hide');
-  let box=$(id+'UI');if(!box){box=document.createElement('div');box.id=id+'UI';box.className='shipui';host.after(box)}
+  let box=$(id+'UI');if(!box){box=document.createElement('div');box.id=id+'UI';box.className='shipui';const ph=id==='ship'&&$('shipSum');if(ph)ph.appendChild(box);else host.after(box)}
   const v=sel.value,del=/^Diantar/.test(v);
   box.innerHTML=`<span class="shl">Cara ambil pesanan</span><div class="shseg">${CABV.length?`<button type="button" data-sv="tk" aria-pressed="${!del}">🛍️ Takeaway<small>${id==='pShip'&&READY_NOW?'Ambil di outlet '+esc(DELIV_CAB):'Ambil di cabang'}</small></button>`:''}${DELV?`<button type="button" data-sv="dl" aria-pressed="${del}">🛵 Delivery<small>Diantar dari outlet ${esc(DELIV_CAB)}</small></button>`:''}</div>
   ${!del&&CABV.length?`<div class="cablist">${shipCabs(id).length>1&&shipCabs(id).some(cabLL)?(MYLOC?`<small class="cabnear">📍 Diurutkan dari lokasimu · <button type="button" class="lnk" data-near="1">perbarui</button></small>`:`<button type="button" class="btn ghost cabnear" data-near="1">📍 Cari cabang terdekat</button>`):''}${shipCabs(id).map(c=>[c,MYLOC?kmOf(MYLOC,cabLL(c)):null]).sort((a,b)=>(a[1]??1e9)-(b[1]??1e9)).map(([c,dk],ix)=>{const [o,t]=hoursOf(c),al=alamatOf(c),op=isOpen(c);return `<div class="cabw"><button type="button" class="cab" data-sc="${esc(c)}" aria-pressed="${c===v}"><b>${esc(shipKey(c))}${dk!=null?` <em class="cabkm">${ix===0?'Terdekat · ':''}${fKm(dk)}</em>`:''}</b>${al?`<small>${esc(al)}</small>`:''}<span class="${op?'op':'cl'}">${op?'● Buka':'● Tutup'} · ${fHM(o)}–${fHM(t)}</span></button><a class="cabmap" href="${esc(mapsOf(c))}" target="_blank" rel="noopener">📍 Petunjuk arah</a></div>`}).join('')}</div>`:''}`}
@@ -1365,7 +1382,7 @@ document.addEventListener('click',async e=>{const n=e.target.closest('[data-near
 document.addEventListener('click',e=>{const b=e.target.closest('.shipui button');if(!b||b.dataset.near)return;const id=b.closest('.shipui').id.replace(/UI$/,'');
   if(b.dataset.sv==='dl')shipSet(id,DELV);else if(b.dataset.sv==='tk'){const cur=$(id).value,L=shipCabs(id);shipSet(id,/^Diantar/.test(cur)||!L.includes(cur)?(L.find(isOpen)||L[0]):cur)}else if(b.dataset.sc)shipSet(id,b.dataset.sc)});
 setInterval(()=>{for(const id of ['ship','pShip'])if($(id+'UI'))shipUI(id)},60000);
-const READY_TUTUP=v=>`Maaf, toko sudah tutup. Cake ready stok hanya bisa dipesan pukul ${fHM(RJ.o)}–${fHM(RJ.t)} di semua outlet. Kamu tetap bisa pesan kue dari katalog untuk besok.`;
+const READY_TUTUP=v=>`Maaf, toko sudah tutup. Cake ready hanya bisa dipesan pukul ${fHM(RJ.o)}–${fHM(RJ.t)} di semua outlet. Kamu tetap bisa pesan kue dari katalog untuk besok.`;
 function readyWarn(){const w=$('pReadyW');if(!w)return;const show=READY_NOW&&!shopOpen($('pShip').value);w.textContent=show?READY_TUTUP($('pShip').value):'';w.classList.toggle('hide',!show)}
 $('pShip').addEventListener('change',readyWarn);
 $('ship').addEventListener('change',()=>$('addrW').classList.toggle('hide',!isAntar($('ship').value)));
@@ -1400,6 +1417,7 @@ function calcFor(s){
   const rows=[[`Kue ${s.shape} ${s.size} cm, tinggi 7–8 cm`,sz.p],[`Warna: ${colorDesc(s)}`,0]];
   if(s.ombre||s.drip||s.stripe!=='none')rows.push([`Gaya: ${[s.ombre&&s.stripe==='none'&&'ombre',s.drip&&'lelehan',s.stripe!=='none'&&'banyak warna'].filter(Boolean).join(' + ')}`,0]);
   if(s.choco)rows.push(['Coklat batang keliling + pita',PRICE_CHOCO||null]);
+  if(s.col&&s.col.board==='#ffffff'&&PRICE_ALAS)rows.push(['Alas kue putih',PRICE_ALAS]);
   if(s.sprinkle!=='none')rows.push([`Sprinkle ${SPR_COLORS.find(c=>c.id===s.sprC).n.toLowerCase()} di ${SPR_PLACES.find(p=>p.id===s.sprinkle).n.toLowerCase()}`,PRICE_SPR]);
   if(th.e)rows.push([`Topper ${th.id==='lain'?'tema "'+(s.themeTxt||'…')+'"':th.n} (${(s.topTxt||'').trim()||'Happy Birthday'} + figure)`,PRICE_TOPPER]);
   const tn=s.toys.map(id=>TOYS.find(t=>t.id===id).n).join(', '),tm=TOY_MODES.find(m=>m.id===s.toyM)||TOY_MODES[0];
@@ -1565,11 +1583,11 @@ function rebuild(){
     cols.forEach((c,ci)=>{const mine=pos.filter((_,i)=>i%cols.length===ci);if(!mine.length)return;const im=new THREE.InstancedMesh(geo,mats[ci],mine.length);const d=new THREE.Object3D();
       mine.forEach((p,i)=>{d.position.set(p[0],bh+bH/2,p[1]);d.rotation.set(0,p[2],0);d.updateMatrix();im.setMatrixAt(i,d.matrix)});im.castShadow=im.receiveShadow=true;grp.add(im)});
     /* pita satin pink dengan garis tepi dan simpul pita cantik */
-    const rib=new THREE.MeshStandardMaterial({color:'#e8728f',roughness:.22,metalness:.18,side:THREE.DoubleSide}),edge=new THREE.MeshStandardMaterial({color:'#fbe3ea',roughness:.3,metalness:.3,side:THREE.DoubleSide}),ry0=bh+h*.45,rh=1.7,o=R+bd/2+.08;
+    const RIB=ribCol(),rib=new THREE.MeshStandardMaterial({color:RIB,roughness:.22,metalness:.18,side:THREE.DoubleSide}),edge=new THREE.MeshStandardMaterial({color:mixHex(RIB,'#ffffff',.72),roughness:.3,metalness:.3,side:THREE.DoubleSide}),ry0=bh+h*.45,rh=1.7,o=R+bd/2+.08;
     for(const [m,hh,dy,oo] of [[rib,rh,0,o],[edge,.16,rh/2-.08,o+.02],[edge,.16,-rh/2+.08,o+.02]]){
       if(round)add(new THREE.CylinderGeometry(oo,oo,hh,96,1,true),m,ry0+dy).castShadow=false;
       else for(let sd=0;sd<4;sd++){const p=new THREE.Mesh(new THREE.PlaneGeometry(2*oo+.1,hh),m);p.position.set(sd===1?oo:sd===3?-oo:0,ry0+dy,sd===0?oo:sd===2?-oo:0);p.rotation.y=sd*Math.PI/2;grp.add(p)}}
-    const bow=new THREE.Group(),bm=new THREE.MeshStandardMaterial({color:'#e25f80',roughness:.2,metalness:.2,side:THREE.DoubleSide}),bm2=new THREE.MeshStandardMaterial({color:'#c9466a',roughness:.25,metalness:.2});
+    const bow=new THREE.Group(),bm=new THREE.MeshStandardMaterial({color:mixHex(RIB,'#000000',.06),roughness:.2,metalness:.2,side:THREE.DoubleSide}),bm2=new THREE.MeshStandardMaterial({color:mixHex(RIB,'#000000',.22),roughness:.25,metalness:.2});
     for(const sx of [-1,1]){
       const lp=new THREE.Mesh(new THREE.TorusGeometry(.95,.3,14,40),bm);lp.scale.set(1.25,.78,.55);lp.position.set(sx*1.15,.18,0);lp.rotation.z=sx*.28;bow.add(lp);
       const lp2=new THREE.Mesh(new THREE.TorusGeometry(.62,.2,12,32),bm2);lp2.scale.set(1.2,.75,.5);lp2.position.set(sx*.95,.12,.18);lp2.rotation.z=sx*.22;bow.add(lp2);
@@ -1903,7 +1921,7 @@ $('slides').addEventListener('click',e=>{const b=e.target.closest('[data-skat]')
 document.querySelector('#homeMode .tiles').addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;const g=t.dataset.go;
   if(g==='hias'){setMode('hias');applySearch()}
   else if(g==='katalog'){setMode('foto');setTimeout(()=>{const b=$('fCats').querySelector('button');if(b)b.click()},60)}
-  else if(g==='ready'){if(!readyOpen()){notify(`Toko sudah tutup. Cake ready stok bisa dipesan pukul ${fHM(RJ.o)}–${fHM(RJ.t)}.`);return}if(!PHOTOS.some(isReady)){notify('Belum ada kue ready stok hari ini. Coba pesan dari katalog ya.');return}$('rdyDlg').classList.remove('hide')}
+  else if(g==='ready'){if(!readyOpen()){notify(`Toko sudah tutup. Cake ready bisa dipesan pukul ${fHM(RJ.o)}–${fHM(RJ.t)}.`);return}if(!PHOTOS.some(isReady)){notify('Belum ada kue ready stok hari ini. Coba pesan dari katalog ya.');return}$('rdyDlg').classList.remove('hide')}
   else if(g==='mine')openMine();
   else if(g==='merch')setMode('merch');
   else if(g==='cs'){$('csWa').href='https://wa.me/'+String(CFG.wa||'').replace(/\D/g,'')+'?text='+encodeURIComponent('Halo Choco Fun 13, saya mau tanya');$('csAi').classList.toggle('hide',!SRVCFG);$('csDlg').classList.remove('hide')}});
@@ -2113,6 +2131,16 @@ $('rsOk').addEventListener('click',()=>{const n=$('rsN').value.trim(),p=num($('r
   if(RS_ED>=0)Object.assign(R.items[RS_ED],o);else R.items.unshift(Object.assign({id:'r'+Date.now().toString(36)},o));
   rsClose();rsOwnRender();$('rsMsg').textContent='Tersimpan di daftar. Tekan "Simpan semua perubahan" agar tampil ke pelanggan.'});
 $('rsDel').addEventListener('click',()=>{if(RS_ED<0)return;const R=rsOwn();if(!confirm('Hapus '+(R.items[RS_ED].n||'kue ini')+'?'))return;R.items.splice(RS_ED,1);rsClose();rsOwnRender();$('rsMsg').textContent='Dihapus. Tekan "Simpan semua perubahan".'});
+let MY_ED='',MY_IMG='';
+function myPv(){$('myPv').innerHTML=MY_IMG&&imgSrc(MY_IMG)?`<img src="${imgSrc(MY_IMG)}" alt="">`:'<i>🧸</i>';$('myPhL').textContent=MY_IMG?'Ganti foto':'Pilih foto'}
+function myOpen(id){OWN.toyImg=OWN.toyImg||{};const t=id?ownToys().find(x=>x.id===id):null;MY_ED=t?t.id:'';MY_IMG=t?(OWN.toyImg[t.id]||''):'';$('myDT').textContent=t?'Ubah mainan':'Tambah mainan';$('myN').value=t?(t.x?t.n:((OWN.rename&&OWN.rename.toys&&OWN.rename.toys[t.id])||t.n)):'';$('myMsg').textContent='';myPv();$('myDlg').classList.remove('hide');setTimeout(()=>{try{$('myN').focus()}catch(e){}},50)}
+$('myAdd').addEventListener('click',()=>myOpen(''));$('myX').addEventListener('click',()=>$('myDlg').classList.add('hide'));
+$('oToys').addEventListener('click',e=>{const b=e.target.closest('[data-myed]');if(!b)return;e.preventDefault();e.stopPropagation();myOpen(b.dataset.myed)},true);
+$('myUp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('myMsg').textContent='Mengunggah foto…';try{const as=await useCap('assets');const b=await shrink(f);MY_IMG=as?(await as.upload(b,{type:'image/jpeg'})).id:await upImg(b);myPv();$('myMsg').textContent=''}catch(er){$('myMsg').textContent='Foto gagal diunggah. Coba lagi.'}});
+$('myOk').addEventListener('click',()=>{const n=$('myN').value.trim().slice(0,30);if(!n){$('myMsg').textContent='Isi nama mainan.';return}OWN.toyImg=OWN.toyImg||{};
+  if(ownToys().some(t=>t.id!==MY_ED&&t.n.toLowerCase()===n.toLowerCase())){$('myMsg').textContent='Mainan itu sudah ada.';return}
+  let id=MY_ED;if(!id){id=newXid();OWN.addToys.push({id,n})}else{const ad=OWN.addToys.find(t=>t.id===id);if(ad)ad.n=n;else{OWN.rename=OWN.rename||{};OWN.rename.toys=OWN.rename.toys||{};if(n===NAME0.toys[id])delete OWN.rename.toys[id];else OWN.rename.toys[id]=n}}
+  if(MY_IMG)OWN.toyImg[id]=MY_IMG;else delete OWN.toyImg[id];$('myDlg').classList.add('hide');renderStock();try{renderOwnImgs()}catch(e){}$('aMsg').textContent=`Mainan "${n}" disimpan. Tekan "Simpan semua perubahan" agar tampil ke pelanggan.`});
 $('skRs').addEventListener('click',e=>{const q=e.target.closest('[data-skq]');if(!q)return;const r=rsOwn().items[+q.dataset.skq],td=rsToday();r.q=Math.max(0,(r.tgl===td?num(r.q):0)+(+q.dataset.d));r.tgl=td;rsOwnRender();$('aMsg').textContent='Tekan "Simpan semua perubahan" agar stok terbaru tampil.'});
 $('rsList').addEventListener('click',e=>{const q=e.target.closest('[data-rsq]');if(q){const r=rsOwn().items[+q.dataset.rsq],td=rsToday();r.q=Math.max(0,(r.tgl===td?num(r.q):0)+(+q.dataset.d));r.tgl=td;rsOwnRender();$('rsMsg').textContent='Tekan "Simpan semua perubahan" agar stok terbaru tampil.';return}const ed=e.target.closest('[data-rsed]');if(ed)rsOpen(+ed.dataset.rsed)});
 /* ---------- menu bundling (owner) ---------- */
@@ -2182,7 +2210,7 @@ function akunRender(){setTimeout(sosRender,0);const u=store.get('kue-user')||{},
   $('aProf').innerHTML=`<div class="av">${esc((u.name||'?').trim().charAt(0).toUpperCase())}</div><div><b>${esc(u.name||'-')} ${lvBadge(M)}</b><small>${esc(u.phone||'')}</small></div>${M.poinOn?`<button type="button" class="poinchip" onclick="document.getElementById('poinChip').click()"><i>⭐</i><b>${M.poin||0}</b> poin</button>`:''}`;
   $('aPanel').classList.add('hide');$('aMenu').classList.remove('hide');almChips()}
 const FAQ_POIN=()=>{const M=MEM||{},per=M.poinPer||((CFG.poin||{}).per)||100000,nl=M.poinNilai||((CFG.poin||{}).nilai)||1000;return ['Bagaimana cara mendapatkan poin?',`Setiap belanja ${rp(per)} kamu dapat 1 poin. Poin masuk setelah pesanan berstatus selesai. 1 poin bernilai ${rp(nl)}. Cara memakai: di layar periksa pesanan, centang "Tukar poin" sebelum menekan Pesan. Jumlah poinmu terlihat di Home dan menu Akun.`]};
-const FAQ=[['Bagaimana cara memesan?','Pilih Hias kue untuk mendesain sendiri, atau Katalog untuk memilih model jadi. Isi tanggal ambil, periksa pesanan, lalu tekan Pesan.'],['Bagaimana cara membayar?','Transfer ke salah satu rekening di menu Pembayaran sesuai total, lalu unggah bukti transfer di menu Pesanan saya.'],['Berapa lama kue bisa diambil?','Sesuai tanggal dan jam yang kamu pilih saat memesan. Kue di menu Cake ready stok bisa diambil hari ini.'],['Bisakah pesanan dibatalkan atau diubah?','Hubungi admin lewat WhatsApp secepatnya. Pesanan yang sudah diproses mungkin tidak bisa diubah.'],['Bagaimana cara memakai voucher atau poin?','Masukkan kode voucher atau centang Tukar poin di layar periksa pesanan sebelum menekan Pesan.']];
+const FAQ=[['Bagaimana cara memesan?','Pilih Hias kue untuk mendesain sendiri, atau Katalog untuk memilih model jadi. Isi tanggal ambil, periksa pesanan, lalu tekan Pesan.'],['Bagaimana cara membayar?','Transfer ke salah satu rekening di menu Pembayaran sesuai total, lalu unggah bukti transfer di menu Pesanan saya.'],['Berapa lama kue bisa diambil?','Sesuai tanggal dan jam yang kamu pilih saat memesan. Kue di menu Cake ready bisa diambil hari ini.'],['Bisakah pesanan dibatalkan atau diubah?','Hubungi admin lewat WhatsApp secepatnya. Pesanan yang sudah diproses mungkin tidak bisa diubah.'],['Bagaimana cara memakai voucher atau poin?','Masukkan kode voucher atau centang Tukar poin di layar periksa pesanan sebelum menekan Pesan.']];
 function akPanel(k){const B=$('aBody'),u=store.get('kue-user')||{};let h='';
   if(k==='login'){const vt=!!store.get('kue-vt-'+(u.phone||''));h=`<h3>🔑 Akun login</h3><div class="aform"><label class="fl"><span>Nama</span><input id="aNm" maxlength="40" value="${esc(u.name||'')}"></label><label class="fl"><span>Nomor WhatsApp (untuk login)</span><input value="${esc(u.phone||'')}" disabled></label><p style="margin:0;font-weight:700">${vt?'✅ Nomor sudah terverifikasi':'Nomor belum diverifikasi'}</p><button type="button" class="btn" id="aNmSave">Simpan nama</button><p style="margin:0;font-size:14px;color:var(--soft)">Untuk masuk di HP lain, login dengan nomor WhatsApp yang sama. Pesanan, poin, dan voucher ikut terbawa.</p></div>`}
   else if(k==='alamat'){const L=almGet();h=`<h3>📍 Alamat tersimpan</h3>${L.map((a,i)=>`<div class="arow"><div><b>${esc(a.label||'Alamat '+(i+1))}</b>${a.nama?`<small>🎁 Penerima: ${esc(a.nama)}${a.hp?' · '+esc(a.hp):''}</small>`:''}<small>${esc(a.alamat)}</small>${a.ll?`<small><a href="${gmap(a.ll)}" target="_blank" rel="noopener">📍 Lihat di Google Maps</a>${a.kota?' · '+esc(a.kota):''}</small>`:'<small style="color:#c0392b">Titik lokasi belum ditandai</small>'}</div><button type="button" class="btn ghost" data-adel="${i}">Hapus</button></div>`).join('')||'<p class="empty">Belum ada alamat tersimpan.</p>'}
@@ -2509,7 +2537,7 @@ $('mHome').addEventListener('click',()=>setMode('home'));$('mHias').addEventList
 $('rdyBar').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;READY_MODE=b.dataset.rm;rdyFilter();applySearch();locRender();notify(READY_MODE==='deliv'?'Delivery: kue diantar dari outlet '+DELIV_CAB:'Pick Up: ambil di outlet')});
 $('fCats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fCat=b.dataset.k;for(const x of $('fCats').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);applySearch()});
 renderCats();renderPhotos();
-{const vw=v=>{$('fGrid').classList.toggle('flist',v==='list');for(const b of document.querySelectorAll('.vtog button'))b.setAttribute('aria-pressed',b.dataset.vw===v);try{localStorage.setItem('kue-vw',v)}catch(e){}};let v0='grid';try{v0=localStorage.getItem('kue-vw')||'grid'}catch(e){}vw(v0);document.querySelector('.vtog').addEventListener('click',e=>{const b=e.target.closest('[data-vw]');if(b)vw(b.dataset.vw)})}
+{const vw=v=>{$('fGrid').classList.toggle('flist',v==='list');for(const b of document.querySelectorAll('.vtog button'))b.setAttribute('aria-pressed',b.dataset.vw===v);try{localStorage.setItem('kue-vw',v)}catch(e){}};vw('grid');document.querySelector('.vtog').addEventListener('click',e=>{const b=e.target.closest('[data-vw]');if(b)vw(b.dataset.vw)})}
 
 /* ---------- server pesanan (Google Apps Script) ---------- */
 const API=(typeof CFG.api==='string'&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(CFG.api))?CFG.api:'';
@@ -3003,11 +3031,11 @@ function syncOff(){const els=document.querySelectorAll('#owner input[data-off]')
 function renderStock(){
   const ck=(grp,val,inner,x)=>`<label class="ck"><input type="checkbox" data-off="${grp}" value="${esc(val)}"${OWN.off[grp].includes(val)?'':' checked'}>${inner}${x?`<button type="button" class="xdel" data-xdel="${grp}" data-v="${esc(val)}" aria-label="Hapus">×</button>`:''}</label>`;
   $('oColors').innerHTML=ownColors().map(([n,h,x])=>ck('colors',h,`<i style="background:${h}"></i>${esc(n)}`,x)).join('');
-  $('oToys').innerHTML=ownToys().map(t=>ck('toys',t.id,esc(t.n),t.x)).join('');
+  $('oToys').innerHTML=ownToys().map(t=>ck('toys',t.id,`${(OWN.toyImg||{})[t.id]&&imgSrc(OWN.toyImg[t.id])?`<img class="cktoy" src="${imgSrc(OWN.toyImg[t.id])}" alt="">`:''}${esc(t.n)}<button type="button" class="lnk myed" data-myed="${esc(t.id)}">Ubah</button>`,t.x)).join('');
   $('oThemes').innerHTML=ownThemes().filter(t=>t.e).map(t=>ck('themes',t.id,esc(t.n),t.x)).join('');
   OWN.rename=OWN.rename||{};OWN.rename.toys=OWN.rename.toys||{};OWN.rename.themes=OWN.rename.themes||{};
   const ri=(g,t,lbl)=>{const cur=t.x?t.n:(OWN.rename[g][t.id]||NAME0[g][t.id]||t.n);return `<label style="display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--soft)">${lbl}${t.x?'':' · awal: '+esc(NAME0[g][t.id]||'')}<input data-ren="${g}" data-id="${t.id}" value="${esc(cur)}" maxlength="30" style="min-height:42px;padding:6px 10px"></label>`};
-  $('oRen').innerHTML=ownToys().map(t=>ri('toys',t,'Mainan')).join('')+ownThemes().filter(t=>t.e&&t.id!=='lain').map(t=>ri('themes',t,'Tema')).join('');
+  $('oRen').innerHTML=ownThemes().filter(t=>t.e&&t.id!=='lain').map(t=>ri('themes',t,'Tema')).join('');
 }
 $('oRen').addEventListener('input',e=>{const el=e.target,g=el.dataset.ren,id=el.dataset.id;if(!g)return;const v=el.value.trim().slice(0,30);
   const ad=(g==='toys'?OWN.addToys:OWN.addThemes).find(t=>t.id===id);if(ad){if(v)ad.n=v;return}
@@ -4001,6 +4029,9 @@ body.hasord .krjbar{bottom:calc(150px + env(safe-area-inset-bottom))}body.hasord
 .kposb{width:100%;margin:6px 0}.kposb.on{background:#2e7d32!important;color:#fff!important}
 .fgrid .pstok{display:block!important;background:none!important;padding:0!important;margin:2px 0 0!important;color:#2e7d32!important;font-weight:800!important;font-size:12.5px!important;border-radius:0!important}
 .onext .oprev{order:-1}
+.cktoy{width:34px;height:34px;object-fit:cover;border-radius:8px;flex:none}.myed{margin-left:auto;font-size:13px;color:var(--berry2);background:none;border:0;text-decoration:underline;min-height:32px}
+#myPv img,#myPv i{width:72px;height:72px;border-radius:12px;object-fit:cover;display:grid;place-items:center;background:var(--stage);font-size:30px;font-style:normal}
+.shipsum{background:#fff;color:var(--ink,#3b2a2f);border-radius:14px;padding:12px;margin-top:12px}.shipsum:empty{display:none}.sum .shipsum b,.sum .shipsum .shl{color:#3b2a2f!important}.shipsum .shipui{margin:0}.sum .shipsum .btn{background:var(--card);color:var(--berry2);margin-top:6px;width:auto}
 /* gaya aplikasi: katalog, voucher, riwayat */
 #fGrid .fsec{font-family:inherit!important;letter-spacing:0;grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 0;font-size:20px;font-weight:900;color:var(--ink)}#fGrid .fsec small{font-size:13px;font-weight:700;color:var(--soft)}#fGrid .fsec[hidden]{display:none}
 #fGrid:not(.flist) button{position:relative;border:0!important;box-shadow:none!important;background:none!important;padding:0 0 6px!important;text-align:left!important;align-items:stretch!important;transform:none!important}
