@@ -971,7 +971,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--line);padding-top:10px"><b>Total</b><b class="price" id="pTot" style="font:700 26px Fredoka;color:var(--berry2)"></b></div>
       <p id="pEst" style="margin:0;color:var(--soft);font-size:14px"></p>
       <p class="err" id="pErr"></p>
-      <button class="btn" type="submit">🛒 Tambah ke keranjang</button>
+      <div class="pfoot" id="pFoot"></div>
+      <button class="btn" type="submit" id="pGo">🛒 Tambah ke keranjang</button>
       <button class="btn ghost" type="button" id="pClose">Lanjut belanja</button>
       <button class="btn ghost hide" type="button" id="pCek">Cek keranjang</button>
     </form>
@@ -2336,7 +2337,7 @@ const isProd=()=>{const p=PHOTOS[pSel];return !!(p&&num(p.p)>0)};
 const RADD=(Array.isArray(CFG.rdyAddons)&&CFG.rdyAddons.length?CFG.rdyAddons:[{g:'Tambahan',id:'ucapan',n:'Ucapan',p:0,inp:'text'},{g:'Tambahan',id:'spiral',n:'Lilin spiral',p:0},{g:'Tambahan',id:'pisau',n:'Pisau tart',p:0},{g:'Aksesoris',id:'angka',n:'Lilin angka',p:5000,inp:'digits'},{g:'Aksesoris',id:'panjang',n:'Lilin panjang',p:10000},{g:'Aksesoris',id:'magic',n:'Lilin magic',p:5000}]);
 const addOn=()=>{const p=PHOTOS[pSel];return !!(p&&(p.rs||isReady(p))&&!p.bund)};
 function pAddRender(){const el=$('pAdd');if(!el)return;const on=addOn();el.classList.toggle('hide',!on);$('pCard').closest('label').classList.toggle('hide',on);if(!on){el.innerHTML='';return}
-  const gs=[...new Set(RADD.map(a=>a.g))];el.innerHTML=gs.map(g=>`<div class="pag"><b class="pagh">${esc(g)}</b>${RADD.filter(a=>a.g===g).map(a=>`<label class="par"><input type="checkbox" data-ad="${esc(a.id)}"><span>${esc(a.n)}</span><b class="price">${a.p?rp(a.p)+(a.inp==='digits'?'/angka':''):'Rp 0'}</b></label>${a.inp?`<input class="pai hide" data-adv="${esc(a.id)}" ${a.inp==='digits'?'inputmode="numeric" maxlength="3" placeholder="Angka lilin, contoh: 17"':'maxlength="80" placeholder="Tulisan ucapan, contoh: Selamat ulang tahun, Dinda"'}>`:''}`).join('')}</div>`).join('')}
+  const gs=[...new Set(RADD.map(a=>a.g))];el.innerHTML=gs.map(g=>`<div class="pag"><div class="pagh"><b>${esc(g)}</b><small>Opsional</small></div>${RADD.filter(a=>a.g===g).map(a=>`<label class="par"><span>${esc(a.n)}</span><small class="pap">${a.p?'+'+rp(a.p)+(a.inp==='digits'?'/angka':''):'Gratis'}</small><input type="checkbox" data-ad="${esc(a.id)}"></label>${a.inp?`<input class="pai hide" data-adv="${esc(a.id)}" ${a.inp==='digits'?'inputmode="numeric" maxlength="3" placeholder="Angka lilin, contoh: 17"':'maxlength="80" placeholder="Tulisan ucapan, contoh: Selamat ulang tahun, Dinda"'}>`:''}`).join('')}</div>`).join('')}
 function pAddRows(){if(!addOn())return [];const R=[];for(const a of RADD){const c=document.querySelector(`#pAdd [data-ad="${CSS.escape(a.id)}"]`);if(!c||!c.checked)continue;const v=document.querySelector(`#pAdd [data-adv="${CSS.escape(a.id)}"]`),t=v?v.value.trim():'';
   if(a.inp==='digits'){const d=t.replace(/\D/g,'').slice(0,3);R.push([`${a.n}${d?' "'+d+'"':''}`,a.p*Math.max(1,d.length),`${a.n}: ${d||'-'}`])}else if(a.inp==='text')R.push([a.n,a.p,`${a.n}: ${t||'-'}`]);else R.push([a.n,a.p,a.n])}return R}
 document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('#pAdd [data-ad]');if(!c)return;const v=document.querySelector(`#pAdd [data-adv="${CSS.escape(c.dataset.ad)}"]`);if(v){v.classList.toggle('hide',!c.checked);if(c.checked)setTimeout(()=>v.focus(),30)}});
@@ -2353,6 +2354,9 @@ function pCalc(){
   {const q=Math.max(1,parseInt($('pQty').value)||1);$('pTot').textContent=rp(c.total*q)+(c.tbd?' +':'')}$('pEst').textContent=c.tbd?`Harga kue ${z.cm} cm dikonfirmasi admin.`:'';
   return c;
 }
+{const ft=$('pFoot'),q=document.querySelector('#pForm .pqty');if(ft&&q){ft.appendChild(q);ft.appendChild($('pGo'));const tr=$('pTot').parentElement;tr.classList.add('ptotrow')}}
+function pGoLbl(){try{const t=$('pTot').textContent;$('pGo').textContent='Tambah'+(t?' – '+t:'')}catch(e){}}
+new MutationObserver(pGoLbl).observe($('pTot'),{childList:true,characterData:true,subtree:true});
 $('pForm').addEventListener('input',pCalc);$('pForm').addEventListener('change',pCalc);
 $('fGrid').addEventListener('click',e=>{if(e.target.closest('button[data-i]'))setTimeout(()=>{try{pAddRender();pCalc()}catch(er){}},0)});
 $('fGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pSel=+b.dataset.i;const p=PHOTOS[pSel];READY_NOW=isReady(p);if(READY_NOW)$('pDate').value=addDays(0);
@@ -4085,6 +4089,15 @@ body.hasord .krjbar{bottom:calc(150px + env(safe-area-inset-bottom))}body.hasord
 .lbq{width:30px;height:30px;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;flex:none}
 .lbb{display:grid;gap:8px;background:var(--stage);border-radius:14px;padding:12px}.lbbh{font-size:15px}
 .lbplus{width:30px;height:30px;border-radius:50%;background:var(--berry2);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:20px;flex:none}
+/* pilihan tambahan model daftar */
+.pag{border:0!important;border-radius:0!important;margin:0 -16px;gap:0}.pagh{display:flex!important;justify-content:space-between;align-items:baseline;padding:12px 16px!important;background:var(--stage)}.pagh b{font-size:17px}.pagh small{color:var(--soft);font-size:13px}
+.par{min-height:56px!important;padding:6px 16px!important;border-top:1px dashed var(--line)!important;gap:12px!important}.par:first-of-type{border-top:0!important}.par span{flex:1;font-size:16px}.pap{color:var(--soft);font-size:14px;white-space:nowrap}
+.par input[type=checkbox]{appearance:none;-webkit-appearance:none;width:24px!important;height:24px!important;min-width:24px!important;max-width:24px!important;min-height:24px!important;max-height:24px!important;padding:0!important;box-sizing:border-box;border:2px solid #9b8a90;border-radius:50%;margin:0;flex:none;display:grid;place-items:center;background:#fff;cursor:pointer}
+.par input[type=checkbox]:checked{border-color:var(--berry2)}.par input[type=checkbox]:checked::after{content:'';width:12px;height:12px;border-radius:50%;background:var(--berry2)}
+.pai{margin:0 16px 12px!important;width:calc(100% - 32px)!important}
+.ptotrow{display:none!important}
+.pfoot{position:sticky;bottom:-16px;z-index:3;display:flex;align-items:center;gap:12px;background:#fff;padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin:0 -4px;border-top:1px solid var(--line);box-shadow:0 -8px 16px -10px #0002}
+.pfoot .pqty{margin:0!important;padding:0!important;border:0!important;flex:none}.pfoot .pqty>b{display:none}.pfoot #pGo{flex:1;margin:0;min-height:52px;font-size:16px;white-space:nowrap;padding:0 12px}
 /* gaya aplikasi: katalog, voucher, riwayat */
 #fGrid .fsec{font-family:inherit!important;letter-spacing:0;grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 0;font-size:20px;font-weight:900;color:var(--ink)}#fGrid .fsec small{font-size:13px;font-weight:700;color:var(--soft)}#fGrid .fsec[hidden]{display:none}
 #fGrid:not(.flist) button{position:relative;border:0!important;box-shadow:none!important;background:none!important;padding:0 0 6px!important;text-align:left!important;align-items:stretch!important;transform:none!important}
