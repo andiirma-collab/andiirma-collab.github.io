@@ -958,6 +958,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <input id="pQty" type="hidden" value="1">
         <label class="fl"><span>Tulisan kartu ucapan (opsional)</span><input id="pCard" maxlength="80" placeholder="Contoh: Selamat Hari Guru, Bu Ani"></label>
       </div>
+      <div id="pAdd" class="padd hide"></div>
       <div class="pqty"><b>Jumlah</b><div class="qst"><button type="button" data-pq="-1" aria-label="Kurangi">−</button><output id="pQn">1</output><button type="button" data-pq="1" aria-label="Tambah">+</button></div></div>
       <div id="pShipW" style="display:grid;gap:12px">
       <div class="row2"><label class="fl"><span>Tanggal ambil</span><input id="pDate" type="date"></label><label class="fl"><span>Pengambilan</span><select id="pShip"></select></label></div>
@@ -1097,6 +1098,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <div class="dlg sheet hide" id="rcDlg" role="dialog" aria-modal="true" aria-labelledby="rcT"><div class="shbox rcbox"><span class="shgrip" aria-hidden="true"></span><h3 id="rcT">E-Receipt</h3><pre id="rcTxt"></pre><div class="rsact"><button type="button" class="btn ghost" id="rcCopy">Salin</button><button type="button" class="btn" id="rcShare">Bagikan</button></div><button type="button" class="btn ghost" id="rcX">Tutup</button></div></div>
 <div class="dlg sheet hide" id="rtDlg" role="dialog" aria-modal="true" aria-labelledby="rtT"><div class="shbox rtbox"><button type="button" class="rtx" id="rtX" aria-label="Lewati">✕</button><span class="shgrip" aria-hidden="true"></span><h3 id="rtT">Bagaimana pesananmu?</h3><p id="rtSub"></p><div class="rate rtstars" id="rtStars"><button type="button" data-n="1" aria-label="1 bintang">☆</button><button type="button" data-n="2" aria-label="2 bintang">☆</button><button type="button" data-n="3" aria-label="3 bintang">☆</button><button type="button" data-n="4" aria-label="4 bintang">☆</button><button type="button" data-n="5" aria-label="5 bintang">☆</button></div><textarea id="rtTx" rows="3" maxlength="300" placeholder="Ceritakan pengalamanmu (opsional)"></textarea><p class="err" id="rtErr"></p><button type="button" class="btn" id="rtGo">Kirim penilaian</button></div></div>
 <button type="button" class="ordbar hide" id="ordBar"></button>
+<div class="dlg sheet hide" id="lbDlg" role="dialog" aria-modal="true" aria-labelledby="lbT">
+      <div class="shbox lbbox">
+        <span class="shgrip" aria-hidden="true"></span>
+        <h3 id="lbT">Lengkapi belanjamu</h3>
+        <div id="lbItem"></div>
+        <div id="lbMore"></div>
+        <button type="button" class="btn" id="lbCek">Cek keranjang</button>
+        <button type="button" class="btn ghost" id="lbX">Lanjut belanja</button>
+      </div>
+    </div>
 <button type="button" class="krjbar hide" id="krjBar">🛒 <b>Cek keranjang</b><span id="krjBarN"></span></button>
 <div class="dlg hide" id="done" role="dialog" aria-modal="true" aria-labelledby="doneT">
   <div>
@@ -2322,10 +2333,17 @@ $('pPlace').innerHTML=PLACES.map(p=>`<option>${p.n}</option>`).join('');
 $('pTxt').innerHTML=TXTC.map(([n])=>`<option>${n}</option>`).join('');
 $('pTopP').textContent='+'+rp(PRICE_TOPPER);$('pCandP').textContent=rp(PRICE_CANDLE);
 const isProd=()=>{const p=PHOTOS[pSel];return !!(p&&num(p.p)>0)};
+const RADD=(Array.isArray(CFG.rdyAddons)&&CFG.rdyAddons.length?CFG.rdyAddons:[{g:'Tambahan',id:'ucapan',n:'Ucapan',p:0,inp:'text'},{g:'Tambahan',id:'spiral',n:'Lilin spiral',p:0},{g:'Tambahan',id:'pisau',n:'Pisau tart',p:0},{g:'Aksesoris',id:'angka',n:'Lilin angka',p:5000,inp:'digits'},{g:'Aksesoris',id:'panjang',n:'Lilin panjang',p:10000},{g:'Aksesoris',id:'magic',n:'Lilin magic',p:5000}]);
+const addOn=()=>{const p=PHOTOS[pSel];return !!(p&&(p.rs||isReady(p))&&!p.bund)};
+function pAddRender(){const el=$('pAdd');if(!el)return;const on=addOn();el.classList.toggle('hide',!on);$('pCard').closest('label').classList.toggle('hide',on);if(!on){el.innerHTML='';return}
+  const gs=[...new Set(RADD.map(a=>a.g))];el.innerHTML=gs.map(g=>`<div class="pag"><b class="pagh">${esc(g)}</b>${RADD.filter(a=>a.g===g).map(a=>`<label class="par"><input type="checkbox" data-ad="${esc(a.id)}"><span>${esc(a.n)}</span><b class="price">${a.p?rp(a.p)+(a.inp==='digits'?'/angka':''):'Rp 0'}</b></label>${a.inp?`<input class="pai hide" data-adv="${esc(a.id)}" ${a.inp==='digits'?'inputmode="numeric" maxlength="3" placeholder="Angka lilin, contoh: 17"':'maxlength="80" placeholder="Tulisan ucapan, contoh: Selamat ulang tahun, Dinda"'}>`:''}`).join('')}</div>`).join('')}
+function pAddRows(){if(!addOn())return [];const R=[];for(const a of RADD){const c=document.querySelector(`#pAdd [data-ad="${CSS.escape(a.id)}"]`);if(!c||!c.checked)continue;const v=document.querySelector(`#pAdd [data-adv="${CSS.escape(a.id)}"]`),t=v?v.value.trim():'';
+  if(a.inp==='digits'){const d=t.replace(/\D/g,'').slice(0,3);R.push([`${a.n}${d?' "'+d+'"':''}`,a.p*Math.max(1,d.length),`${a.n}: ${d||'-'}`])}else if(a.inp==='text')R.push([a.n,a.p,`${a.n}: ${t||'-'}`]);else R.push([a.n,a.p,a.n])}return R}
+document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('#pAdd [data-ad]');if(!c)return;const v=document.querySelector(`#pAdd [data-adv="${CSS.escape(c.dataset.ad)}"]`);if(v){v.classList.toggle('hide',!c.checked);if(c.checked)setTimeout(()=>v.focus(),30)}});
 const itemPrice=(ph,cm)=>num(((ph&&ph.ps)||{})[cm])||(SIZES.find(z=>z.cm===+cm)||{}).p||null;
 const minPrice=ph=>{const v=SIZES.map(z=>itemPrice(ph,z.cm)).filter(Boolean);return v.length?Math.min(...v):null};
 function pCalc(){
-  if(isProd()){const ph=PHOTOS[pSel],q=Math.max(1,Math.min(99,parseInt($('pQty').value)||1)),c={rows:[[`${ph.n||'Produk'} × ${q}`,num(ph.p)*q]],tbd:false};c.total=c.rows[0][1];
+  if(isProd()){const ph=PHOTOS[pSel],q=Math.max(1,Math.min(99,parseInt($('pQty').value)||1)),ad=pAddRows(),c={rows:[[`${ph.n||'Produk'} × ${q}`,num(ph.p)*q],...ad.map(r=>[r[0]+(q>1?' × '+q:''),r[1]*q])],tbd:false};c.total=c.rows.reduce((t,r)=>t+(r[1]||0),0);
     $('pTot').textContent=rp(c.total);$('pEst').textContent='';return c}
   const z0=SIZES.find(x=>x.cm===+$('pSize').value),z={cm:z0.cm,p:itemPrice(PHOTOS[pSel],z0.cm)},cd=$('pCandle').value.replace(/\D/g,'').slice(0,3);
   const rows=[[`Kue ${$('pShape').value.toLowerCase()} ${z.cm} cm, tinggi 7–8 cm`,z.p]];
@@ -2336,6 +2354,7 @@ function pCalc(){
   return c;
 }
 $('pForm').addEventListener('input',pCalc);$('pForm').addEventListener('change',pCalc);
+$('fGrid').addEventListener('click',e=>{if(e.target.closest('button[data-i]'))setTimeout(()=>{try{pAddRender();pCalc()}catch(er){}},0)});
 $('fGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pSel=+b.dataset.i;const p=PHOTOS[pSel];READY_NOW=isReady(p);if(READY_NOW)$('pDate').value=addDays(0);
   $('pImg').src=imgSrc(p.id);$('pCap').textContent=(p.n||'Kue #'+(pSel+1))+' · '+catOf(p);$('pDesc').textContent=p.d||'';$('pDesc').classList.toggle('hide',!p.d);{const ik=INFO();$('pInfoT').textContent=ik;$('pInfo').classList.toggle('hide',!ik.trim()||isReady(p))}{const kt=typeof CFG.ketentuan==='string'?CFG.ketentuan:KET_DEF;$('pKetT').textContent=kt;$('pKet').classList.toggle('hide',!kt.trim()||isReady(p))}$('pErr').textContent='';
   {const keep=$('pSize').value;$('pSize').innerHTML=SIZES.map(z=>{const v=itemPrice(p,z.cm);return `<option value="${z.cm}">${z.cm} cm — ${v?rp(v):'Tanya harga'}</option>`}).join('');if(keep)$('pSize').value=keep}
@@ -2360,10 +2379,20 @@ document.addEventListener('submit',e=>{if(!e.target||e.target.id!=='pForm')retur
   const rd=isReady(p),q=Math.max(1,parseInt($('pQty').value)||1);krjLoad();
   if(KRJ.length&&!!KRJ[0].ready!==rd){if(!confirm(rd?'Keranjang berisi kue katalog. Kue ready stok harus dipesan terpisah. Kosongkan keranjang dan tambahkan kue ini?':'Keranjang berisi kue ready stok. Kue katalog harus dipesan terpisah. Kosongkan keranjang dan tambahkan kue ini?'))return;KRJ=[]}
   const c=pCalc(),cd=$('pCandle').value.replace(/\D/g,'').slice(0,3),msg=$('pMsg').value.trim();
-  const lines=pr?[$('pCard').value.trim()?`Tulisan kartu: ${$('pCard').value.trim()}`:'']:[`Bentuk: ${$('pShape').value}`,`Ukuran: ${$('pSize').value} cm`,`Warna kue: ${$('pColor').value.trim()}`,`Tema: ${$('pTheme').value}`,$('pTopper').checked?'Topper: Happy Birthday + figure':'',msg?`Tulisan: ${msg} (${$('pPlace').value}, ${$('pTxt').value})`:'',cd?`Lilin angka: ${cd}`:''];
-  const unit=pr?num(p.p):c.total;
-  KRJ.push({pi:pSel,id:p.id,n:p.n||'Kue #'+(pSel+1),kat:p.rs?p.rk:catOf(p),ready:rd,cab:rd?String((p.ready&&p.ready.cab)||''):'',tgl:ymd(new Date()),qty:q,unit,tbd:!!c.tbd,lines:lines.filter(Boolean),rows:pr?[[p.n||'Produk',num(p.p)]]:c.rows});
-  krjSave();$('pdlg').classList.add('hide');notify('🛒 '+(p.n||'Kue')+' masuk keranjang');krjBar()});
+  const AD=pAddRows();if(AD.some(r=>/^Lilin angka: -$/.test(r[2]))){$('pErr').textContent='Isi angka untuk lilin angka.';return}
+  const lines=pr?[!addOn()&&$('pCard').value.trim()?`Tulisan kartu: ${$('pCard').value.trim()}`:'',...AD.map(r=>r[2])]:[`Bentuk: ${$('pShape').value}`,`Ukuran: ${$('pSize').value} cm`,`Warna kue: ${$('pColor').value.trim()}`,`Tema: ${$('pTheme').value}`,$('pTopper').checked?'Topper: Happy Birthday + figure':'',msg?`Tulisan: ${msg} (${$('pPlace').value}, ${$('pTxt').value})`:'',cd?`Lilin angka: ${cd}`:''];
+  const unit=pr?num(p.p)+AD.reduce((t,r)=>t+r[1],0):c.total;
+  KRJ.push({pi:pSel,id:p.id,n:p.n||'Kue #'+(pSel+1),kat:p.rs?p.rk:catOf(p),ready:rd,cab:rd?String((p.ready&&p.ready.cab)||''):'',tgl:ymd(new Date()),qty:q,unit,tbd:!!c.tbd,lines:lines.filter(Boolean),rows:pr?[[p.n||'Produk',num(p.p)],...AD.map(r=>[r[0],r[1]])]:c.rows});
+  krjSave();$('pdlg').classList.add('hide');krjBar();lbOpen(KRJ[KRJ.length-1])},true);
+function lbOpen(it){if(!it)return;const p=PHOTOS[it.pi]||{};
+  $('lbItem').innerHTML=`<div class="lbit"><span class="lbimg">${imgSrc(it.id)?`<img src="${imgSrc(it.id)}" alt="">`:'🎂'}</span><span class="lbtx"><b>${esc(it.n)}</b>${it.lines.length?`<small>${esc(it.lines.join(', '))}</small>`:''}<em>Ditambahkan ke keranjang!</em></span><i class="lbq">${it.qty}</i></div>`;
+  const B=PHOTOS.map((x,i)=>[x,i]).filter(([x,i])=>x.bund&&i!==it.pi&&!x.habis).slice(0,4);
+  $('lbMore').innerHTML=B.length?`<div class="lbb"><b class="lbbh">Bundling, lebih hemat lebih puas</b>${B.map(([x,i])=>`<button type="button" class="lbbi" data-lbi="${i}"><span class="lbimg">${imgSrc(x.id)?`<img src="${imgSrc(x.id)}" alt="">`:'🎁'}</span><span class="lbtx"><b>${esc(String(x.n).replace(/^🎁 /,''))}</b><small>${rp(num(x.p))}${x.orig?` <s>${rp(x.orig)}</s>`:''}</small></span><i class="lbplus">+</i></button>`).join('')}</div>`:'';
+  $('lbDlg').classList.remove('hide');try{krjBar()}catch(e){}}
+$('lbX').addEventListener('click',()=>{$('lbDlg').classList.add('hide');krjBar()});
+$('lbDlg').addEventListener('click',e=>{if(e.target.id==='lbDlg')$('lbDlg').classList.add('hide')});
+$('lbCek').addEventListener('click',()=>{$('lbDlg').classList.add('hide');krjOpen()});
+$('lbMore').addEventListener('click',e=>{const b=e.target.closest('[data-lbi]');if(!b)return;$('lbDlg').classList.add('hide');const g=$('fGrid').querySelector(`button[data-i="${b.dataset.lbi}"]`);if(g)g.click()});
 $('pCek').addEventListener('click',()=>{$('pdlg').classList.add('hide');krjOpen()});
 $('krjBar').addEventListener('click',krjOpen);
 $('krjX').addEventListener('click',()=>{$('krjDlg').classList.add('hide');READY_NOW=false;pendingOrder=null;cxBack()});
@@ -4044,6 +4073,18 @@ body.hasord .krjbar{bottom:calc(150px + env(safe-area-inset-bottom))}body.hasord
 #fGrid button.habis{opacity:.55;filter:grayscale(.6)}#fGrid button.habis .fplus{display:none}.fgrid .phabis{color:#b3261e!important}
 .shpick{display:block;margin-top:8px;color:var(--soft);font-size:13px}
 .ntf{top:50%!important;transform:translate(-50%,-50%)!important;z-index:9999!important;width:max-content;max-width:min(86vw,420px)!important;padding:16px 20px!important;font-size:15.5px;line-height:1.45}
+/* tambahan & aksesoris cake ready */
+.padd{display:grid;gap:12px}.pag{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.pagh{padding:10px 12px;background:var(--stage);font-size:15px}
+.par{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border-top:1px solid var(--line);cursor:pointer}.par input{width:20px;height:20px;accent-color:var(--berry2)}.par span{flex:1}.par .price{font-weight:700}
+.pai{margin:0 12px 10px;width:calc(100% - 24px)}
+/* lengkapi belanjamu */
+.lbbox{display:grid;gap:12px}.lbbox h3{margin:0}
+.lbit,.lbbi{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px;background:#fff;text-align:start;width:100%}
+.lbimg{width:64px;height:64px;border-radius:12px;overflow:hidden;flex:none;display:grid;place-items:center;background:var(--stage);font-size:28px}.lbimg img{width:100%;height:100%;object-fit:cover}
+.lbtx{flex:1;display:grid;gap:2px;min-width:0}.lbtx small{color:var(--soft)}.lbtx em{font-style:normal;color:#2e7d32;font-weight:700;font-size:14px}.lbtx s{color:var(--soft)}
+.lbq{width:30px;height:30px;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;flex:none}
+.lbb{display:grid;gap:8px;background:var(--stage);border-radius:14px;padding:12px}.lbbh{font-size:15px}
+.lbplus{width:30px;height:30px;border-radius:50%;background:var(--berry2);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:20px;flex:none}
 /* gaya aplikasi: katalog, voucher, riwayat */
 #fGrid .fsec{font-family:inherit!important;letter-spacing:0;grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 0;font-size:20px;font-weight:900;color:var(--ink)}#fGrid .fsec small{font-size:13px;font-weight:700;color:var(--soft)}#fGrid .fsec[hidden]{display:none}
 #fGrid:not(.flist) button{position:relative;border:0!important;box-shadow:none!important;background:none!important;padding:0 0 6px!important;text-align:left!important;align-items:stretch!important;transform:none!important}
