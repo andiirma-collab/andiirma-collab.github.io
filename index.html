@@ -578,45 +578,45 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     </div>
     <div class="step off" data-pane="promo">
       <h3>Slide promo di beranda</h3>
-      <p>Tampil di bagian atas beranda pelanggan dan bergeser otomatis. Tombol Lihat membuka kategori katalog yang dipilih. Ukuran gambar terbaik: melebar (misal 1200×500).</p>
+      <p class="hide">Tampil di bagian atas beranda pelanggan dan bergeser otomatis. Tombol Lihat membuka kategori katalog yang dipilih. Ukuran gambar terbaik: melebar (misal 1200×500).</p>
       <div id="pmS" style="display:grid;gap:10px"></div>
       <button type="button" class="btn ghost" data-add="slides" style="margin-top:10px">+ Tambah slide</button>
       <p id="pmSMsg" style="margin:6px 0 0;font-weight:700;color:var(--berry2)"></p>
     </div>
     <div class="step off" data-pane="promo">
       <h3>Pemberitahuan di tampilan depan</h3>
-      <p>Muncul sekali setiap pelanggan membuka aplikasi, dengan gambar kue dari katalog dan tombol menuju kategori katalog.</p>
+      <p class="hide">Muncul sekali setiap pelanggan membuka aplikasi, dengan gambar kue dari katalog dan tombol menuju kategori katalog.</p>
       <div class="pform" id="pmN"></div>
       <div class="mini" style="margin-top:10px"><button type="button" class="btn ghost" id="annPrev">Lihat contoh</button></div>
     </div>
     <div class="step off" data-pane="promo" id="oPromo">
       <h3>Voucher</h3>
-      <p>Pelanggan memasukkan kode voucher saat memeriksa pesanan. Potongan dihitung otomatis dan diperiksa lagi oleh server.</p>
+      <p class="hide">Pelanggan memasukkan kode voucher saat memeriksa pesanan. Potongan dihitung otomatis dan diperiksa lagi oleh server.</p>
       <div id="pmV" style="display:grid;gap:10px"></div>
       <button type="button" class="btn ghost" data-add="vouchers" style="margin-top:10px">+ Tambah voucher</button>
     </div>
     <div class="step off" data-pane="promo">
       <h3>Member (kartu stempel)</h3>
-      <p>Setiap pesanan selesai = 1 stempel. Setelah stempel penuh, pelanggan bisa memakai hadiah saat memesan.</p>
+      <p class="hide">Setiap pesanan selesai = 1 stempel. Setelah stempel penuh, pelanggan bisa memakai hadiah saat memesan.</p>
       <div id="pmM" class="pform"></div>
     </div>
     <div class="step off" data-pane="promo">
       <h3>Poin belanja</h3>
-      <p>Pelanggan dapat poin dari setiap pesanan yang sudah selesai, dan bisa menukarnya sebagai potongan saat memesan. Jumlah poin tampil di layar depan pelanggan.</p>
+      <p class="hide">Pelanggan dapat poin dari setiap pesanan yang sudah selesai, dan bisa menukarnya sebagai potongan saat memesan. Jumlah poin tampil di layar depan pelanggan.</p>
       <div id="pmP" class="pform"></div>
       <h4 style="margin:16px 0 6px">Level member</h4>
       <div id="pmL" class="pform"></div>
     </div>
     <div class="step off" data-pane="promo">
       <h3>Menu bundling</h3>
-      <p>Paket bundling tampil di <b>Cake ready</b> (bisa Pick Up atau Delivery) dan di kategori <b>Bundling</b> katalog. Pelanggan memesan per paket dengan harga yang Ibu tentukan. Foto boleh dikosongkan.</p>
+      <p class="hide">Paket bundling tampil di <b>Cake ready</b> (bisa Pick Up atau Delivery) dan di kategori <b>Bundling</b> katalog. Pelanggan memesan per paket dengan harga yang Ibu tentukan. Foto boleh dikosongkan.</p>
       <div id="pmB" style="display:grid;gap:10px"></div>
       <button type="button" class="btn ghost" id="pmBAdd" style="margin-top:10px">+ Tambah bundling</button>
       <p id="pmBMsg" style="margin:6px 0 0;font-weight:700;color:var(--berry2)"></p>
     </div>
     <div class="step off" data-pane="promo">
       <h3>Hadiah tukar poin</h3>
-      <p>Pelanggan menukar poin dengan hadiah di halaman Voucher. Mereka mendapat kode penukaran (TP…), lalu menunjukkannya saat ambil pesanan. Tandai "Sudah diberikan" setelah hadiah diserahkan.</p>
+      <p class="hide">Pelanggan menukar poin dengan hadiah di halaman Voucher. Mereka mendapat kode penukaran (TP…), lalu menunjukkannya saat ambil pesanan. Tandai "Sudah diberikan" setelah hadiah diserahkan.</p>
       <div id="pmT" style="display:grid;gap:8px"></div>
       <button type="button" class="btn ghost" id="pmTAdd" style="margin-top:10px">+ Tambah hadiah</button>
       <h4 style="margin:18px 0 6px">Riwayat penukaran</h4>
@@ -625,18 +625,18 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     </div>
     <div class="step off" data-pane="promo">
       <h3>Ajak teman</h3>
-      <p>Setiap pelanggan punya link ajak teman di menu Pesanan saya. Teman baru dapat potongan di pesanan pertama, dan pengajak dapat saldo setelah pesanan teman selesai.</p>
+      <p class="hide">Setiap pelanggan punya link ajak teman di menu Pesanan saya. Teman baru dapat potongan di pesanan pertama, dan pengajak dapat saldo setelah pesanan teman selesai.</p>
       <div id="pmR" class="pform"></div>
     </div>
     <div class="step off" data-pane="promo">
       <h3>Tambahan saat checkout</h3>
-      <p>Ditawarkan ke pelanggan saat memeriksa pesanan (kue hias maupun katalog), misalnya balon, kartu ucapan, bunga, atau snack box.</p>
+      <p class="hide">Ditawarkan ke pelanggan saat memeriksa pesanan (kue hias maupun katalog), misalnya balon, kartu ucapan, bunga, atau snack box.</p>
       <div id="pmA" style="display:grid;gap:8px"></div>
       <button type="button" class="btn ghost" data-add="addons" style="margin-top:10px">+ Tambah pilihan</button>
     </div>
     <div class="step off" data-pane="promo">
       <h3>Ongkir per zona</h3>
-      <p>Pelanggan yang memilih diantar wajib memilih zona, lalu ongkir ditambahkan ke total. Kosongkan daftar ini kalau ongkir ingin dikonfirmasi manual.</p>
+      <p class="hide">Pelanggan yang memilih diantar wajib memilih zona, lalu ongkir ditambahkan ke total. Kosongkan daftar ini kalau ongkir ingin dikonfirmasi manual.</p>
       <div id="pmZ" style="display:grid;gap:8px"></div>
       <button type="button" class="btn ghost" data-add="ongkir" style="margin-top:10px">+ Tambah zona</button>
     </div>
@@ -654,7 +654,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     </div>
     <div class="step off srvonly" data-pane="promo">
       <h3>Pengingat ulang tahun otomatis</h3>
-      <p>Setiap hari pukul 09.00 WITA, server mengirim WhatsApp ke pelanggan yang tahun lalu mengambil kue pada tanggal yang sama (beberapa hari lagi), supaya mereka pesan lagi. Butuh WhatsApp (Fonnte) aktif.</p>
+      <p class="hide">Setiap hari pukul 09.00 WITA, server mengirim WhatsApp ke pelanggan yang tahun lalu mengambil kue pada tanggal yang sama (beberapa hari lagi), supaya mereka pesan lagi. Butuh WhatsApp (Fonnte) aktif.</p>
       <div style="display:grid;gap:10px;max-width:520px">
         <label style="display:flex;gap:8px;align-items:center;font-weight:800;min-height:44px"><input type="checkbox" id="ingOn" style="width:22px;height:22px"> Aktifkan pengingat</label>
         <label class="fl"><span>Kirim berapa hari sebelumnya</span><input type="number" id="ingHari" min="1" max="30" value="7"></label>
