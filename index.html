@@ -202,6 +202,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="apanel hide" id="aPanel"><button type="button" class="aback icback" id="aBack" aria-label="Kembali">‹</button><div id="aBody"></div></div>
     <div class="sosbox" id="aSos"></div>
     <p class="appver" style="text-align:center"></p>
+    <div style="text-align:center;margin:-4px 0 14px"><button type="button" class="btn ghost" id="aReload" style="width:auto;min-height:40px;padding:0 18px">🔄 Muat ulang aplikasi</button></div>
   </div></section>
   <div class="dlg sheet hide" id="halDlg" role="dialog" aria-modal="true" aria-labelledby="halT">
     <div class="shbox">
@@ -1957,6 +1958,7 @@ $('csDlg').addEventListener('click',e=>{if(e.target===$('csDlg'))$('csDlg').clas
 /* ---------- versi, merchandise, pesanan saya sebagai halaman ---------- */
 const APP_VER='1.4.1';document.querySelectorAll('.appver').forEach(e=>e.textContent='Choco Fun 13 · Versi aplikasi '+APP_VER);
 $('backBtn').addEventListener('click',()=>setMode('home'));
+$('aReload').addEventListener('click',async()=>{notify('Memuat versi terbaru…');try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),400)});
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}window.addEventListener('pageshow',()=>{try{window.scrollTo(0,0)}catch(e){}});setTimeout(()=>{try{window.scrollTo(0,0)}catch(e){}},50);try{const H=document.querySelector('#app>header.top');const up=()=>document.documentElement.style.setProperty('--hdr',H.getBoundingClientRect().height+'px');up();new ResizeObserver(up).observe(H);addEventListener('resize',up)}catch(e){}
 (function(){let stop=false;const st=()=>{stop=true};['touchstart','wheel','keydown','mousedown'].forEach(ev=>addEventListener(ev,st,{once:true,passive:true}));const t0=Date.now(),f=()=>{if(stop||Date.now()-t0>4000)return;try{if(scrollY>0)scrollTo(0,0)}catch(e){}requestAnimationFrame(f)};requestAnimationFrame(f)})();
 {const w=$('mineWrap'),inner=$('trk').firstElementChild;w.appendChild(inner);inner.classList.add('minepg');$('trkClose').textContent='‹';$('trkClose').classList.add('icback');$('trkClose').setAttribute('aria-label','Kembali')}
@@ -3285,7 +3287,7 @@ async function loadSrvCust(){SRVC=true;
   catch(e){srvCust=[];cWarn=e&&e.code==='aksi'?'Server belum mencatat login pelanggan. Perbarui Code.gs di Apps Script (lihat petunjuk), lalu terapkan versi baru. Sementara ini yang tampil hanya pelanggan yang pernah memesan.':'Data login pelanggan belum bisa dimuat. Yang tampil pelanggan yang pernah memesan.'}
   renderCust()}
 function srvCustList(){const m=new Map();
-  for(const c of srvCust){const h=hp0(c.hp);if(!h)continue;m.set(h,{id:h,nama:c.nama,hp:h,last:c.terakhir,first:c.pertama,login:+c.login||0})}
+  for(const c of srvCust){const h=hp0(c.hp);if(!h)continue;m.set(h,{id:h,nama:c.nama,hp:h,last:c.terakhir,first:c.pertama,login:+c.login||0,saldo:c.saldo,poin:c.poin,level:c.level,belanja:c.belanja})}
   for(const o of oList){const h=hp0(o.hp);if(!h)continue;const c=m.get(h)||{id:h,nama:o.nama,hp:h,last:'',login:0};if(!c.nama)c.nama=o.nama;const w=new Date(o.waktu);if(!c.last||new Date(c.last)<w)c.last=o.waktu;m.set(h,c)}
   return [...m.values()].sort((a,b)=>(new Date(b.last)||0)-(new Date(a.last)||0))}
 function custOrdersHtml(h){const l=oList.filter(o=>hp0(o.hp)===h);
@@ -3305,7 +3307,7 @@ function renderCust(){
     $('cCount').textContent=all.length+' pelanggan';
     $('cNote').textContent=cWarn||(all.length?(list.length?'':'Tidak ada yang cocok.'):'Belum ada pelanggan.');
     $('cList').innerHTML=cPage(list).map(c=>{const n=oList.filter(o=>hp0(o.hp)===c.hp).length,open=cOpen.has(c.hp);return `<article class="cu" data-hp="${esc(c.hp)}"><div class="cuh"><b>${esc(c.nama||'Tanpa nama')}</b><button type="button" class="btn ${open?'':'ghost'}" data-act="det" aria-expanded="${open}">${open?'Tutup':'Detail'}</button></div>
-      <a href="https://wa.me/${esc(wa62(c.hp))}" target="_blank" rel="noopener">${esc(c.hp)}</a><span class="meta">${n} pesanan${c.last?' · terakhir aktif '+esc(fmtW(c.last)):''}${c.login?' · '+c.login+'× masuk':''}</span>${open?`<div class="det">${custOrdersHtml(c.hp)}</div>`:''}</article>`}).join('');return}
+      <a href="https://wa.me/${esc(wa62(c.hp))}" target="_blank" rel="noopener">${esc(c.hp)}</a><span class="meta">${n} pesanan${c.last?' · terakhir aktif '+esc(fmtW(c.last)):''}${c.login?' · '+c.login+'× masuk':''}</span>${c.saldo!=null||c.poin!=null?`<div class="cusal"><span>💰 Saldo <b>${rp(+c.saldo||0)}</b></span><span>⭐ Poin <b>${+c.poin||0}</b></span>${c.level?`<span>🏅 ${esc(c.level)}</span>`:''}${+c.belanja?`<span>Belanja ${rp(+c.belanja)}</span>`:''}</div>`:''}${open?`<div class="det">${custOrdersHtml(c.hp)}</div>`:''}</article>`}).join('');return}
   const q=$('cSearch').value.trim().toLowerCase(),list=custs.filter(c=>!q||[c.nama,c.hp,c.kode].join(' ').toLowerCase().includes(q));
   $('cCount').textContent=custs.length+' pelanggan tercatat';
   $('cNote').textContent=custs.length?(list.length?'':'Tidak ada yang cocok.'):'Belum ada pelanggan tersimpan.';
@@ -4115,6 +4117,8 @@ html,body{overflow-anchor:none}
 #app:has(#hiasMode:not(.hide))>header.top{position:relative}
 #fotoMode #fCats{position:-webkit-sticky;position:sticky;top:var(--hdr,64px);z-index:24;background:var(--bg,#fff7f9);margin-left:calc(-1*max(4vw,14px));margin-right:calc(-1*max(4vw,14px));padding-left:max(4vw,14px);padding-right:max(4vw,14px);box-shadow:0 6px 10px -10px #0003}
 #app:has(#hiasMode:not(.hide)) #fCats{position:static}
+.mcard img{object-fit:contain!important;aspect-ratio:auto!important;height:auto!important;max-height:340px;background:none!important}
+.cusal{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:14px;color:var(--soft)}.cusal b{color:var(--berry2)}
 /* gaya aplikasi: katalog, voucher, riwayat */
 #fGrid .fsec{font-family:inherit!important;letter-spacing:0;grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 0;font-size:20px;font-weight:900;color:var(--ink)}#fGrid .fsec small{font-size:13px;font-weight:700;color:var(--soft)}#fGrid .fsec[hidden]{display:none}
 #fGrid:not(.flist) button{position:relative;border:0!important;box-shadow:none!important;background:none!important;padding:0 0 6px!important;text-align:left!important;align-items:stretch!important;transform:none!important}
