@@ -1955,7 +1955,8 @@ $('csDlg').addEventListener('click',e=>{if(e.target===$('csDlg'))$('csDlg').clas
 /* ---------- versi, merchandise, pesanan saya sebagai halaman ---------- */
 const APP_VER='1.4.0';document.querySelectorAll('.appver').forEach(e=>e.textContent='Choco Fun 13 · Versi aplikasi '+APP_VER);
 $('backBtn').addEventListener('click',()=>setMode('home'));
-try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}window.addEventListener('pageshow',()=>{try{window.scrollTo(0,0)}catch(e){}});setTimeout(()=>{try{window.scrollTo(0,0)}catch(e){}},50);(function(){let stop=false;const st=()=>{stop=true};['touchstart','wheel','keydown','mousedown'].forEach(ev=>addEventListener(ev,st,{once:true,passive:true}));const t0=Date.now(),f=()=>{if(stop||Date.now()-t0>4000)return;try{if(scrollY>0)scrollTo(0,0)}catch(e){}requestAnimationFrame(f)};requestAnimationFrame(f)})();
+try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}window.addEventListener('pageshow',()=>{try{window.scrollTo(0,0)}catch(e){}});setTimeout(()=>{try{window.scrollTo(0,0)}catch(e){}},50);try{const H=document.querySelector('#app>header.top');const up=()=>document.documentElement.style.setProperty('--hdr',H.getBoundingClientRect().height+'px');up();new ResizeObserver(up).observe(H);addEventListener('resize',up)}catch(e){}
+(function(){let stop=false;const st=()=>{stop=true};['touchstart','wheel','keydown','mousedown'].forEach(ev=>addEventListener(ev,st,{once:true,passive:true}));const t0=Date.now(),f=()=>{if(stop||Date.now()-t0>4000)return;try{if(scrollY>0)scrollTo(0,0)}catch(e){}requestAnimationFrame(f)};requestAnimationFrame(f)})();
 {const w=$('mineWrap'),inner=$('trk').firstElementChild;w.appendChild(inner);inner.classList.add('minepg');$('trkClose').textContent='‹';$('trkClose').classList.add('icback');$('trkClose').setAttribute('aria-label','Kembali')}
 $('trkClose').addEventListener('click',()=>setMode('home'));
 const isMerch=p=>/merch|hampers|buket|souvenir/i.test(catOf(p)+' '+((p&&p.k)||''));
@@ -4108,6 +4109,8 @@ html,body{overflow-anchor:none}
 /* bar pink selalu terlihat di atas */
 #app>header.top{position:-webkit-sticky;position:sticky;top:0;z-index:25}
 #app:has(#hiasMode:not(.hide))>header.top{position:relative}
+#fotoMode #fCats{position:-webkit-sticky;position:sticky;top:var(--hdr,64px);z-index:24;background:var(--bg,#fff7f9);margin-left:calc(-1*max(4vw,14px));margin-right:calc(-1*max(4vw,14px));padding-left:max(4vw,14px);padding-right:max(4vw,14px);box-shadow:0 6px 10px -10px #0003}
+#app:has(#hiasMode:not(.hide)) #fCats{position:static}
 /* gaya aplikasi: katalog, voucher, riwayat */
 #fGrid .fsec{font-family:inherit!important;letter-spacing:0;grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 0;font-size:20px;font-weight:900;color:var(--ink)}#fGrid .fsec small{font-size:13px;font-weight:700;color:var(--soft)}#fGrid .fsec[hidden]{display:none}
 #fGrid:not(.flist) button{position:relative;border:0!important;box-shadow:none!important;background:none!important;padding:0 0 6px!important;text-align:left!important;align-items:stretch!important;transform:none!important}
