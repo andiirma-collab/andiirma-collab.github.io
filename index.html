@@ -22,6 +22,8 @@ html.sesi #boot{display:grid;position:fixed;inset:0;z-index:60;place-content:cen
 <link rel="icon" type="image/png" href="icon-192.png?v=5">
 <link rel="apple-touch-icon" href="icon-512.png?v=5">
 <title>Pesan Kue Chocofun13</title>
+<meta name="apple-mobile-web-app-title" content="Chocofun13">
+<meta name="application-name" content="Chocofun13">
 <script>try{history.scrollRestoration='manual'}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Pacifico&display=swap">
@@ -2218,7 +2220,7 @@ function vchRender(){const L=vchActive(),pre=store.get('kue-vpre')||'';$('vchN')
   const ttl=v=>v.t==='%'?`Diskon ${num(v.v)}%`:`Potongan ${rp(num(v.v))}`,kk=n=>n>=1000?(n%1000?rp(n):'Rp'+(n/1000)+'K'):rp(n);
   $('vchList').innerHTML=L.length?L.map(v=>`<div class="vtk"><i class="vic" aria-hidden="true">%</i><div class="vtx"><b>${esc(ttl(v))}${v.first?' <em>(Pelanggan baru)</em>':''}</b>${v.t==='%'&&num(v.maks)?`<small>Maksimum ${esc(kk(num(v.maks)))}</small>`:''}<small class="vcode">Kode: <code>${esc(v.k)}</code></small></div><div class="vft"><span><small>Berlaku hingga</small><b>${v.exp?esc(fmtTgl(v.exp)):'-'}</b></span><span><small>Min. transaksi</small><b>${num(v.min)?esc(rp(num(v.min))):'-'}</b></span><button type="button" class="btn" data-vk="${esc(v.k)}">${pre===String(v.k).toUpperCase()?'Dipakai ✓':'Pakai'}</button></div></div>`).join(''):'<p class="empty">Belum ada voucher saat ini. Pantau terus ya!</p>'}
 document.addEventListener('click',e=>{if(e.target.closest('.mtygo')){const t=document.querySelector('.tile[data-go=katalog]');if(t)t.click()}});
-document.querySelector('.vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-vt]');if(!b)return;for(const x of document.querySelectorAll('.vtabs [data-vt]'))x.setAttribute('aria-selected',x===b);for(const [t,id] of [['v','vtV'],['p','vtP'],['r','vtR']])$(id).classList.toggle('hide',b.dataset.vt!==t)});
+document.querySelector('#vchMode .vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-vt]');if(!b)return;for(const x of document.querySelectorAll('#vchMode .vtabs [data-vt]'))x.setAttribute('aria-selected',x===b);for(const [t,id] of [['v','vtV'],['p','vtP'],['r','vtR']])$(id).classList.toggle('hide',b.dataset.vt!==t)});
 function vchUse(k){k=String(k||'').toUpperCase();store.set('kue-vpre',k);vchRender();notify('Voucher '+k+' akan otomatis terisi saat memeriksa pesanan.')}
 $('vPromo').addEventListener('submit',e=>{e.preventDefault();const k=$('vPromoIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),m=$('vPromoMsg');if(!k){m.textContent='Masukkan kode promo.';return}
   const v=vchActive().find(x=>String(x.k).toUpperCase()===k);if(!v){m.textContent='Kode promo tidak ditemukan atau sudah tidak berlaku.';return}m.textContent='';$('vPromoIn').value='';vchUse(k)});
