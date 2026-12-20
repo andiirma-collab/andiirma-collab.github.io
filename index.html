@@ -1957,7 +1957,7 @@ $('csDlg').addEventListener('click',e=>{if(e.target===$('csDlg'))$('csDlg').clas
 
 
 /* ---------- versi, merchandise, pesanan saya sebagai halaman ---------- */
-const APP_VER='1.4.2';document.querySelectorAll('.appver').forEach(e=>e.textContent='Choco Fun 13 · Versi aplikasi '+APP_VER);
+const APP_VER='1.4.3';document.querySelectorAll('.appver').forEach(e=>e.textContent='Choco Fun 13 · Versi aplikasi '+APP_VER);
 $('backBtn').addEventListener('click',()=>setMode('home'));
 $('aReload').addEventListener('click',async()=>{notify('Memuat versi terbaru…');try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),400)});
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}window.addEventListener('pageshow',()=>{try{window.scrollTo(0,0)}catch(e){}});setTimeout(()=>{try{window.scrollTo(0,0)}catch(e){}},50);try{const H=document.querySelector('#app>header.top');const up=()=>document.documentElement.style.setProperty('--hdr',H.getBoundingClientRect().height+'px');up();new ResizeObserver(up).observe(H);addEventListener('resize',up)}catch(e){}
@@ -4139,7 +4139,7 @@ html,body{overflow-anchor:none}
 #app:has(#hiasMode:not(.hide))>header.top{position:relative}
 #fotoMode #fCats{position:-webkit-sticky;position:sticky;top:var(--hdr,64px);z-index:24;background:var(--bg,#fff7f9);margin-left:calc(-1*max(4vw,14px));margin-right:calc(-1*max(4vw,14px));padding-left:max(4vw,14px);padding-right:max(4vw,14px);box-shadow:0 6px 10px -10px #0003}
 #app:has(#hiasMode:not(.hide)) #fCats{position:static}
-.mcard img{object-fit:contain!important;aspect-ratio:auto!important;height:auto!important;max-height:340px;background:none!important}
+.mcard img{object-fit:contain!important;aspect-ratio:1!important;height:auto!important;background:#fbe4eb!important}
 .cusal{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:14px;color:var(--soft)}.cusal b{color:var(--berry2)}
 #owner .rarow{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important;gap:6px!important;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}
 #owner .rarow>*{margin:0!important;min-width:0;width:100%!important;min-height:40px!important}#owner .rarow input[data-rf=n]{grid-column:1/-1}#owner .rarow .tpon{width:auto!important;display:flex;align-items:center;gap:6px}#owner .rarow .btn{min-height:38px!important}
