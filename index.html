@@ -578,20 +578,20 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     </div>
     <div class="step off" data-pane="promo">
       <h3>Slide promo di beranda</h3>
-      <p class="hide">Tampil di bagian atas beranda pelanggan dan bergeser otomatis. Tombol Lihat membuka kategori katalog yang dipilih. Ukuran gambar terbaik: melebar (misal 1200×500).</p>
+      <p>Tampil di bagian atas beranda pelanggan dan bergeser otomatis. Tombol Lihat membuka kategori katalog yang dipilih. Ukuran gambar terbaik: melebar (misal 1200×500).</p>
       <div id="pmS" style="display:grid;gap:10px"></div>
       <button type="button" class="btn ghost" data-add="slides" style="margin-top:10px">+ Tambah slide</button>
       <p id="pmSMsg" style="margin:6px 0 0;font-weight:700;color:var(--berry2)"></p>
     </div>
     <div class="step off" data-pane="promo">
       <h3>Pemberitahuan di tampilan depan</h3>
-      <p class="hide">Muncul sekali setiap pelanggan membuka aplikasi, dengan gambar kue dari katalog dan tombol menuju kategori katalog.</p>
+      <p>Muncul sekali setiap pelanggan membuka aplikasi, dengan gambar kue dari katalog dan tombol menuju kategori katalog.</p>
       <div class="pform" id="pmN"></div>
       <div class="mini" style="margin-top:10px"><button type="button" class="btn ghost" id="annPrev">Lihat contoh</button></div>
     </div>
     <div class="step off" data-pane="promo" id="oPromo">
       <h3>Voucher</h3>
-      <p class="hide">Pelanggan memasukkan kode voucher saat memeriksa pesanan. Potongan dihitung otomatis dan diperiksa lagi oleh server.</p>
+      <p>Pelanggan memasukkan kode voucher saat memeriksa pesanan. Potongan dihitung otomatis dan diperiksa lagi oleh server.</p>
       <div id="pmV" style="display:grid;gap:10px"></div>
       <button type="button" class="btn ghost" data-add="vouchers" style="margin-top:10px">+ Tambah voucher</button>
     </div>
@@ -602,14 +602,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     </div>
     <div class="step off" data-pane="promo">
       <h3>Poin belanja</h3>
-      <p class="hide">Pelanggan dapat poin dari setiap pesanan yang sudah selesai, dan bisa menukarnya sebagai potongan saat memesan. Jumlah poin tampil di layar depan pelanggan.</p>
+      <p>Pelanggan dapat poin dari setiap pesanan yang sudah selesai, dan bisa menukarnya sebagai potongan saat memesan. Jumlah poin tampil di layar depan pelanggan.</p>
       <div id="pmP" class="pform"></div>
       <h4 style="margin:16px 0 6px">Level member</h4>
       <div id="pmL" class="pform"></div>
     </div>
     <div class="step off" data-pane="promo">
       <h3>Menu bundling</h3>
-      <p class="hide">Paket bundling tampil di <b>Cake ready</b> (bisa Pick Up atau Delivery) dan di kategori <b>Bundling</b> katalog. Pelanggan memesan per paket dengan harga yang Ibu tentukan. Foto boleh dikosongkan.</p>
+      <p>Paket bundling tampil di <b>Cake ready</b> (bisa Pick Up atau Delivery) dan di kategori <b>Bundling</b> katalog. Pelanggan memesan per paket dengan harga yang Ibu tentukan. Foto boleh dikosongkan.</p>
       <div id="pmB" style="display:grid;gap:10px"></div>
       <button type="button" class="btn ghost" id="pmBAdd" style="margin-top:10px">+ Tambah bundling</button>
       <p id="pmBMsg" style="margin:6px 0 0;font-weight:700;color:var(--berry2)"></p>
@@ -630,13 +630,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     </div>
     <div class="step off" data-pane="promo">
       <h3>Tambahan saat checkout</h3>
-      <p class="hide">Ditawarkan ke pelanggan saat memeriksa pesanan (kue hias maupun katalog), misalnya balon, kartu ucapan, bunga, atau snack box.</p>
+      <p>Ditawarkan ke pelanggan saat memeriksa pesanan (kue hias maupun katalog), misalnya balon, kartu ucapan, bunga, atau snack box.</p>
       <div id="pmA" style="display:grid;gap:8px"></div>
       <button type="button" class="btn ghost" data-add="addons" style="margin-top:10px">+ Tambah pilihan</button>
     </div>
     <div class="step off" data-pane="promo">
       <h3>Ongkir per zona</h3>
-      <p class="hide">Pelanggan yang memilih diantar wajib memilih zona, lalu ongkir ditambahkan ke total. Kosongkan daftar ini kalau ongkir ingin dikonfirmasi manual.</p>
+      <p>Pelanggan yang memilih diantar wajib memilih zona, lalu ongkir ditambahkan ke total. Kosongkan daftar ini kalau ongkir ingin dikonfirmasi manual.</p>
       <div id="pmZ" style="display:grid;gap:8px"></div>
       <button type="button" class="btn ghost" data-add="ongkir" style="margin-top:10px">+ Tambah zona</button>
     </div>
@@ -1924,7 +1924,7 @@ function slideImg(sl){return imgSrc(sl.img)||(()=>{const p=PHOTOS.find(p=>p.k===
 function goKat(kat){setMode('foto');setTimeout(()=>{const b=[...$('fCats').querySelectorAll('button')].find(x=>x.dataset.k===kat||x.textContent.trim()===kat);
   if(b){$('q').value='';b.click();return true}if(kat){$('q').value=kat;$('q').dispatchEvent(new Event('input',{bubbles:true}));applySearch()}},60)}
 function homeRender(){const u=store.get('kue-user')||{},no=String(CFG.halal||'').trim();if(API&&u.phone)setTimeout(()=>cmLoad().catch(()=>{}),300);
-  $('slides').innerHTML=SLIDES.map((sl,i)=>{const im=slideImg(sl);if(im)return `<div class="slide s${i%3} simg" role="button" tabindex="0" data-skat="${esc(sl.kat||'')}" aria-roledescription="slide" aria-label="${esc(sl.judul||'Promo')} (${i+1} dari ${SLIDES.length})"><img src="${im}" alt=""></div>`;return `<div class="slide s${i%3}" role="group" aria-roledescription="slide" aria-label="${i+1} dari ${SLIDES.length}"><div class="stxt"><b>${esc(sl.judul||'')}</b><span>${esc(sl.sub||'')}</span><button type="button" class="btn" data-skat="${esc(sl.kat||'')}">Lihat</button></div></div>`}).join('');
+  $('slides').innerHTML=SLIDES.map((sl,i)=>{const im=slideImg(sl);if(im)return `<div class="slide s${i%3} simg" role="button" tabindex="0" data-skat="${esc(sl.kat||'')}" aria-roledescription="slide" aria-label="${esc(sl.judul||'Promo')} (${i+1} dari ${SLIDES.length})"><img src="${im}" alt=""></div>`;return `<div class="slide s${i%3}" role="group" aria-roledescription="slide" aria-label="${i+1} dari ${SLIDES.length}"><div class="stxt"><b>${esc(sl.judul||'')}</b><button type="button" class="btn" data-skat="${esc(sl.kat||'')}">Lihat</button></div></div>`}).join('');
   $('sDots').innerHTML=SLIDES.map((_,i)=>`<button type="button" aria-label="Promo ${i+1}" data-sd="${i}"></button>`).join('');
   $('hHello').innerHTML=`<div><span class="hh">Hay, <b>${esc(String(u.name||'').split(' ')[0]||'Kak')}</b> 👋</span><small>Mau pesan kue apa hari ini?</small></div><div class="hbadges"><button type="button" class="poinchip${MEM&&MEM.poinOn?'':' hide'}" id="hPoin"><i>⭐</i><b>${MEM&&MEM.poin||0}</b> poin<small>${MEM&&MEM.poin?' = '+rp(MEM.poin*(MEM.poinNilai||1000)):''}</small></button></div>`;
   $('hHalal').innerHTML=`<img class="hhlogo" src="${document.querySelector('.halmk img').src}" alt=""><div><b>Bersertifikat Halal</b>${no?`<small>No. ${esc(no)}</small>`:''}</div><span class="hhgo">›</span>`;
@@ -1933,7 +1933,7 @@ function homeRender(){const u=store.get('kue-user')||{},no=String(CFG.halal||'')
   const nr=PHOTOS.filter(p=>isReady(p)&&!p.bund).length;$('tReady').textContent=nr?nr+' kue siap diambil hari ini':'Bisa diambil hari ini';
   const mb=$('myBadge');$('tMineB').textContent=mb.textContent;$('tMineB').classList.toggle('hide',mb.classList.contains('hide'));
   slideGo(Math.min(sIdx,SLIDES.length-1),true);clearInterval(sTimer);sTimer=setInterval(()=>{if(!$('homeMode').classList.contains('hide')&&!document.hidden)slideGo((sIdx+1)%SLIDES.length)},5000)}
-var SLA=0;function slideGo(i,inst){sIdx=i;const w=$('slides'),to=w.clientWidth*i,from=w.scrollLeft,y0=window.scrollY;cancelAnimationFrame(SLA);
+var SLA=0;function slideGo(i,inst){const w=$('slides'),n=w.children.length;if(!inst&&n>2&&Math.abs(i-Math.round(w.scrollLeft/Math.max(1,w.clientWidth)))>1){inst=true;w.animate&&w.animate([{opacity:.35},{opacity:1}],{duration:320,easing:'ease-out'})}sIdx=i;const to=w.clientWidth*i,from=w.scrollLeft,y0=window.scrollY;cancelAnimationFrame(SLA);
   if(inst||Math.abs(to-from)<2){w.style.scrollSnapType='none';w.scrollLeft=to;requestAnimationFrame(()=>{w.style.scrollSnapType=''})}else{w.style.scrollSnapType='none';const t0=performance.now(),D=450;const st=t=>{const k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;w.scrollLeft=from+(to-from)*e;if(k<1)SLA=requestAnimationFrame(st);else{w.style.scrollSnapType=''}};SLA=requestAnimationFrame(st)}[...$('sDots').children].forEach((d,j)=>d.setAttribute('aria-current',String(j===i)))}
 var SLT=0;$('slides').addEventListener('scroll',()=>{clearTimeout(SLT);SLT=setTimeout(()=>{const w=$('slides'),i=Math.round(w.scrollLeft/Math.max(1,w.clientWidth));if(Math.abs(w.scrollLeft-i*w.clientWidth)>2)slideGo(i)},140)},{passive:true});
 $('slides').addEventListener('scroll',()=>{const w=$('slides'),i=Math.round(w.scrollLeft/Math.max(1,w.clientWidth));if(i!==sIdx){sIdx=i;[...$('sDots').children].forEach((d,j)=>d.setAttribute('aria-current',String(j===i)))}},{passive:true});
@@ -2834,7 +2834,7 @@ function renderPromo(){promoInit();renderAnnOwn();renderSlidesOwn();const lf=(l,
 
 function renderSlidesOwn(){const kats=(OWN.kategori||[]).map(String);
   $('pmS').innerHTML=OWN.slides.map((sl,i)=>`<div class="prow"><div class="slthumb s${i%3}">${imgSrc(sl.img)?`<img src="${imgSrc(sl.img)}" alt="Gambar slide ${i+1}">`:'<span>Belum ada gambar (memakai warna/foto katalog)</span>'}</div>
-    <div class="pgrid"><label class="fl"><span>Judul slide ${i+1}</span><input data-sl="${i}" data-f="judul" maxlength="40" value="${esc(sl.judul||'')}"></label><label class="fl"><span>Keterangan</span><input data-sl="${i}" data-f="sub" maxlength="80" value="${esc(sl.sub||'')}"></label>
+    <div class="pgrid"><label class="fl"><span>Judul slide ${i+1}</span><input data-sl="${i}" data-f="judul" maxlength="40" value="${esc(sl.judul||'')}"></label>
     <label class="fl"><span>Tombol Lihat membuka kategori</span><select data-sl="${i}" data-f="kat"><option value="">— pilih —</option>${[...new Set([sl.kat,...kats])].filter(Boolean).map(k=>`<option${k===sl.kat?' selected':''}>${esc(k)}</option>`).join('')}</select></label></div>
     <div class="mini"><label class="btn ghost" style="min-height:44px;display:grid;place-items:center">🖼️ ${sl.img?'Ganti':'Unggah'} gambar<input type="file" accept="image/*" data-slimg="${i}" style="display:none"></label>${sl.img?`<button type="button" class="btn ghost" data-slrm="${i}">Hapus gambar</button>`:''}<button type="button" class="btn ghost" data-sldel="${i}">Hapus slide</button></div></div>`).join('')}
 $('pmS').addEventListener('input',e=>{const d=e.target.dataset;if(d.sl!=null)OWN.slides[+d.sl][d.f]=e.target.value});
