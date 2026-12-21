@@ -522,9 +522,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .empty{color:var(--soft);text-align:center}
 </style>
 <section id="owner" class="hide">
-  <header class="ohead"><img class="tlogo" id="oLogo" alt=""><h2>ChocoFun13</h2><button type="button" id="oView" class="hide">Halaman pelanggan</button><button type="button" id="oShare" class="shbtn" aria-label="Bagikan link" title="Bagikan link"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Bagikan link</span></button><button type="button" id="oOut" aria-label="Keluar" title="Keluar"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Keluar</span></button></header>
+  <header class="ohead"><img class="tlogo" id="oLogo" alt=""><h2>Chocofun13</h2><button type="button" id="oView" class="hide">Halaman pelanggan</button><button type="button" id="oShare" class="shbtn" aria-label="Bagikan link" title="Bagikan link"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Bagikan link</span></button><button type="button" id="oOut" aria-label="Keluar" title="Keluar"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Keluar</span></button></header>
   <p class="orole hide" id="oRole"></p>
   <nav class="otabs" id="oTabs" role="tablist" aria-label="Menu pemilik">
+    <button type="button" class="onavt" id="oNavT" aria-label="Kecilkan menu" title="Kecilkan / besarkan menu"><svg class="oic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span class="olb">Kecilkan menu</span></button>
     <div class="ogrp"><span class="ogl">Operasional</span><button type="button" role="tab" data-tab="pesanan" aria-selected="true"><svg class="oic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg><span class="olb">Pesanan</span><span class="badge hide" id="oTabNew"></span></button><button type="button" role="tab" data-tab="produksi"><svg class="oic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l2 2 3-3M3 13l2 2 3-3M11 7h10M11 14h10M5 20h16"/></svg><span class="olb">Produksi</span></button><button type="button" role="tab" data-tab="chat"><svg class="oic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span class="olb">Chat</span><span class="badge hide" id="oTabChat"></span></button></div>
     <div class="ogrp"><span class="ogl">Produk</span><button type="button" role="tab" data-tab="katalog"><svg class="oic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="olb">Katalog</span></button><button type="button" role="tab" data-tab="ready"><svg class="oic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16c2 1.3 4.7 1.3 7 0s5 1.3 7 0M12 8v4"/><path d="M12 3.5c1 1 1 2.4 0 3.1-1-.7-1-2.1 0-3.1z"/></svg><span class="olb">Cake ready</span></button><button type="button" role="tab" data-tab="stok"><svg class="oic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg><span class="olb">Stok</span></button><button type="button" role="tab" data-tab="harga"><svg class="oic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span class="olb">Harga</span></button><button type="button" role="tab" data-tab="topper"><svg class="oic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span class="olb">Foto topper</span></button></div>
     <div class="ogrp"><span class="ogl">Pemasaran</span><button type="button" role="tab" data-tab="promo"><svg class="oic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg><span class="olb">Promo</span></button><button type="button" role="tab" data-tab="pelanggan"><svg class="oic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span class="olb">Pelanggan</span></button></div>
@@ -1957,7 +1958,7 @@ $('csDlg').addEventListener('click',e=>{if(e.target===$('csDlg'))$('csDlg').clas
 
 
 /* ---------- versi, merchandise, pesanan saya sebagai halaman ---------- */
-const APP_VER='1.5.1';document.querySelectorAll('.appver').forEach(e=>e.textContent='Choco Fun 13 · Versi aplikasi '+APP_VER);
+const APP_VER='1.5.3';document.querySelectorAll('.appver').forEach(e=>e.textContent='Choco Fun 13 · Versi aplikasi '+APP_VER);
 $('backBtn').addEventListener('click',()=>setMode('home'));
 $('aReload').addEventListener('click',async()=>{notify('Memuat versi terbaru…');try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),400)});
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}window.addEventListener('pageshow',()=>{try{window.scrollTo(0,0)}catch(e){}});setTimeout(()=>{try{window.scrollTo(0,0)}catch(e){}},50);try{const H=document.querySelector('#app>header.top');const up=()=>document.documentElement.style.setProperty('--hdr',H.getBoundingClientRect().height+'px');up();new ResizeObserver(up).observe(H);addEventListener('resize',up)}catch(e){}
@@ -2792,6 +2793,9 @@ function showTab(t){oTab=t;{const P=OPG[t];if(P&&$('oPgT')){$('oPgT').textConten
   if(t==='atur'){aiStat();waStat()}
   const b=document.querySelector(`#oTabs button[data-tab="${t}"]`);if(b&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'center'});
   window.scrollTo(0,0)}
+function navMin(on){$('owner').classList.toggle('onavmin',on);const t=$('oNavT');if(t){t.setAttribute('aria-label',on?'Besarkan menu':'Kecilkan menu');t.querySelector('.olb').textContent=on?'Besarkan menu':'Kecilkan menu'}for(const b of document.querySelectorAll('#oTabs button[data-tab]')){const l=b.querySelector('.olb');if(on&&l)b.title=l.textContent;else b.removeAttribute('title')}try{localStorage.setItem('kue-navmin',on?'1':'')}catch(e){}}
+try{if(localStorage.getItem('kue-navmin')==='1')setTimeout(()=>navMin(true),0)}catch(e){}
+$('oNavT').addEventListener('click',()=>navMin(!$('owner').classList.contains('onavmin')));
 $('oTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)showTab(b.dataset.tab)});
 
 /* ---------- ready hari ini ---------- */
@@ -4205,7 +4209,7 @@ html,body{overflow-anchor:none}
 /* panel owner: tampilan simpel & profesional */
 #owner{--op-bg:#f5f6f8;--op-card:#fff;--op-line:#e6e8ec;--op-ink:#1f2430;--op-mut:#6b7280;--op-acc:#a23e5a;--op-acc2:#fbeef2;background:var(--op-bg);min-height:100vh;color:var(--op-ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 body #owner .ohead{position:sticky;top:0;z-index:20;background-color:#ffc0cb!important;color:var(--op-ink)!important;border-bottom:0;padding:10px 20px!important;min-height:60px;flex-wrap:nowrap;box-shadow:none!important}
-body #owner .ohead .tlogo{height:42px!important}body #owner .ohead h2{visibility:hidden;flex:1}
+body #owner .ohead .tlogo{height:42px!important}body #owner .ohead h2{visibility:visible;flex:1;font-size:18px!important;font-weight:800;color:var(--on,#4a2330)!important}
 body #owner .ohead h2{display:grid!important;gap:1px;font-size:16px;font-weight:800;line-height:1.15;color:var(--op-ink);margin:0;font-family:inherit}
 body #owner .ohead h2 small{font-size:12px;font-weight:600;color:var(--op-mut)}
 body #owner .ohead button{background:#ffffffb3!important;color:var(--op-ink)!important;border:1px solid var(--op-line)!important;border-radius:10px!important;min-height:40px!important;padding:6px 14px!important;font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:1!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:6px}
@@ -4255,6 +4259,21 @@ body #owner .savebar p{flex:1;font-size:13.5px;color:var(--op-mut)!important;fon
  #owner .opage h1{font-size:26px}
 }
 body #owner .ocq{border:1px solid #d9dce3!important;border-radius:10px!important;background:#fff!important}body #owner .ocq input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]){border:0!important;outline:0!important;background:transparent!important}body #owner .ocq:focus-within{outline:3px solid #a23e5a26;border-color:var(--op-acc)!important}
+body #owner .otabs .onavt{color:var(--op-mut)!important}
+body #owner.onavmin .otabs .olb{display:none}
+body #owner.onavmin .otabs button{padding:8px 11px!important;gap:0}
+body #owner.onavmin .otabs button .oic{width:21px;height:21px}
+body #owner.onavmin .otabs .badge{position:absolute;top:2px;right:2px;margin:0;transform:scale(.85)}
+body #owner .otabs button{position:relative}
+@media(min-width:960px){
+ body #owner .otabs .onavt{margin-bottom:4px}
+ body #owner.onavmin .otabs{width:72px;padding:12px 10px 24px!important}
+ body #owner.onavmin .ogl{height:1px;padding:0;margin:10px 8px;background:var(--op-line);font-size:0;overflow:hidden}
+ body #owner.onavmin .otabs button{justify-content:center;padding:11px 0!important}
+ body #owner.onavmin .obody{margin-left:72px}
+ body #owner.onavmin .savebar{left:72px}
+ body #owner .otabs,body #owner .obody,body #owner .savebar{transition:width .2s,margin-left .2s,left .2s}
+}
 </style>
 </body>
 </html>
