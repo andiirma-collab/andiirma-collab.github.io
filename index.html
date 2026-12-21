@@ -522,7 +522,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .empty{color:var(--soft);text-align:center}
 </style>
 <section id="owner" class="hide">
-  <header class="ohead"><img class="tlogo" id="oLogo" alt=""><h2>ChocoFun13<small>Panel owner</small></h2><button type="button" id="oView" class="hide">Halaman pelanggan</button><button type="button" id="oShare" class="shbtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Bagikan link</span></button><button type="button" id="oOut">Keluar</button></header>
+  <header class="ohead"><img class="tlogo" id="oLogo" alt=""><h2>ChocoFun13</h2><button type="button" id="oView" class="hide">Halaman pelanggan</button><button type="button" id="oShare" class="shbtn" aria-label="Bagikan link" title="Bagikan link"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Bagikan link</span></button><button type="button" id="oOut" aria-label="Keluar" title="Keluar"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Keluar</span></button></header>
   <p class="orole hide" id="oRole"></p>
   <nav class="otabs" id="oTabs" role="tablist" aria-label="Menu pemilik">
     <div class="ogrp"><span class="ogl">Operasional</span><button type="button" role="tab" data-tab="pesanan" aria-selected="true"><svg class="oic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg><span class="olb">Pesanan</span><span class="badge hide" id="oTabNew"></span></button><button type="button" role="tab" data-tab="produksi"><svg class="oic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l2 2 3-3M3 13l2 2 3-3M11 7h10M11 14h10M5 20h16"/></svg><span class="olb">Produksi</span></button><button type="button" role="tab" data-tab="chat"><svg class="oic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span class="olb">Chat</span><span class="badge hide" id="oTabChat"></span></button></div>
@@ -1957,7 +1957,7 @@ $('csDlg').addEventListener('click',e=>{if(e.target===$('csDlg'))$('csDlg').clas
 
 
 /* ---------- versi, merchandise, pesanan saya sebagai halaman ---------- */
-const APP_VER='1.5.0';document.querySelectorAll('.appver').forEach(e=>e.textContent='Choco Fun 13 · Versi aplikasi '+APP_VER);
+const APP_VER='1.5.1';document.querySelectorAll('.appver').forEach(e=>e.textContent='Choco Fun 13 · Versi aplikasi '+APP_VER);
 $('backBtn').addEventListener('click',()=>setMode('home'));
 $('aReload').addEventListener('click',async()=>{notify('Memuat versi terbaru…');try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),400)});
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}window.addEventListener('pageshow',()=>{try{window.scrollTo(0,0)}catch(e){}});setTimeout(()=>{try{window.scrollTo(0,0)}catch(e){}},50);try{const H=document.querySelector('#app>header.top');const up=()=>document.documentElement.style.setProperty('--hdr',H.getBoundingClientRect().height+'px');up();new ResizeObserver(up).observe(H);addEventListener('resize',up)}catch(e){}
@@ -4204,13 +4204,12 @@ html,body{overflow-anchor:none}
 <style id="owner-pro">
 /* panel owner: tampilan simpel & profesional */
 #owner{--op-bg:#f5f6f8;--op-card:#fff;--op-line:#e6e8ec;--op-ink:#1f2430;--op-mut:#6b7280;--op-acc:#a23e5a;--op-acc2:#fbeef2;background:var(--op-bg);min-height:100vh;color:var(--op-ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-body #owner .ohead{position:sticky;top:0;z-index:20;background:#fff!important;background-image:none!important;color:var(--op-ink)!important;border-bottom:1px solid var(--op-line);padding:10px 20px!important;min-height:60px;flex-wrap:nowrap;box-shadow:none!important}
-body #owner .ohead::before,body #owner .ohead::after{display:none!important}
-body #owner .ohead .tlogo{height:36px!important;filter:none!important}
+body #owner .ohead{position:sticky;top:0;z-index:20;background-color:#ffc0cb!important;color:var(--op-ink)!important;border-bottom:0;padding:10px 20px!important;min-height:60px;flex-wrap:nowrap;box-shadow:none!important}
+body #owner .ohead .tlogo{height:42px!important}body #owner .ohead h2{visibility:hidden;flex:1}
 body #owner .ohead h2{display:grid!important;gap:1px;font-size:16px;font-weight:800;line-height:1.15;color:var(--op-ink);margin:0;font-family:inherit}
 body #owner .ohead h2 small{font-size:12px;font-weight:600;color:var(--op-mut)}
-body #owner .ohead button{background:#fff!important;color:var(--op-ink)!important;border:1px solid var(--op-line)!important;border-radius:10px!important;min-height:40px!important;padding:6px 14px!important;font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:1!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:6px}
-body #owner .ohead button:hover{background:var(--op-bg)!important}
+body #owner .ohead button{background:#ffffffb3!important;color:var(--op-ink)!important;border:1px solid var(--op-line)!important;border-radius:10px!important;min-height:40px!important;padding:6px 14px!important;font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:1!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:6px}
+body #owner .ohead button:hover{background:#fff!important}body #owner .ohead button span{display:none!important}body #owner .ohead button{width:42px;height:42px;min-height:42px!important;padding:0!important;justify-content:center;border:0!important;border-radius:12px!important}body #owner .ohead #oView{width:auto;padding:0 12px!important}
 body #owner .orole{margin:0;padding:8px 20px;background:#fff8e6;color:#7a5200;font-size:13px;font-weight:600}
 body #owner .otabs{background:#fff;border-bottom:1px solid var(--op-line)!important;display:flex;gap:6px!important;overflow-x:auto;scrollbar-width:none;padding:8px 14px!important;position:sticky;top:60px;z-index:19}
 body #owner .otabs::-webkit-scrollbar{display:none}
@@ -4255,7 +4254,7 @@ body #owner .savebar p{flex:1;font-size:13.5px;color:var(--op-mut)!important;fon
  body #owner .savebar{left:236px;padding:12px 32px!important}
  #owner .opage h1{font-size:26px}
 }
-body #owner .ocq{border:1px solid #d9dce3!important;border-radius:10px!important;background:#fff!important}body #owner .ocq input{border:0!important;outline:0!important;background:transparent!important}body #owner .ocq:focus-within{outline:3px solid #a23e5a26;border-color:var(--op-acc)!important}
+body #owner .ocq{border:1px solid #d9dce3!important;border-radius:10px!important;background:#fff!important}body #owner .ocq input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]){border:0!important;outline:0!important;background:transparent!important}body #owner .ocq:focus-within{outline:3px solid #a23e5a26;border-color:var(--op-acc)!important}
 </style>
 </body>
 </html>
