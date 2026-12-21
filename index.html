@@ -696,7 +696,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     </div>
     <div class="step off" data-pane="ready">
       <h3>Cake ready</h3>
-      <p>Kue yang sudah jadi di <b>outlet <span class="rsCab">Borong</span></b>. Pelanggan bisa Pick Up di Borong atau Delivery. Jumlah stok berlaku <b>hari ini saja</b>, jadi isi ulang setiap pagi.</p>
+      <p>Kue yang sudah jadi di <b>outlet <span class="rsCab">Borong</span></b>. Pelanggan bisa Pick Up di Borong atau Delivery. Jumlah stok diatur di tab <b>Stok</b> dan otomatis berkurang saat terjual.</p>
       <details class="rskat" style="margin:10px 0 4px;border-top:0;padding-top:0"><summary>🏷️ Kategori <span id="rsKatN"></span></summary>
         <div id="rsKats" style="display:grid;gap:8px;margin-top:8px"></div>
         <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><input id="rsKatNew" maxlength="30" placeholder="Kategori baru, contoh: Cheesecake" style="flex:1 1 180px;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit"><button type="button" class="btn ghost" id="rsKatAdd" style="flex:none">+ Tambah</button></div>
@@ -1964,7 +1964,7 @@ $('csDlg').addEventListener('click',e=>{if(e.target===$('csDlg'))$('csDlg').clas
 
 
 /* ---------- versi, merchandise, pesanan saya sebagai halaman ---------- */
-const APP_VER='1.4.8';document.querySelectorAll('.appver').forEach(e=>e.textContent='Choco Fun 13 · Versi aplikasi '+APP_VER);
+const APP_VER='1.4.9';document.querySelectorAll('.appver').forEach(e=>e.textContent='Choco Fun 13 · Versi aplikasi '+APP_VER);
 $('backBtn').addEventListener('click',()=>setMode('home'));
 $('aReload').addEventListener('click',async()=>{notify('Memuat versi terbaru…');try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),400)});
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}window.addEventListener('pageshow',()=>{try{window.scrollTo(0,0)}catch(e){}});setTimeout(()=>{try{window.scrollTo(0,0)}catch(e){}},50);try{const H=document.querySelector('#app>header.top');const up=()=>document.documentElement.style.setProperty('--hdr',H.getBoundingClientRect().height+'px');up();new ResizeObserver(up).observe(H);addEventListener('resize',up)}catch(e){}
@@ -2146,7 +2146,7 @@ function skRsRender(){const el=$('skRs');if(!el)return;const R=rsOwn(),td=rsToda
   el.innerHTML=L.length?L.map(([r,i])=>{const q=num(r.q);tot+=q;return `<div class="skr"><span><b>${esc(r.n)}</b><small>${esc(r.kat||'')}${num(r.p)?' · '+rp(num(r.p)):''}</small></span><span class="rsqty"><button type="button" data-skq="${i}" data-d="-1" aria-label="Kurangi">−</button><b>${q}</b><button type="button" data-skq="${i}" data-d="1" aria-label="Tambah">+</button></span></div>`}).join(''):'<p class="empty">Belum ada cake ready.</p>';if($('skgR'))$('skgR').textContent=tot+' kue'}
 function rsOwnRender(){try{skRsRender()}catch(e){}try{raRender()}catch(e){}const R=rsOwn(),td=rsToday(),cab=String((OWN.cabang||[]).find(c=>/borong/i.test(c))||'Borong');document.querySelectorAll('.rsCab').forEach(e=>e.textContent=cab);rsKatRender();$('rsKatN').textContent='('+R.kats.length+')';
   const on=r=>num(r.q)>0&&num(r.p)>0;
-  {const ks=['Semua',...R.kats.map(k=>k.n).filter(n=>R.items.some(r=>r.kat===n))];if(!ks.includes(RS_CAT))RS_CAT='Semua';$('rsCatsF').innerHTML=ks.map(k=>`<button type="button" data-rsc="${esc(k)}" aria-pressed="${k===RS_CAT}">${esc(k)} <small>${k==='Semua'?R.items.length:R.items.filter(r=>r.kat===k).length}</small></button>`).join('')}
+  {const ks=['Semua',...R.kats.map(k=>k.n).filter(n=>R.items.some(r=>r.kat===n))];if(!ks.includes(RS_CAT))RS_CAT='Semua';$('rsCatsF').innerHTML=`<label class="okatsel"><span>Kategori</span><select id="rsSel" aria-label="Pilih kategori">${ks.map(k=>`<option value="${esc(k)}"${k===RS_CAT?' selected':''}>${esc(k==='Semua'?'Semua kategori':k)} (${k==='Semua'?R.items.length:R.items.filter(r=>r.kat===k).length})</option>`).join('')}</select></label>`}
   $('rsList').innerHTML=R.items.map((r,i)=>RS_CAT!=='Semua'&&r.kat!==RS_CAT?'':`<div class="rsrow${on(r)?'':' rsoff'}"><button type="button" class="rsed" data-rsed="${i}" aria-label="Ubah ${esc(r.n||'kue')}"><span class="rsth">${r.img&&imgSrc(r.img)?`<img src="${imgSrc(r.img)}" alt="">`:''}</span><span class="rstx"><b>${esc(r.n||'(tanpa nama)')}</b><small>${esc(r.kat||'Tanpa kategori')} · ${num(r.p)?rp(num(r.p)):'harga belum diisi'}</small><small>${on(r)?'✅ Tampil ke pelanggan':num(r.p)?'⏸️ Stok kosong · isi jumlahnya di tab Stok':'⏸️ Isi harga dulu'}</small></span></button></div>`).join('')||'<p class="empty">Belum ada cake ready. Tekan "+ Tambah cake ready".</p>'}
 let RS_ED=-1,RS_IMG='';
 function rsOpen(i){const R=rsOwn(),r=i>=0?R.items[i]:{n:'',kat:(R.kats[0]||{}).n||'',p:'',q:0,tgl:rsToday(),ket:'',img:''};RS_ED=i;RS_IMG=r.img||'';
@@ -2155,6 +2155,7 @@ function rsOpen(i){const R=rsOwn(),r=i>=0?R.items[i]:{n:'',kat:(R.kats[0]||{}).n
   rsPv();$('rsDMsg').textContent='';$('rsDel').classList.toggle('hide',i<0);$('rsDlg').classList.remove('hide');setTimeout(()=>{if(i<0)$('rsN').focus()},50)}
 function rsPv(){$('rsPv').innerHTML=RS_IMG&&imgSrc(RS_IMG)?`<img src="${imgSrc(RS_IMG)}" alt="">`:'<i>📷</i>';$('rsPhL').textContent=RS_IMG?'Ganti foto':'Pilih foto'}
 const rsClose=()=>$('rsDlg').classList.add('hide');
+$('rsCatsF').addEventListener('change',e=>{if(e.target.id==='rsSel'){RS_CAT=e.target.value;rsOwnRender()}});
 $('rsCatsF').addEventListener('click',e=>{const b=e.target.closest('[data-rsc]');if(!b)return;RS_CAT=b.dataset.rsc;rsOwnRender()});
 $('rsAdd').addEventListener('click',()=>{if(rsOwn().items.length>=30){notify('Maksimal 30 cake ready');return}rsOpen(-1)});
 $('rsX').addEventListener('click',rsClose);
@@ -3181,12 +3182,13 @@ function addKat(){const v=$('oKatNew').value.trim().slice(0,30);if(!v)return;if(
 function renderOwnPhotos(){
   OWN.photos=Array.isArray(OWN.photos)?OWN.photos:[];
   const pr=p=>num(p.p)>0?rp(num(p.p)):Object.keys(p.ps||{}).length?'Harga khusus '+Object.keys(p.ps).length+' ukuran':'Harga standar';
-  {const ks=['Semua',...ownKats().filter(k=>OWN.photos.some(p=>p.k===k)),...(OWN.photos.some(p=>!ownKats().includes(p.k))?['Tanpa kategori']:[])];if(!ks.includes(KT_CAT))KT_CAT='Semua';$('ktCats').innerHTML=ks.map(k=>`<button type="button" data-ktc="${esc(k)}" aria-pressed="${k===KT_CAT}">${esc(k)} <small>${k==='Semua'?OWN.photos.length:OWN.photos.filter(p=>k==='Tanpa kategori'?!ownKats().includes(p.k):p.k===k).length}</small></button>`).join('')}
+  {const ks=['Semua',...ownKats().filter(k=>OWN.photos.some(p=>p.k===k)),...(OWN.photos.some(p=>!ownKats().includes(p.k))?['Tanpa kategori']:[])];if(!ks.includes(KT_CAT))KT_CAT='Semua';$('ktCats').innerHTML=`<label class="okatsel"><span>Kategori</span><select id="ktSel" aria-label="Pilih kategori">${ks.map(k=>`<option value="${esc(k)}"${k===KT_CAT?' selected':''}>${esc(k==='Semua'?'Semua kategori':k)} (${k==='Semua'?OWN.photos.length:OWN.photos.filter(p=>k==='Tanpa kategori'?!ownKats().includes(p.k):p.k===k).length})</option>`).join('')}</select></label>`}
   const ktOk=p=>KT_CAT==='Semua'||(KT_CAT==='Tanpa kategori'?!ownKats().includes(p.k):p.k===KT_CAT);
   $('oPhotos').innerHTML=OWN.photos.length?OWN.photos.map((p,i)=>!ktOk(p)?'':`<div class="rsrow"><button type="button" class="rsed" data-kted="${i}" aria-label="Ubah ${esc(p.n||'produk')}"><span class="rsth">${imgSrc(p.id)?`<img src="${imgSrc(p.id)}" alt="" loading="lazy">`:''}</span><span class="rstx"><b>${esc(p.n||'(tanpa nama)')}</b><small>${esc(p.k||'Tanpa kategori')} · ${pr(p)}</small></span></button><span class="ktgo" role="button" aria-label="Ubah">✏️</span></div>`).join(''):'<p class="empty">Belum ada cake katalog. Tekan "+ Tambah cake katalog".</p>';
 }
 let KT_ED=-1,KT_IMG='';var KT_CAT='Semua',RS_CAT='Semua';
 setInterval(()=>{try{const c=n=>{const e=$(n);return e?e.querySelectorAll('input[type=checkbox]').length:0},k=n=>{const e=$(n);return e?e.querySelectorAll('input[type=checkbox]:checked').length:0};if($('skgC'))$('skgC').textContent=k('oColors')+'/'+c('oColors')+' ready';if($('skgT'))$('skgT').textContent=k('oThemes')+'/'+c('oThemes')+' ready';if($('skgM'))$('skgM').textContent=k('oToys')+'/'+c('oToys')+' ready'}catch(e){}},1000);
+$('ktCats').addEventListener('change',e=>{if(e.target.id==='ktSel'){KT_CAT=e.target.value;renderOwnPhotos()}});
 $('ktCats').addEventListener('click',e=>{const b=e.target.closest('[data-ktc]');if(!b)return;KT_CAT=b.dataset.ktc;renderOwnPhotos()});
 function ktPv(){$('ktPv').innerHTML=KT_IMG&&imgSrc(KT_IMG)?`<img src="${imgSrc(KT_IMG)}" alt="">`:'<i>📷</i>';$('ktPhL').textContent=KT_IMG?'Ganti foto':'Pilih foto'}
 function ktOpen(i){const p=i>=0?OWN.photos[i]:{id:'',n:'',k:'',d:'',p:0,ps:{}};KT_ED=i;KT_IMG=p.id||'';
@@ -4154,6 +4156,7 @@ html,body{overflow-anchor:none}
 #pmB .dlg,#pmRA .dlg{z-index:60}#pmB .rsn,#pmRA .rsn{display:grid;gap:1px;text-align:left}#pmB .rsn small,#pmRA .rsn small{color:var(--soft);font-size:13px;font-weight:400}#bdDlg .bdrow{border:0;padding:0;background:none}
 .rdynt{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:#fff4dc;color:#7a5200;font-size:14px;line-height:1.45}.rwarn.rnanti{background:#fff4dc!important;color:#7a5200!important;border-color:#f0d49a!important}.onanti{display:inline-block;justify-self:start;padding:4px 10px;border-radius:999px;background:#fff4dc;color:#7a5200;font-size:13px;font-weight:700}.onanti.lewat{background:#e8f6ec;color:#2d6b3f}
 .prl.prjam{grid-column:1/-1;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.prl.prjam>span:first-child{flex:1 1 220px}.prl.prjam input[type=time]{width:150px!important;min-width:150px;flex:none}
+#ktCats,#rsCatsF{display:block!important;overflow:visible!important;margin:6px 0 10px}.okatsel{display:flex;align-items:center;gap:10px}.okatsel span{font-weight:800;color:var(--ink);flex:none}.okatsel select{flex:1;max-width:360px;min-height:44px;padding:8px 12px;border-radius:12px}
 /* gaya aplikasi: katalog, voucher, riwayat */
 #fGrid .fsec{font-family:inherit!important;letter-spacing:0;grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 0;font-size:20px;font-weight:900;color:var(--ink)}#fGrid .fsec small{font-size:13px;font-weight:700;color:var(--soft)}#fGrid .fsec[hidden]{display:none}
 #fGrid:not(.flist) button{position:relative;border:0!important;box-shadow:none!important;background:none!important;padding:0 0 6px!important;text-align:left!important;align-items:stretch!important;transform:none!important}
