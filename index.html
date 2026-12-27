@@ -378,7 +378,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <div class="tg">
           <label><input type="checkbox" id="ombre"> Ombre (gradasi dinding)</label>
           <label><input type="checkbox" id="drip"> Lelehan (drip)</label>
-          <label><input type="checkbox" id="noPipe"> Tanpa krim bulat di pinggir atas &amp; bawah</label>
+          <label><input type="checkbox" id="pipeT" checked> Krim bulat pinggir atas</label>
+          <label><input type="checkbox" id="pipeB" checked> Krim bulat pinggir bawah</label>
         </div>
         <div class="sub">Hiasan samping <span id="chocoPrice" style="font-weight:700;color:var(--soft)"></span></div>
         <div class="tg">
@@ -415,7 +416,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       </div>
       <div class="step">
         <h3><i>6</i>Edible foto</h3>
-        <p>Cetak foto pilihanmu di atas kue dengan kertas edible (bisa dimakan). Tambahan <b id="edP"></b>.</p>
+        <p>Cetak foto pilihanmu di atas kue dengan kertas edible (bisa dimakan). Tambahan <b id="edP"></b>. Ukuran foto menyesuaikan kue: <b id="edSz"></b>.</p>
         <label class="tpon" style="margin:6px 0 4px"><input type="checkbox" id="edOn"> Tambah edible foto</label>
         <div id="edW" class="hide" style="margin-top:8px">
           <label class="btn ghost" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;width:auto;padding:0 18px">📷 <span id="edBtnT">Pilih foto</span><input type="file" id="edFile" accept="image/*" hidden></label>
@@ -1203,6 +1204,7 @@ const dfltP=(v,d)=>v!=null&&v!==''?Number(v)||0:d;
 const PRICE_ED=dfltP(CFG.edible,90000);
 const TIERS=[{id:1,b:20,t:14,p:dfltP(CFG.tier1,400000)},{id:2,b:22,t:16,p:dfltP(CFG.tier2,550000)}];
 const tierOf=s=>TIERS.find(x=>x.id===(s&&s.tier))||null;
+const edCm=s=>{const t=tierOf(s);return Math.max(6,(t?t.t:s.size)-2)};
 var ED_DATA='',ED_IMG=null,ED_PEND=null;
 const SPR_PLACES = [{id:'none',n:'Tanpa sprinkle'},{id:'atas',n:'Atas kue'},{id:'dinding',n:'Dinding kue'},{id:'semua',n:'Atas + dinding'}];
 const SPR_COLORS = [{id:'pelangi',n:'Pelangi',c:['#ef5350','#ffa726','#ffee58','#66bb6a','#42a5f5','#ab47bc']},{id:'pastel',n:'Pastel',c:['#f8bbd0','#b3e5fc','#c8e6c9','#fff59d','#e1bee7']},{id:'pink',n:'Pink ungu',c:['#e2557f','#f7a8c4','#7b3fb5','#ffffff']},{id:'gold',n:'Gold',c:['#d4a537','#f6d77a','#b8860b']},{id:'cokelat',n:'Cokelat',c:['#6b3a22','#3e2012','#8d5a3b']},{id:'putih',n:'Putih',c:['#ffffff','#f3eef4']},{id:'biru',n:'Biru',c:['#3b6fd8','#9fd3f2','#ffffff','#1f2a6b']}];
@@ -1245,7 +1247,8 @@ const CANDLE_ON=false;const TOY_ON=false;/* mainan dinonaktifkan *//* lilin angk
 const PRICE_TOPPER = num(CFG.topper)||0, PRICE_CANDLE = num(CFG.candle)||0, PRICE_TOY = num(CFG.toy)||0, PRICE_SPR = num(CFG.sprinkle)||0, PRICE_CHOCO = num(CFG.choco)||0, PRICE_FOND = num(CFG.fondant)||0;
 const TOY_MODES = [{id:'satuan',n:'Satuan',d:rp(PRICE_TOY)+'/pcs',p:null},...[['p50','Paket kecil'],['p75','Paket sedang'],['p100','Paket besar']].map(([id,n])=>({id,n,p:num(CFG.paket[id])||0,d:rp(num(CFG.paket[id])||0)}))];
 const WHITE = {top:'#ffffff',wall:'#ffffff',omb:'#f7a8c4',drip:'#6b3a22',g1:'#f7a8c4',g2:'#9fd3f2',g3:'#f7d84b',g4:'#a8e6cf',g5:'#c9a7eb',pT:'#ffffff',pB:'#ffffff',board:'#d9d4dc'};
-const BASE = {fresh:false,noPipe:false,topTxt:'',themeTxt:'',shape:'bulat',size:14,col:clone(WHITE),ombre:false,drip:false,choco:false,stripe:'none',gn:3,sprinkle:'none',sprC:'pelangi',toys:[],toyM:'satuan',theme:'none',msg:'',place:'atas',txt:'#5a2f17',candles:''};
+const pipeOn=(s,k)=>!(s.noPipe||(k==='pT'?s.noPipeT:s.noPipeB));
+const BASE = {fresh:false,noPipe:false,noPipeT:false,noPipeB:false,topTxt:'',themeTxt:'',shape:'bulat',size:14,col:clone(WHITE),ombre:false,drip:false,choco:false,stripe:'none',gn:3,sprinkle:'none',sprC:'pelangi',toys:[],toyM:'satuan',theme:'none',msg:'',place:'atas',txt:'#5a2f17',candles:''};
 const mk = (n,o) => ({n,s:Object.assign(clone(BASE),o,{col:Object.assign(clone(WHITE),o.col||{})})});
 const PRESETS = [
   mk('Kue putih polos',{}),
@@ -1435,7 +1438,7 @@ function renderBrush(){
   $('brushName').textContent='Warna kuas: '+brush.name;$('hintDot').style.background=brush.hex;if($('brushDot'))$('brushDot').style.background=brush.hex;
 }
 function renderParts(){
-  $('parts').innerHTML=PARTS.filter(([k])=>(k!=='omb'||S.ombre)&&(k!=='drip'||S.drip)&&(k[0]!=='g'||(S.stripe!=='none'&&+k[1]<=S.gn))&&(k!=='wall'||S.stripe==='none')&&(k!=='omb'||S.stripe==='none')&&!(S.noPipe&&(k==='pT'||k==='pB'))).map(([k,n])=>`<button type="button" data-p="${k}"><i style="background:${S.col[k]}"></i><span>${n}<br><small style="color:var(--soft);font-weight:700">${esc(cname(S.col[k]))}</small></span></button>`).join('');
+  $('parts').innerHTML=PARTS.filter(([k])=>(k!=='omb'||S.ombre)&&(k!=='drip'||S.drip)&&(k[0]!=='g'||(S.stripe!=='none'&&+k[1]<=S.gn))&&(k!=='wall'||S.stripe==='none')&&(k!=='omb'||S.stripe==='none')&&!((k==='pT'||k==='pB')&&!pipeOn(S,k))).map(([k,n])=>`<button type="button" data-p="${k}"><i style="background:${S.col[k]}"></i><span>${n}<br><small style="color:var(--soft);font-weight:700">${esc(cname(S.col[k]))}</small></span></button>`).join('');
 }
 function syncUI(){
   for(const [n,v] of [['shape',S.shape],['size',S.tier?'T'+S.tier:S.size],['place',S.place],['theme',S.theme],['alas',S.col.board],['spr',S.sprinkle],['sprc',S.sprC],['toym',S.toyM],['stripe',S.stripe],['gn',S.gn]]){const el=document.querySelector(`input[name=${n}][value="${v}"]`);if(el)el.checked=true}
@@ -1443,7 +1446,7 @@ function syncUI(){
   $('gnWrap').classList.toggle('hide',S.stripe==='none');
   $('toyHint').textContent=S.toyM==='satuan'?'Pilih mainan (maks. 4 pcs)':'Pilih jenis mainan yang diinginkan di paket (maks. 4). Isi paket dikonfirmasi admin.';
   {const t=THEMES.find(t=>t.id===S.theme)||{};$('topTxtW').classList.toggle('hide',!t.e);$('themeLainW').classList.toggle('hide',S.theme!=='lain');$('topTxt').value=S.topTxt||'';$('themeTxt').value=S.themeTxt||''}
-  $('msg').value=S.msg;$('txtColor').value=S.txt;$('ombre').checked=S.ombre;$('drip').checked=S.drip;$('noPipe').checked=!!S.noPipe;$('choco').checked=!!S.choco;
+  $('msg').value=S.msg;$('txtColor').value=S.txt;$('ombre').checked=S.ombre;$('drip').checked=S.drip;$('pipeT').checked=pipeOn(S,'pT');$('pipeB').checked=pipeOn(S,'pB');$('choco').checked=!!S.choco;
   renderParts();renderBrush();summary();
 }
 
@@ -1452,7 +1455,7 @@ function colorDesc(s){
   const c=s.col,gs=['g1','g2','g3','g4','g5'].slice(0,s.gn).map(k=>cname(c[k])).join('/');
   const p=[`atas ${cname(c.top)}`,s.stripe!=='none'?`samping ${s.gn} warna ${STRIPES.find(t=>t.id===s.stripe).n.toLowerCase()} (${gs})`:`dinding ${cname(c.wall)}${s.ombre?' gradasi ke '+cname(c.omb):''}`];
   if(s.drip)p.push(`lelehan ${cname(c.drip)}`);
-  p.push(s.noPipe?'tanpa krim bulat pinggir':`krim pinggir ${cname(c.pT)}/${cname(c.pB)}`,`alas ${cname(c.board)}`);return p.join(', ');
+  p.push(!pipeOn(s,'pT')&&!pipeOn(s,'pB')?'tanpa krim bulat pinggir':[pipeOn(s,'pT')?`krim pinggir atas ${cname(c.pT)}`:'tanpa krim pinggir atas',pipeOn(s,'pB')?`krim pinggir bawah ${cname(c.pB)}`:'tanpa krim pinggir bawah'].join(', '),`alas ${cname(c.board)}`);return p.join(', ');
 }
 function calcFor(s){
   const sz=SIZES.find(z=>z.cm===s.size)||{p:null},th=THEMES.find(t=>t.id===s.theme),TI=tierOf(s);
@@ -1465,7 +1468,7 @@ function calcFor(s){
   const tn=s.toys.map(id=>TOYS.find(t=>t.id===id).n).join(', '),tm=TOY_MODES.find(m=>m.id===s.toyM)||TOY_MODES[0];
   if(!TOY_ON){}else if(tm.p)rows.push([`${tm.n} mainan${tn?' (pilihan: '+tn+')':''}`,tm.p]);
   else if(s.toys.length)rows.push([`Mainan ${s.toys.length} pcs: ${tn}`,s.toys.length*PRICE_TOY]);
-  if(s.edible)rows.push(['Edible foto (foto dari pelanggan)',PRICE_ED]);
+  if(s.edible)rows.push([`Edible foto ${s.shape==='bulat'?'Ø':''}${edCm(s)} cm (foto dari pelanggan)`,PRICE_ED]);
   if(CANDLE_ON&&s.candles)rows.push([`Lilin angka gold "${s.candles}" (${s.candles.length} buah)`,s.candles.length*PRICE_CANDLE]);
   if(s.msg)rows.push([`Tulisan "${s.msg}" di ${PLACES.find(p=>p.id===s.place).n.toLowerCase()}`,s.place==='fondant'?(PRICE_FOND||null):0]);
   return {rows,total:rows.reduce((a,r)=>a+(r[1]||0),0),tbd:rows.some(r=>r[1]===null),tbdList:rows.filter(r=>r[1]===null).map(r=>r[0].startsWith('Kue')?r[0]:r[0].split(/[: ]/)[0])};
@@ -1605,7 +1608,7 @@ function rebuild(){
   if(round){const n=Math.round(Math.PI*2*r/step);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;pts.push([Math.sin(a)*r,Math.cos(a)*r])}}
   else{const n=Math.round(r*2/step);for(let i=0;i<n;i++){const t=-r+i*(2*r/n);pts.push([t,r],[r,-t],[-t,-r],[-r,t])}}
   const sg=new THREE.SphereGeometry(.55,12,10),m4=new THREE.Matrix4();
-  (S.noPipe?[]:[['pT',bh+h],['pB',bh+.45]]).forEach(([k,y])=>{const im=new THREE.InstancedMesh(sg,new THREE.MeshStandardMaterial({color:C[k],roughness:.35}),pts.length);pts.forEach(([px,pz],i)=>{m4.setPosition(px,y,pz);im.setMatrixAt(i,m4)});im.castShadow=true;im.userData.part=k;grp.add(im)});
+  [['pT',bh+h],['pB',bh+.45]].filter(([k])=>pipeOn(S,k)).forEach(([k,y])=>{const im=new THREE.InstancedMesh(sg,new THREE.MeshStandardMaterial({color:C[k],roughness:.35}),pts.length);pts.forEach(([px,pz],i)=>{m4.setPosition(px,y,pz);im.setMatrixAt(i,m4)});im.castShadow=true;im.userData.part=k;grp.add(im)});
   /* sprinkles */
   if(S.sprinkle!=='none'){
     const cols=SPR_COLORS.find(c=>c.id===S.sprC).c,list=[],txtWall=S.msg&&S.place==='dinding',band=[bh+h*.21,bh+h*.63];
@@ -1690,16 +1693,16 @@ function rebuild(){
   });
   /* edible foto di atas kue */
   if(S.edible&&ED_IMG){try{const cv=document.createElement('canvas');cv.width=cv.height=512;const g=cv.getContext('2d'),iw=ED_IMG.naturalWidth||ED_IMG.width,ih=ED_IMG.naturalHeight||ED_IMG.height,k=Math.max(512/iw,512/ih);g.drawImage(ED_IMG,(512-iw*k)/2,(512-ih*k)/2,iw*k,ih*k);
-    const tx=new THREE.CanvasTexture(cv);if('colorSpace' in tx&&THREE.SRGBColorSpace)tx.colorSpace=THREE.SRGBColorSpace;const er=r*.6;
-    const e=add(round?new THREE.CircleGeometry(er,64):new THREE.PlaneGeometry(er*1.8,er*1.8),new THREE.MeshStandardMaterial({map:tx,roughness:.7}),top+.08);e.rotation.x=-Math.PI/2;e.castShadow=false}catch(e){}}
+    const tx=new THREE.CanvasTexture(cv);if('colorSpace' in tx&&THREE.SRGBColorSpace)tx.colorSpace=THREE.SRGBColorSpace;const er=Math.max(3,r-1);
+    const e=add(round?new THREE.CircleGeometry(er,64):new THREE.PlaneGeometry(er*2,er*2),new THREE.MeshStandardMaterial({map:tx,roughness:.7}),top+.08);e.rotation.x=-Math.PI/2;e.castShadow=false}catch(e){}}
   /* kue 2 tingkat: tingkat atas = kue di atas, tambah tingkat bawah */
   if(TI){const H=h,R2=TI.b/2;
     grp.children.forEach(o=>{if(o.userData.part!=='board')o.position.y+=H});
     const bd=grp.children.find(o=>o.userData.part==='board');if(bd){bd.geometry.dispose();bd.geometry=new THREE.BoxGeometry((R2+4)*2,bh,(R2+4)*2)}
     const wm2=new THREE.MeshStandardMaterial({map:wallTex(round?R2*2*Math.PI/7:R2*2/7,H),roughness:.55}),tm2=tm.clone();
     add(round?new THREE.CylinderGeometry(R2,R2,H,72):new THREE.BoxGeometry(R2*2,H,R2*2),round?[wm2,tm2,tm2]:[wm2,wm2,tm2,tm2,wm2,wm2],bh+H/2,'cake');
-    if(!S.noPipe){const p2=[];if(round){const n=Math.round(Math.PI*2*R2/step);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;p2.push([Math.sin(a)*R2,Math.cos(a)*R2])}}else{const n=Math.round(R2*2/step);for(let i=0;i<n;i++){const t=-R2+i*(2*R2/n);p2.push([t,R2],[R2,-t],[-t,-R2],[-R2,t])}}
-      [['pT',bh+H],['pB',bh+.45]].forEach(([k,y])=>{const im=new THREE.InstancedMesh(sg,new THREE.MeshStandardMaterial({color:C[k],roughness:.35}),p2.length);p2.forEach(([px,pz],i)=>{m4.setPosition(px,y,pz);im.setMatrixAt(i,m4)});im.castShadow=true;im.userData.part=k;grp.add(im)})}
+    if(pipeOn(S,'pT')||pipeOn(S,'pB')){const p2=[];if(round){const n=Math.round(Math.PI*2*R2/step);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;p2.push([Math.sin(a)*R2,Math.cos(a)*R2])}}else{const n=Math.round(R2*2/step);for(let i=0;i<n;i++){const t=-R2+i*(2*R2/n);p2.push([t,R2],[R2,-t],[-t,-R2],[-R2,t])}}
+      [['pT',bh+H],['pB',bh+.45]].filter(([k])=>pipeOn(S,k)).forEach(([k,y])=>{const im=new THREE.InstancedMesh(sg,new THREE.MeshStandardMaterial({color:C[k],roughness:.35}),p2.length);p2.forEach(([px,pz],i)=>{m4.setPosition(px,y,pz);im.setMatrixAt(i,m4)});im.castShadow=true;im.userData.part=k;grp.add(im)})}
   }
   aim();
 }
@@ -1724,7 +1727,7 @@ function tapPaint(e){if(S.fresh){S.fresh=false;setTimeout(summary,0)}
 
 /* ---------- events ---------- */
 const redraw=()=>{chosen=-1;summary();rebuild()};
-$('edP').textContent=rp(PRICE_ED);
+$('edP').textContent=rp(PRICE_ED);function edSzUp(){const e=$('edSz');if(e)e.textContent=(S.shape==='bulat'?'diameter ':'')+edCm(S)+' cm'+(S.shape==='bulat'?'':' × '+edCm(S)+' cm')+(tierOf(S)?' (di tingkat atas)':'')}edSzUp();$('order').addEventListener('change',()=>setTimeout(edSzUp,0));
 $('edOn').addEventListener('change',e=>{S.edible=e.target.checked;S.fresh=false;$('edW').classList.toggle('hide',!S.edible);summary();rebuild();try{stepSums()}catch(x){}});
 $('edFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(!/^image\//.test(f.type)){$('edMsg').textContent='Pilih file gambar (foto).';return}
   $('edMsg').textContent='Menyiapkan foto…';const im=new Image(),u=URL.createObjectURL(f);
@@ -1748,7 +1751,7 @@ $('order').addEventListener('change',e=>{
   else if(n==='toy'){const v=e.target.value;if(e.target.checked){if(S.toys.length>=4){e.target.checked=false;toast('Maksimal 4 mainan');return}S.toys.push(v)}else S.toys=S.toys.filter(t=>t!==v)}
   else if(id==='ombre'){S.ombre=e.target.checked;renderParts()}
   else if(id==='drip'){S.drip=e.target.checked;renderParts()}
-  else if(id==='noPipe'){S.noPipe=e.target.checked;renderParts()}
+  else if(id==='pipeT'||id==='pipeB'){const on=e.target.checked;if(S.noPipe){S.noPipe=false;S.noPipeT=S.noPipeB=true}if(id==='pipeT')S.noPipeT=!on;else S.noPipeB=!on;renderParts()}
   else if(id==='choco'){S.choco=e.target.checked}
   else return;
   redraw();
@@ -1810,7 +1813,7 @@ $('order').addEventListener('submit',e=>{
     `Tema topper: ${S.theme==='lain'?'Tema lain: '+(S.themeTxt||'').trim():THEMES.find(t=>t.id===S.theme).n}`,
     ...(TOY_ON?[`Mainan: ${(()=>{const tm=TOY_MODES.find(m=>m.id===S.toyM),tn=S.toys.map(id=>TOYS.find(t=>t.id===id).n).join(', ');return tm.p?tm.n+' '+rp(tm.p)+(tn?' ('+tn+')':''):(tn||'-')})()}`]:[]),
     `Topper: ${THEMES.find(t=>t.id===S.theme).e?'Tulisan "'+((S.topTxt||'').trim()||'Happy Birthday')+'" + topper figure':'-'}`,
-    S.edible?'Edible foto: ya (foto dikirim lewat aplikasi)':'',
+    S.edible?`Edible foto: ya, ukuran ${S.shape==='bulat'?'diameter ':''}${edCm(S)} cm${S.shape==='bulat'?'':' × '+edCm(S)+' cm'} (foto dikirim lewat aplikasi)`:'',
     `Tulisan: ${S.msg||'-'}`,S.msg?`Letak tulisan: ${PLACES.find(p=>p.id===S.place).n}`:'',S.msg?`Warna tulisan: ${TXTC.find(t=>t[1]===S.txt)[0]}`:'',
     '',`Tanggal: ${tgl}`,`Pengambilan: ${$('ship').value}`,isAntar($('ship').value)?`Alamat: ${$('addr').value.trim()}`:(alamatOf($('ship').value)?`Alamat ambil: ${alamatOf($('ship').value)}`:''),$('note').value.trim()?`Catatan: ${$('note').value.trim()}`:'','',
     ...c.rows.filter(r=>r[1]!==0).map(([n,p])=>`- ${n}: ${p===null?'dikonfirmasi':rp(p)}`),`TOTAL: ${rp(c.total)}${c.tbd?' + item yang dikonfirmasi admin':''}`,'',
@@ -1863,7 +1866,7 @@ $('doneMine').addEventListener('click',()=>{$('done').classList.add('hide');afte
 const STEP_SUM=[()=>chosen>=0&&PRESETS[chosen]?PRESETS[chosen].n:'Pilih desain atau mulai polos',()=>S.shape==='bulat'?'Bulat':'Kotak',()=>{const t=tierOf(S);return t?'2 tingkat '+t.b+' + '+t.t+' cm':S.size+' cm'},()=>S.col&&S.col.board==='#ffffff'?'Putih'+(PRICE_ALAS?' +'+rp(PRICE_ALAS):''):'Silver',
   ()=>{const c=S.col||{};return [cname(c.top),S.stripe!=='none'?'dinding '+S.gn+' warna':cname(c.wall),S.drip?'lelehan':'',S.choco?'coklat batang':''].filter(Boolean).join(' · ')},
   ()=>{const p=SPR_PLACES.find(x=>x.id===S.sprinkle);return p?p.n:'-'},()=>{const t=THEMES.find(x=>x.id===S.theme);return !t||t.id==='none'?'Tanpa topper':t.id==='lain'?(S.themeTxt||'Tema lain'):t.n},
-  ()=>S.toys&&S.toys.length?S.toys.length+' mainan':'Tanpa mainan',()=>S.edible?'Edible foto +'+rp(PRICE_ED):'Tanpa edible foto',()=>S.msg?'"'+S.msg+'"':'Tanpa tulisan',()=>S.candles?'Angka '+S.candles:'Tanpa lilin',
+  ()=>S.toys&&S.toys.length?S.toys.length+' mainan':'Tanpa mainan',()=>S.edible?'Edible foto '+edCm(S)+' cm +'+rp(PRICE_ED):'Tanpa edible foto',()=>S.msg?'"'+S.msg+'"':'Tanpa tulisan',()=>S.candles?'Angka '+S.candles:'Tanpa lilin',
   ()=>{const d=$('date').value;return d?fmtTgl(d)+($('jam').value?', '+$('jam').value:''):'Pilih tanggal & cara ambil'}];
 const STEPS=[...document.querySelectorAll('#order > .step')];
 STEPS.forEach((st,i)=>{const h=st.querySelector('h3');if(!h)return;const body=document.createElement('div');body.className='stbody';
@@ -2000,7 +2003,7 @@ $('csDlg').addEventListener('click',e=>{if(e.target===$('csDlg'))$('csDlg').clas
 
 
 /* ---------- versi, merchandise, pesanan saya sebagai halaman ---------- */
-const APP_VER='1.5.6';document.querySelectorAll('.appver').forEach(e=>e.textContent='Choco Fun 13 · Versi aplikasi '+APP_VER);
+const APP_VER='1.5.8';document.querySelectorAll('.appver').forEach(e=>e.textContent='Choco Fun 13 · Versi aplikasi '+APP_VER);
 $('backBtn').addEventListener('click',()=>setMode('home'));
 $('aReload').addEventListener('click',async()=>{notify('Memuat versi terbaru…');try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),400)});
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}window.addEventListener('pageshow',()=>{try{window.scrollTo(0,0)}catch(e){}});setTimeout(()=>{try{window.scrollTo(0,0)}catch(e){}},50);try{const H=document.querySelector('#app>header.top');const up=()=>document.documentElement.style.setProperty('--hdr',H.getBoundingClientRect().height+'px');up();new ResizeObserver(up).observe(H);addEventListener('resize',up)}catch(e){}
