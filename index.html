@@ -359,7 +359,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       </div>
       <div class="step">
         <h3><i>2</i>Ukuran kue</h3>
-        <p>Diameter atau sisi kue, tinggi kue 7–8 cm. Ukuran bertanda "Tanya harga" dikonfirmasi admin.</p>
+        <p>Diameter atau sisi kue, tinggi kue 8–9 cm per tingkat. Ukuran bertanda "Tanya harga" dikonfirmasi admin.</p>
         <div class="opts" id="sizeOpts"></div>
         <div id="tierUpW" class="hide" style="margin-top:14px"><div class="fl" style="margin-bottom:6px"><span>Ukuran tingkat paling atas</span></div><div class="opts" id="tierUpOpts"></div></div>
       </div>
@@ -1466,7 +1466,7 @@ function colorDesc(s){
 }
 function calcFor(s){
   const sz=SIZES.find(z=>z.cm===s.size)||{p:null},th=THEMES.find(t=>t.id===s.theme),TI=tierOf(s);
-  const rows=[[TI?`Kue ${tierLbl({tier:s.tier})} (${s.shape}), termasuk topper`:`Kue ${s.shape} ${s.size} cm, tinggi 7–8 cm`,TI?TI.p:sz.p],[`Warna: ${colorDesc(s)}`,0]];
+  const rows=[[TI?`Kue ${tierLbl({tier:s.tier})} (${s.shape}), tinggi 8–9 cm per tingkat, termasuk topper`:`Kue ${s.shape} ${s.size} cm, tinggi 8–9 cm`,TI?TI.p:sz.p],[`Warna: ${colorDesc(s)}`,0]];
   if(s.ombre||s.drip||s.stripe!=='none')rows.push([`Gaya: ${[s.ombre&&s.stripe==='none'&&'ombre',s.drip&&'lelehan',s.stripe!=='none'&&'banyak warna'].filter(Boolean).join(' + ')}`,0]);
   if(s.choco)rows.push(['Coklat batang keliling + pita',PRICE_CHOCO||null]);
   if(s.col&&s.col.board==='#ffffff'&&PRICE_ALAS)rows.push(['Alas kue putih',PRICE_ALAS]);
@@ -1602,7 +1602,7 @@ function rebuild(){
   if(!ready)return;
   if(grp){scene.remove(grp);grp.traverse(o=>{o.geometry&&o.geometry.dispose();const ms=[].concat(o.material||[]);ms.forEach(m=>{m.map&&m.map.dispose();m.dispose()})})}
   grp=new THREE.Group();grp.rotation.y=rotY;scene.add(grp);flames=[];
-  const TL=tierLv(S),r=(TL?TL[TL.length-1]:S.size)/2,h=7.5,bh=1.2,round=S.shape==='bulat',C=S.col;
+  const TL=tierLv(S),r=(TL?TL[TL.length-1]:S.size)/2,h=8.5,bh=1.2,round=S.shape==='bulat',C=S.col;
   const add=(g,m,y=0,part)=>{const o=new THREE.Mesh(g,m);o.position.y=y;o.castShadow=o.receiveShadow=true;if(part)o.userData.part=part;grp.add(o);return o};
   const B=r+4;
   add(new THREE.BoxGeometry(B*2,bh,B*2),new THREE.MeshStandardMaterial({color:C.board,roughness:.3,metalness:C.board==='#ffffff'?0:.45}),bh/2,'board');
@@ -2027,7 +2027,7 @@ $('csDlg').addEventListener('click',e=>{if(e.target===$('csDlg'))$('csDlg').clas
 
 
 /* ---------- versi, merchandise, pesanan saya sebagai halaman ---------- */
-const APP_VER='1.6.1';document.querySelectorAll('.appver').forEach(e=>e.textContent='Choco Fun 13 · Versi aplikasi '+APP_VER);
+const APP_VER='1.6.2';document.querySelectorAll('.appver').forEach(e=>e.textContent='Choco Fun 13 · Versi aplikasi '+APP_VER);
 $('backBtn').addEventListener('click',()=>setMode('home'));
 $('aReload').addEventListener('click',async()=>{notify('Memuat versi terbaru…');try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),400)});
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}window.addEventListener('pageshow',()=>{try{window.scrollTo(0,0)}catch(e){}});setTimeout(()=>{try{window.scrollTo(0,0)}catch(e){}},50);try{const H=document.querySelector('#app>header.top');const up=()=>document.documentElement.style.setProperty('--hdr',H.getBoundingClientRect().height+'px');up();new ResizeObserver(up).observe(H);addEventListener('resize',up)}catch(e){}
@@ -2465,7 +2465,7 @@ function pCalc(){
   if(isProd()){const ph=PHOTOS[pSel],q=Math.max(1,Math.min(99,parseInt($('pQty').value)||1)),ad=pAddRows(),c={rows:[[`${ph.n||'Produk'} × ${q}`,num(ph.p)*q],...ad.map(r=>[r[0]+(q>1?' × '+q:''),r[1]*q])],tbd:false};c.total=c.rows.reduce((t,r)=>t+(r[1]||0),0);
     $('pTot').textContent=rp(c.total);$('pEst').textContent='';return c}
   const z0=SIZES.find(x=>x.cm===+$('pSize').value),z={cm:z0.cm,p:itemPrice(PHOTOS[pSel],z0.cm)},cd=$('pCandle').value.replace(/\D/g,'').slice(0,3);
-  const rows=[[`Kue ${$('pShape').value.toLowerCase()} ${z.cm} cm, tinggi 7–8 cm`,z.p]];
+  const rows=[[`Kue ${$('pShape').value.toLowerCase()} ${z.cm} cm, tinggi 8–9 cm`,z.p]];
   if($('pTopper').checked)rows.push(['Topper Happy Birthday + figure',PRICE_TOPPER]);
   if(cd)rows.push([`Lilin angka gold "${cd}" (${cd.length} buah)`,cd.length*PRICE_CANDLE]);
   const c={rows,total:rows.reduce((a,r)=>a+(r[1]||0),0),tbd:rows.some(r=>r[1]===null)};
@@ -3494,7 +3494,7 @@ let chatHist=[],chatBusy=false;
 const CHAT_HI='Halo kak! Aku asisten AI Choco Fun 13. Mau tanya harga, ukuran, topper, alamat cabang, jam ambil, atau cara pesan? Silakan ketik pertanyaannya.';
 function storeInfo(){const L=[];const cab=(Array.isArray(CFG.cabang)?CFG.cabang:[]);
   L.push('Nama toko: Choco Fun 13 - Cake & Buket Makassar. Menjual kue ulang tahun custom, hampers, kue tema hari guru/ibu/wisuda dll. Pemesanan lewat aplikasi ini.');
-  L.push('Ukuran & harga kue polos (tinggi 7-8 cm): '+SIZES.map(z=>z.cm+' cm '+(z.p?rp(z.p):'tanya harga')).join(', ')+'. Bentuk: bulat atau kotak.');
+  L.push('Ukuran & harga kue polos (tinggi 8-9 cm): '+SIZES.map(z=>z.cm+' cm '+(z.p?rp(z.p):'tanya harga')).join(', ')+'. Bentuk: bulat atau kotak.');
   L.push('Info semua kue: '+INFO().replace(/\n/g,' '));L.push(`Tambahan: topper tema ${rp(PRICE_TOPPER)}, lilin angka emas ${rp(PRICE_CANDLE)}/angka, mainan ${rp(PRICE_TOY)}/pcs, paket mainan ${TOY_MODES.filter(t=>t.p).map(t=>t.n+' '+rp(t.p)).join(', ')}, coklat batang keliling ${PRICE_CHOCO?rp(PRICE_CHOCO):'dikonfirmasi admin'}, alas fondant untuk tulisan ${PRICE_FOND?rp(PRICE_FOND):'dikonfirmasi admin'}, sprinkle ${PRICE_SPR?rp(PRICE_SPR):'gratis'}. Tulisan/ucapan di kue gratis (di atas kue, dinding, atau papan).`);
   L.push('Tema topper tersedia (atau pelanggan bisa tulis tema lain sendiri): '+THEMES.filter(t=>t.e&&t.id!=='lain'&&!offT(t.id)).map(t=>t.n).join(', ')+'.');
   L.push('Mainan tersedia: '+TOYS.filter(t=>!offY(t.id)).map(t=>t.n).join(', ')+'.');
