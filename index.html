@@ -143,9 +143,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div class="hhello" id="hHello"></div>
       <div class="hhalal" id="hHalal" role="button" tabindex="0" aria-label="Lihat sertifikasi halal"></div>
       <div class="tiles">
-        <button type="button" class="tile" data-go="hias"><i>🎂</i><b>Hias kue</b><small>Desain sendiri dalam 3D</small></button>
-        <button type="button" class="tile" data-go="katalog"><i>📖</i><b>Katalog</b><small>Pilih model kue jadi</small></button>
         <button type="button" class="tile" data-go="ready"><i>🍰</i><b>Cake ready</b><small id="tReady">Bisa diambil hari ini</small></button>
+        <button type="button" class="tile" data-go="katalog"><i>📖</i><b>Katalog</b><small>Pilih model kue jadi</small></button>
+        <button type="button" class="tile" data-go="hias"><i>🎂</i><b>Hias kue</b><small>Desain sendiri dalam 3D</small></button>
         <button type="button" class="tile" data-go="mine"><i>📦</i><b>Pesanan saya</b><small>Status &amp; bukti transfer</small><span class="badge hide" id="tMineB"></span></button>
         <button type="button" class="tile" data-go="merch"><i>🎁</i><b>Merchandise</b><small>Hampers, buket &amp; lainnya</small></button>
         <button type="button" class="tile" data-go="cs"><i>💬</i><b>Customer service</b><small>Chat admin atau WhatsApp</small></button>
@@ -2027,7 +2027,7 @@ $('csDlg').addEventListener('click',e=>{if(e.target===$('csDlg'))$('csDlg').clas
 
 
 /* ---------- versi, merchandise, pesanan saya sebagai halaman ---------- */
-const APP_VER='1.6.2';document.querySelectorAll('.appver').forEach(e=>e.textContent='Choco Fun 13 · Versi aplikasi '+APP_VER);
+const APP_VER='1.6.3';document.querySelectorAll('.appver').forEach(e=>e.textContent='Choco Fun 13 · Versi aplikasi '+APP_VER);
 $('backBtn').addEventListener('click',()=>setMode('home'));
 $('aReload').addEventListener('click',async()=>{notify('Memuat versi terbaru…');try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),400)});
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}window.addEventListener('pageshow',()=>{try{window.scrollTo(0,0)}catch(e){}});setTimeout(()=>{try{window.scrollTo(0,0)}catch(e){}},50);try{const H=document.querySelector('#app>header.top');const up=()=>document.documentElement.style.setProperty('--hdr',H.getBoundingClientRect().height+'px');up();new ResizeObserver(up).observe(H);addEventListener('resize',up)}catch(e){}
